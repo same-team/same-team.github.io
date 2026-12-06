@@ -96,7 +96,7 @@
   "part_note": "When the tension eases, you can come back this way.",
   "groups": {
     "feel": {
-      "title": "I Feel",
+      "title": "I feel",
       "note": "You can always say when something did not feel right. That should be heard."
     },
     "sorry": {
@@ -108,7 +108,7 @@
       "note": "Find the part you can agree with, and say it."
     },
     "calm": {
-      "title": "I Need to Calm Down",
+      "title": "I need to calm down",
       "note": "Ask for the pause for yourself. Telling the other person to calm down does not work."
     },
     "stop": {
@@ -116,7 +116,7 @@
       "note": "Call a stop before it gets worse. You can come back to it later."
     },
     "appreciate": {
-      "title": "I Appreciate",
+      "title": "I appreciate",
       "note": "Say what is good, even while it is hard. It reminds you both what you are protecting."
     },
     "atone": {

@@ -4,7 +4,7 @@
 
 Every phrase in the kit, in Українська, English, Español. Each language is on its own line, and the transliteration marks the stressed vowel. Where a phrase changes with the gender of the speaker or the listener, the masculine form is first. To hear them, open [index.html](index.html).
 
-### Я відчуваю<br>I Feel<br>Siento
+### Я відчуваю<br>I feel<br>Siento
 
 Ти завжди можеш сказати, коли щось було не так. Тебе мають почути.  
 You can always say when something did not feel right. That should be heard.  
@@ -67,7 +67,7 @@ Busquemos un punto medio.
 Let’s work something out.  
 Pongámonos de acuerdo.
 
-### Мені потрібно заспокоїтися<br>I Need to Calm Down<br>Necesito calmarme
+### Мені потрібно заспокоїтися<br>I need to calm down<br>Necesito calmarme
 
 Попросити паузу для себе. Казати іншому «заспокойся» не допомагає.  
 Ask for the pause for yourself. Telling the other person to calm down does not work.  
@@ -114,7 +114,7 @@ Volvamos a esto más tarde.
 We’re on the same team.  
 Estamos en el mismo equipo.
 
-### Я ціную<br>I Appreciate<br>Aprecio
+### Я ціную<br>I appreciate<br>Aprecio
 
 Сказати про хороше, навіть коли важко. Це нагадує вам обом, що саме ви бережете.  
 Say what is good, even while it is hard. It reminds you both what you are protecting.  
