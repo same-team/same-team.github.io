@@ -19,7 +19,7 @@
     "speaking_to": "speaking to",
     "you_f": "a woman",
     "you_m": "a man",
-    "hint": "Choose who is speaking, and to whom, to see the phrases.",
+    "hint": "Some words change with who is speaking and who is listening.",
     "start": "Show the phrases",
     "done": "Done",
     "change": "Change",
@@ -55,7 +55,7 @@
     "next": "Next",
     "who_legend": "Who is speaking?",
     "i_speak": "My language",
-    "i_learn": "I am learning",
+    "i_learn": "My partner’s language",
     "about_title": "About this kit",
     "as_mm": "A man speaking to a man.",
     "as_mf": "A man speaking to a woman.",
@@ -66,7 +66,7 @@
     "purpose": "Same Team is a language tool: the words for making peace, in two languages. This is a tool to protect what both partners invest in, not a way to control or hold anyone. Love does not live in never fighting. It lives in knowing how to come back together.",
     "use": "Read the phrases together when things are calm. Star one as yours and practice it until it comes without thinking. In a hard moment, say it. If one of you needs a break, say when you will come back.",
     "flooding": "When people are flooded or stressed, recall often drops, and many bilingual speakers fall back to their first language. Having the words already in that language means no one has to translate their feelings in a hard moment.",
-    "gottman": "The six groups follow the Repair Checklist by Dr. John Gottman. The three steps for coming back together borrow the names atone, attune and attach from his work on rebuilding trust. The phrases are this kit’s own. It is not affiliated with or endorsed by The Gottman Institute, and it is not therapy.",
+    "gottman": "The six groups follow the categories of the Repair Checklist by Dr. John Gottman, under plainer names. The three steps for coming back together follow atone, attune and attach, from his work on rebuilding trust. The phrases are this kit’s own. It is not affiliated with or endorsed by The Gottman Institute, and it is not therapy.",
     "languages": "The kit works between any two of its languages: Ukrainian, English and Spanish. Ukrainian plays from generated clips; English and Spanish are read by your device’s own voice, where it has one. The Ukrainian and Spanish text is a machine draft that no native speaker has checked yet.",
     "audio": "The Ukrainian audio is machine-generated with HolosTTS, using voices from a CC0 voice pack that its documentation says is derived from Mozilla Common Voice recordings. It has not yet been checked by a native speaker.",
     "practice": "Practice shows the meaning and asks you to say the phrase before you see it. New phrases come five at a time, starting with the one you starred. After that each phrase comes back after a longer gap (one day, then two, four, eight, sixteen). A phrase you miss comes back a few cards later, and one you needed to hear first comes back after the same gap as before instead of a longer one. Your progress stays in this browser and is not sent anywhere.",
@@ -104,7 +104,7 @@
       "note": "Say what you are sorry for. Leave out the “but”."
     },
     "yes": {
-      "title": "Get to Yes",
+      "title": "Finding agreement",
       "note": "Find the part you can agree with, and say it."
     },
     "calm": {
@@ -112,7 +112,7 @@
       "note": "Ask for the pause for yourself. Telling the other person to calm down does not work."
     },
     "stop": {
-      "title": "Stop Action!",
+      "title": "Let’s pause",
       "note": "Call a stop before it gets worse. You can come back to it later."
     },
     "appreciate": {
@@ -120,16 +120,16 @@
       "note": "Say what is good, even while it is hard. It reminds you both what you are protecting."
     },
     "atone": {
-      "title": "Atone: own my part",
+      "title": "Own my part",
       "note": "Name what happened, and apologize without excuses."
     },
     "attune": {
-      "title": "Attune: hear you",
+      "title": "Hear you",
       "note": "Listen to how it felt for them, and stay with it.",
       "next": "Next: hear you"
     },
     "attach": {
-      "title": "Attach: come back close",
+      "title": "Come back close",
       "note": "Come back to each other with warmth.",
       "next": "Next: come back close"
     }

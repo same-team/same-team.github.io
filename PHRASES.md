@@ -46,7 +46,7 @@ Perdóname por lastimarte.
 I’m sorry for my part in this.  
 Perdón por mi parte en esto.
 
-### Дійти згоди<br>Get to Yes<br>Llegar a un acuerdo
+### Дійти згоди<br>Finding agreement<br>Llegar a un acuerdo
 
 Знайти те, з чим можеш погодитися, і сказати це.  
 Find the part you can agree with, and say it.  
@@ -93,7 +93,7 @@ Necesito respirar.
 Give me twenty minutes. I’ll come back.  
 Dame veinte minutos y vuelvo.
 
-### Зупинімось<br>Stop Action!<br>¡Alto!
+### Зупинімось<br>Let’s pause<br>Hagamos una pausa
 
 Зупинитися, поки не стало гірше. До цього можна повернутися згодом.  
 Call a stop before it gets worse. You can come back to it later.  
@@ -141,7 +141,7 @@ Gracias por estar en mi vida.
 When the tension eases, you can come back this way.  
 Cuando baja la tensión, pueden volver así.
 
-### 1. Визнати своє<br>Atone: own my part<br>Reconocer mi parte
+### 1. Визнати свою провину<br>Own my part<br>Reconocer mi parte
 
 Сказати, що сталося, і вибачитися без виправдань.  
 Name what happened, and apologize without excuses.  
@@ -162,7 +162,7 @@ No debí decir eso.
 I want to make this right.  
 Quiero arreglarlo.
 
-### 2. Почути тебе<br>Attune: hear you<br>Escucharte
+### 2. Почути тебе<br>Hear you<br>Escucharte
 
 Вислухати, як було іншій людині, і побути поруч.  
 Listen to how it felt for them, and stay with it.  
@@ -183,7 +183,7 @@ Aquí estoy.
 Thank you for telling me.  
 Gracias por decírmelo.
 
-### 3. Знову бути разом<br>Attach: come back close<br>Volver a acercarnos
+### 3. Знову зблизитися<br>Come back close<br>Volver a acercarnos
 
 Повернутися одне до одного з теплом.  
 Come back to each other with warmth.  
