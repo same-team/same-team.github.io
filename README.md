@@ -15,9 +15,6 @@ Same Team is a one-page repair kit: a short list of phrases a couple agrees on a
 
 When people are flooded or stressed, recall drops, and many bilingual speakers fall back to their first language. Having the words ready in that language means no one has to translate their feelings in a hard moment.
 
-> [!IMPORTANT]
-> This kit is for ordinary conflict between partners who are both safe, and it is not therapy. If you are afraid of your partner, it is the wrong tool. Please reach out to a local support line.
-
 ## What is in it
 
 <p align="center">
