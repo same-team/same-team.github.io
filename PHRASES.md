@@ -125,10 +125,10 @@ Di lo bueno, aunque el momento sea difícil. Les recuerda a los dos lo que está
 Thank you.  
 Gracias.
 
-**Я тебе ціную.**  
-*Ya tebé tsinúyu.*  
-I appreciate you.  
-Te valoro.
+**Мені з тобою добре.**  
+*Mení z tobóyu dóbre.*  
+I like being with you.  
+Me gusta estar contigo.
 
 **Дякую, що ти є.**  
 *Dyákuyu, shcho ty ye.*  
