@@ -11,7 +11,7 @@
   "ui": {
     "lead": "Words for making peace, agreed on ahead of time. When it is hard to think, both partners already know what to say.",
     "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.",
-    "draft": "Some of the languages here are drafts that no native speaker has checked yet.",
+    "draft": "Some of the translations here are drafts that no native speaker has checked yet.",
     "help_check": "Help check them.",
     "i_am": "I am",
     "me_f": "a woman",
@@ -125,7 +125,7 @@
     },
     "attune": {
       "title": "Attune: hear you",
-      "note": "Listen to how it felt for you, and stay with it.",
+      "note": "Listen to how it felt for them, and stay with it.",
       "next": "Next: hear you"
     },
     "attach": {
@@ -136,7 +136,7 @@
   },
   "phrases": {
     "that-hurt-me": "That hurt me.",
-    "i-am-sad": "I am sad.",
+    "i-am-sad": "I’m sad.",
     "that-didnt-feel-good": "That didn’t feel good to me.",
     "i-was-wrong": "I’m sorry, I was wrong.",
     "forgive-me-for-hurting-you": "Forgive me for hurting you.",

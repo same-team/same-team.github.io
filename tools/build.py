@@ -58,6 +58,8 @@ def uk_latin(text, stress):
                 continue
             if ch.lower() == 'г' and i and low[i - 1] == 'з':
                 t = 'gh'  # зг is zgh, so that it is not read as ж (zh)
+            if t.startswith('y') and out and unicodedata.normalize('NFD', out[-1])[0] in 'yY':
+                t = 'i' + t[1:]  # ий is yi and иє is yie: a doubled y cannot be read
             if i == at:
                 t = unicodedata.normalize('NFC', t + '\u0301')
             out.append(t.capitalize() if ch != ch.lower() else t)

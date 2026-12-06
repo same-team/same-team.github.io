@@ -17,11 +17,11 @@ Eso me dolió.
 
 **Мені сумно.**  
 *Mení súmno.*  
-I am sad.  
+I’m sad.  
 Estoy triste.
 
 **Мені це було неприємно.**  
-*Mení tse buló nepryyémno.*  
+*Mení tse buló nepryiémno.*  
 That didn’t feel good to me.  
 Eso no me hizo sentir bien.
 
@@ -32,7 +32,7 @@ Say what you are sorry for. Leave out the “but”.
 Di por qué pides perdón. Sin “pero”.
 
 **Вибач, я був неправий. / Вибач, я була неправа.**  
-*Výbach, ya buv neprávyy. / Výbach, ya bulá nepráva.*  
+*Výbach, ya buv neprávyi. / Výbach, ya bulá nepráva.*  
 I’m sorry, I was wrong.  
 Perdón, me equivoqué.
 
@@ -42,7 +42,7 @@ Forgive me for hurting you.
 Perdóname por lastimarte.
 
 **Мені прикро, що так вийшло.**  
-*Mení prýkro, shcho tak výyshlo.*  
+*Mení prýkro, shcho tak výishlo.*  
 I’m sorry it came to this.  
 Lamento que hayamos llegado a esto.
 
@@ -111,7 +111,7 @@ Estamos en el mismo equipo.
 
 ### Я ціную<br>I Appreciate<br>Aprecio
 
-Сказати про хороше, навіть коли важко. Це нагадує обом, що ви бережете.  
+Сказати про хороше, навіть коли важко. Це нагадує вам обом, що саме ви бережете.  
 Say what is good, even while it is hard. It reminds you both what you are protecting.  
 Di lo bueno, aunque el momento sea difícil. Les recuerda a los dos lo que están cuidando.
 
@@ -159,8 +159,8 @@ Quiero arreglarlo.
 
 ### 2. Почути тебе<br>Attune: hear you<br>Escucharte
 
-Вислухати, як тобі було, і бути поруч.  
-Listen to how it felt for you, and stay with it.  
+Вислухати, як було іншій людині, і побути поруч.  
+Listen to how it felt for them, and stay with it.  
 Escucha cómo lo vivió la otra persona, y quédate ahí.
 
 **Я тебе чую.**  
