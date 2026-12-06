@@ -33,7 +33,7 @@ const out = path.join(ROOT, 'docs', 'images');
     await sleep(700);
   });
 
-  // The picture a link to the site shows when it is shared, and the icons for a home screen.
+  // The picture a link to the site shows when it is shared, and the icon a phone uses for a bookmark.
   const rings = size => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="${size}" height="${size}"><circle cx="12.5" cy="16" r="7" fill="none" stroke="#96462a" stroke-width="2.6"/><circle cx="19.5" cy="16" r="7" fill="none" stroke="#96462a" stroke-width="2.6"/></svg>`;
   const draw = async (file, w, h, html) => {
     const page = await browser.newPage();
@@ -59,7 +59,7 @@ const out = path.join(ROOT, 'docs', 'images');
       </div>
       <div style="font-size:38px;font-weight:600;color:#2b1d19">Words for making peace, across two languages.</div>
     </div>`);
-  for (const [file, size] of [['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]]) {
+  for (const [file, size] of [['apple-touch-icon.png', 180]]) {
     await draw(file, size, size, `<div style="height:100%;display:grid;place-items:center">${rings(Math.round(size * 0.78))}</div>`);
   }
   await browser.close();

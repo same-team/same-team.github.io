@@ -11,7 +11,7 @@ Words for making peace, for couples who speak different languages.
   <img src="docs/images/page-light.png" alt="The Same Team page on a wide screen. A menu of nine groups sits beside the group “Sorry”, which shows three Ukrainian phrases, each with a transliteration, its English meaning and a play button. The second phrase is playing, and its first letters have changed colour.">
 </picture>
 
-Same Team is a one-page repair kit: a short list of phrases a couple agrees on ahead of time, so that when it is hard to think, both already know what to say. Each partner sees the phrases in the language they are learning, with the meaning in their own. It comes in Ukrainian, English and Spanish, and works between any two of them.
+Same Team is a language tool: a short list of phrases for making peace that a couple agrees on ahead of time, so that when it is hard to think, both already know what to say. Each partner sees the phrases in the language they are learning, with the meaning in their own. It comes in Ukrainian, English and Spanish, and works between any two of them.
 
 When people are flooded or stressed, recall drops, and many bilingual speakers fall back to their first language. Having the words ready in that language means no one has to translate their feelings in a hard moment.
 
