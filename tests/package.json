@@ -1,0 +1,13 @@
+{
+  "name": "same-team-tests",
+  "private": true,
+  "description": "Browser checks for the built page. They need Node and a local Chrome or Chromium; the build itself needs only Python.",
+  "scripts": {
+    "test": "node sweep.js && node flows.js",
+    "shots": "node shots.js",
+    "readme-images": "node readme.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

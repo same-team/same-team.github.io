@@ -1,0 +1,93 @@
+# Contributing
+
+Thank you for helping. The most useful contribution is a native speaker reading the phrases in their language and saying which ones a real person would not say.
+
+## Review a language (no code needed)
+
+Open `review.html` in a browser. It lists every phrase in your language with its audio. For each one, say whether it sounds natural and whether each voice sounds right; where it does not, say what you would say instead. Your answers stay in your browser. When you finish, press the button at the bottom, paste the result into an issue or a message, and send it.
+
+A maintainer records it with `python3 tools/apply_review.py result.json`, which marks what you approved as reviewed and lists what you would change.
+
+## Correct a phrase (no code needed)
+
+Open an issue with the "Correct a phrase" form. Say which phrase, what you would say instead, and why. You do not need to edit any file.
+
+If you prefer to edit: the text lives in `lang/<code>.json`. Change the line, run `python3 tools/build.py`, and open a pull request.
+
+For Ukrainian there are two more things:
+
+- **Stress.** Every Ukrainian word of more than one syllable needs an entry in the `"stress"` list, with `+` after the stressed vowel (`"дякую": "дя+кую"`). The build tells you which word is missing. Stress can depend on the neighbouring words, so give the form the phrase uses.
+- **Audio.** A changed phrase needs a new clip. You do not have to make it: the check will report the clip as out of date, and a maintainer will remake it on your pull request with `tools/generate_audio.py`.
+
+## What makes a good phrase
+
+- **It is what a person would say.** Each phrase is the plain thing a speaker of that language says for the idea, not a word-for-word translation of another language's line.
+- **It is short.** It has to come out when someone is flooded. If it does not fit on one breath, it is too long.
+- **It is first person and makes no demand.** "I need a moment", not "calm down".
+- **It avoids marking gender where the language allows.** Where it cannot, give both forms (see below).
+- **It is the kit's own.** The group names follow Dr. John Gottman's Repair Checklist, but the phrases are not copied from it. Do not paste lines from the checklist or from any other published list.
+
+A new phrase needs a line in every pack, and for Ukrainian its stress entries and clips. Open an issue first, so the wording can be agreed before the work is done.
+
+## Add a language
+
+Everything a language needs is in one file.
+
+1. Copy `lang/en.json` to `lang/<code>.json` and translate every value. Leave the keys alone.
+2. Where a phrase changes with the speaker's or the listener's gender, give both forms: `{"agrees": "speaker", "m": "…", "f": "…"}`. Prefer wording that needs neither.
+3. Set `"audio"`: `{"kind": "device", "locale": "xx-XX"}` to use the reader's device voice, or `{"kind": "clips", "review": "machine draft"}` if you add recordings under `audio/<code>/female` and `audio/<code>/male`.
+4. Set `"review"` honestly: `"machine draft"` until a native speaker has read every line, then `"reviewed"`.
+5. Add the code to `"languages"` in `src/kit.json` and run `python3 tools/build.py`.
+
+## How it is put together
+
+| | |
+|---|---|
+| `lang/<code>.json` | One pack per language: its phrases, group names, notes, interface text and About text. The Ukrainian pack also holds the stress of every word. |
+| `src/kit.json` | The languages, the groups, their order, and which phrases belong to each. |
+| `src/page.html`, `src/style.css`, `src/boot.js`, `src/app.js` | The page's markup, styles and script. Nothing in them names a language. |
+| `tools/build.py` | Checks the packs and writes `index.html`, `review.html`, `PHRASES.md` and the table of languages in the README. Needs only Python 3. |
+| `src/review.html`, `tools/apply_review.py` | The review sheet a native speaker fills in, and the tool that records what they return. |
+| `tools/generate_audio.py` | Remakes the Ukrainian clips that are out of date. `audio/uk/clips.json` records the text each clip was made from. |
+| `tests/` | Browser checks of the built page, and the README's screenshots. They need Node and Chrome. |
+
+Edit the sources, then run `python3 tools/build.py`. `python3 tools/build.py --check` changes nothing and fails if anything is out of date, including a clip whose phrase has changed since it was made.
+
+The build stops when a pack is missing a key, a line mixes two scripts, a placeholder is lost in translation, a Ukrainian word has no stress entry, or a phrase is not used by any group.
+
+## How the page behaves
+
+- **Layout.** A menu lists the groups and one group shows at a time. On a phone the menu and the group take turns; on a wider screen the controls, the menu and the group sit side by side. The page measures itself and picks the roomiest layout that fits the window. Only the smallest windows fall back to scrolling: a few long phrases on a 320 px wide phone, and the smallest phones turned sideways. In print it is one long list in the two chosen languages; without JavaScript it lists every language.
+- **Practice.** A phrase you knew comes back after a longer gap each time (one day, then two, four, eight, sixteen). One you missed comes back a few cards later, and one you needed to hear first comes back after the same gap as before. Progress is kept in the browser.
+- **Audio.** Ukrainian plays from the clips in `audio/uk/`, in a male or a female voice to match the speaker. English and Spanish are read by the device's own voice; where the device has none for the language, the play buttons are hidden.
+- **Highlighting.** While a phrase plays, its letters change colour as they are said. The clips carry no timings, so the pace is estimated from each clip's length and given the rhythm of speech: a stressed vowel lasts longest, then a vowel, then a consonant. It is a model, not a measurement.
+
+## Audio
+
+The Ukrainian clips are machine-generated with [HolosTTS](https://github.com/patriotyk/HolosTTS) (MIT) and two voices from the [HolosTTS Ukrainian CC0 Voices](https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0) pack. HolosTTS's built-in voices are deliberately not used, because its author says they were taken without their owners' consent.
+
+To remake clips, run `tools/generate_audio.py`; the script's header lists what it needs. It remakes only the clips whose text or stress has changed. The stress of every Ukrainian word is pinned in the `"stress"` list in `lang/uk.json`, and the clips and the transliteration's accents both come from that list.
+
+## Change the page
+
+The page is `src/page.html`, `src/style.css`, `src/boot.js` and `src/app.js`; the build joins them into `index.html`. These rules hold everywhere:
+
+- **Each language on its own line.** Two languages never share a line: not in a heading, a label, a note or a menu item. Product names that cannot be translated go on a line of their own.
+- **One screen.** With scripts on, the page does not scroll. A menu lists the groups and one shows at a time. Only a window too small to hold a screen falls back to scrolling.
+- **Nothing in the page names a language.** There is the reader's own language and the one being learned. Text comes from the packs.
+- **It works without scripts and in print**, as one long list.
+- **Five type sizes**, `--t1` to `--t5`, and no sizes in between.
+- **Nothing leaves the browser.** No analytics, no accounts, no network requests other than the page's own files.
+
+Before opening a pull request:
+
+```
+python3 tools/build.py --check
+cd tests && npm install && npm test
+```
+
+`npm test` opens the built page in a local Chrome at seventeen window sizes, for every pair of languages, and checks those rules. It makes no sound. `npm run shots` writes screenshots of the main states to `tests/out/` for a before and after. If your change alters how the page looks, run `npm run readme-images` to retake the README's pictures. If Chrome is not in a usual place, set `CHROME=/path/to/chrome`.
+
+## Licence
+
+By contributing you agree that your contribution is released under [CC BY 4.0](LICENSE), like the rest of the kit.

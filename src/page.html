@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Same Team: words for making peace, for couples who speak different languages</title>
+<link rel="canonical" href="{{url}}">
+<meta name="theme-color" content="#faefe9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1513" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Words for making peace, for couples who speak different languages. Audio and practice for every phrase.">
+<meta property="og:title" content="Same Team: words for making peace">
+<meta property="og:description" content="Words for making peace, for couples who speak different languages. Audio and practice for every phrase.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{url}}">
+<meta property="og:site_name" content="Same Team">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="es_MX">
+<meta property="og:image" content="{{url}}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Same Team. Words for making peace, for couples who speak different languages. A Ukrainian phrase, its transliteration and its English meaning.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23faefe9'/%3E%3Ccircle cx='12.5' cy='16' r='7' fill='none' stroke='%2396462a' stroke-width='2.6'/%3E%3Ccircle cx='19.5' cy='16' r='7' fill='none' stroke='%2396462a' stroke-width='2.6'/%3E%3C/svg%3E">
+<script>
+{{boot}}</script>
+<style>
+{{style}}</style>
+</head>
+<body>
+<main>
+  <div class="side">
+  <header>
+    <h1>{{x:title}}</h1>
+    <p class="sub">{{x:title}}</p>
+  </header>
+  <p class="lead">{{t:ui.lead}}<small class="credit">{{t:ui.credit}}</small></p>
+
+  <fieldset class="who">
+    <legend>{{t:ui.who_legend}}</legend>
+    <div>
+      <label class="label" for="ui">{{t:ui.i_speak}}</label>
+      <select id="ui">{{options}}</select>
+    </div>
+    <div>
+      <label class="label" for="learn">{{t:ui.i_learn}}</label>
+      <select id="learn">{{options}}</select>
+    </div>
+    <div>
+      <span class="label" id="me-label">{{t:ui.i_am}}</span>
+      <span class="seg" role="group" aria-labelledby="me-label">
+        <button type="button" data-set="me" data-value="f" aria-pressed="false">{{t:ui.me_f}}</button>
+        <button type="button" data-set="me" data-value="m" aria-pressed="false">{{t:ui.me_m}}</button>
+      </span>
+    </div>
+    <div>
+      <span class="label" id="you-label">{{t:ui.speaking_to}}</span>
+      <span class="seg" role="group" aria-labelledby="you-label">
+        <button type="button" data-set="you" data-value="f" aria-pressed="false">{{t:ui.you_f}}</button>
+        <button type="button" data-set="you" data-value="m" aria-pressed="false">{{t:ui.you_m}}</button>
+      </span>
+    </div>
+    <p class="foot"><span class="hint">{{t:ui.hint}}</span><button type="button" class="btn main" id="done" disabled><span class="first">{{t:ui.start}}</span><span class="later">{{t:ui.done}}</span></button></p>
+  </fieldset>
+  <div class="view seg" role="group" id="view">
+    <button type="button" data-view="list" aria-pressed="true">{{t:ui.phrases}}</button>
+    <button type="button" data-view="practice" aria-pressed="false">{{t:ui.practice}}<span class="due" id="due" hidden></span></button>
+  </div>
+
+  <section class="ours empty">
+    <h2>{{x:our_phrase}}</h2>
+    <p class="none">{{t:ui.none_yet}}</p>
+    <ul id="ours"></ul>
+  </section>
+
+  <p class="as"><span id="as"></span><button type="button" id="change">{{t:ui.change}}</button></p>
+
+  <p class="tools"><button type="button" id="slow" aria-pressed="false">Slower audio: off</button><button type="button" id="about-open">{{t:ui.about}}</button></p>
+  </div>
+
+  <div class="body">
+  <nav class="nav" id="nav"></nav>
+
+  <div class="kit">
+    <button type="button" class="back" id="back">{{t:ui.all_groups}}</button>
+{{kit}}
+  </div>
+
+  <section class="practice" id="practice">
+    <div>
+      <div id="p-play">
+        <p class="prog"><span id="p-count"></span><span id="p-group"></span><span class="bar"><i id="p-bar"></i></span></p>
+        <div class="card" aria-live="polite">
+          <p class="p-prompt" id="p-prompt"></p>
+          <p class="p-ask" id="p-ask">{{t:ui.say_it}}</p>
+          <ul id="p-row"></ul>
+        </div>
+        <div class="acts">
+          <button type="button" class="btn" id="p-hear">{{t:ui.hear_first}}</button>
+          <button type="button" class="btn main" id="p-show">{{t:ui.show_answer}}</button>
+          <button type="button" class="btn" id="p-again" hidden>{{t:ui.again}}</button>
+          <button type="button" class="btn main" id="p-good" hidden>{{t:ui.got_it}}</button>
+        </div>
+      </div>
+      <div class="p-done" id="p-done" hidden>
+        <p>{{t:ui.all_done}}</p>
+        <button type="button" class="btn main" id="p-more" hidden>{{t:ui.more_new}}</button>
+        <button type="button" class="btn" id="p-all">{{t:ui.practice_all}}</button>
+      </div>
+    </div>
+    <aside class="plan">
+      <h2>{{t:ui.plan_title}}</h2>
+      <ol id="plan"></ol>
+    </aside>
+  </section>
+  </div>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+
+<dialog class="about" id="about" aria-labelledby="about-title">
+    <h2 id="about-title">{{t:ui.about_title}}</h2>
+    <div class="pages">
+      <div class="pg">
+        <p>{{t:about.purpose}}</p>
+        <p>{{t:about.use}}</p>
+      </div>
+      <div class="pg">
+        <p>{{t:about.safety}}</p>
+        <p>{{t:about.flooding}}</p>
+      </div>
+      <div class="pg">
+        <p>{{t:about.gottman}}</p>
+      </div>
+      <div class="pg">
+        <p>{{t:about.languages}}</p>
+      </div>
+      <div class="pg">
+        <p>{{t:about.audio}}</p>
+        <p class="links" lang="en"><a href="https://github.com/patriotyk/HolosTTS">HolosTTS</a><a href="https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0">HolosTTS Ukrainian CC0 Voices</a></p>
+      </div>
+      <div class="pg">
+        <p>{{t:about.practice}}</p>
+      </div>
+      <div class="pg">
+        <p>{{t:about.license}}</p>
+        <p class="links" lang="en"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      </div>
+    </div>
+    <form method="dialog" class="acts"><button type="button" class="btn" id="about-prev"></button><span id="about-at"></span><button type="button" class="btn" id="about-next"></button><button class="btn main">{{t:ui.close}}</button></form>
+</dialog>
+
+<script type="application/json" id="packs">{{packs}}</script>
+<script>
+{{app}}</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+{
+  "url": "https://same-team.github.io/",
+  "languages": [
+    "uk",
+    "en",
+    "es"
+  ],
+  "groups": [
+    {
+      "id": "feel",
+      "phrases": [
+        "that-hurt-me",
+        "i-am-sad",
+        "that-didnt-feel-good"
+      ]
+    },
+    {
+      "id": "sorry",
+      "phrases": [
+        "i-was-wrong",
+        "forgive-me-for-hurting-you",
+        "sorry-it-came-to-this"
+      ]
+    },
+    {
+      "id": "yes",
+      "phrases": [
+        "youre-right-about-that",
+        "meet-you-halfway",
+        "lets-agree"
+      ]
+    },
+    {
+      "id": "calm",
+      "phrases": [
+        "i-need-a-moment",
+        "too-much-right-now",
+        "need-to-breathe"
+      ]
+    },
+    {
+      "id": "stop",
+      "phrases": [
+        "lets-stop",
+        "come-back-later",
+        "same-team"
+      ]
+    },
+    {
+      "id": "appreciate",
+      "phrases": [
+        "thank-you",
+        "i-appreciate-you",
+        "thankful-for-you"
+      ]
+    },
+    {
+      "id": "atone",
+      "step": true,
+      "phrases": [
+        "my-fault",
+        "shouldnt-have-said-that",
+        "make-it-right"
+      ]
+    },
+    {
+      "id": "attune",
+      "step": true,
+      "phrases": [
+        "i-hear-you",
+        "im-right-here",
+        "thank-you-for-telling-me"
+      ]
+    },
+    {
+      "id": "attach",
+      "step": true,
+      "phrases": [
+        "lets-make-up",
+        "i-love-you",
+        "begin-again"
+      ]
+    }
+  ]
+}

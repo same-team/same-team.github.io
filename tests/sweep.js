@@ -1,0 +1,68 @@
+// The page's promises, checked at every window size, for every pair of languages, in every state:
+//   - nothing scrolls (except in the few windows too small to hold a screen, listed in README.md)
+//   - no line mixes two languages' scripts
+//   - a gendered phrase shows exactly the form that fits the speaker and the listener
+//   - no control is off screen, and the script throws no errors
+// Usage: node sweep.js
+const { kit, launch, open, mixedLines } = require('./lib');
+
+const only = process.env.ONLY && process.env.ONLY.split('x').map(Number);
+const sizes = [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [568, 320], [667, 375], [844, 390], [768, 1024],
+  [820, 1180], [1024, 768], [1180, 820], [1288, 666], [1280, 720], [1500, 780], [1366, 768], [1440, 900], [1920, 1080]];
+// Windows this small are allowed to scroll: a 320 px wide phone, or a small phone on its side.
+const tooSmall = (w, h) => w < 352 || h < 384;
+const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(b => [a, b]));
+
+(async () => {
+  const browser = await launch();
+  let failures = 0;
+  for (const [w, h] of sizes) for (const [ui, learn] of pairs) {
+    if (only && (only[0] !== w || only[1] !== h)) continue;
+    const page = await open(browser, { w, h, ls: { ui, learn, me: 'f', you: 'm', ours: kit.groups[kit.groups.length - 1].phrases.slice(-1)[0] } });
+    const found = await page.evaluate(async (mixedSource) => {
+      const mixed = new Function('return (' + mixedSource + ')()');
+      const out = [], root = document.documentElement, q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)];
+      const wait = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const seen = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      const check = async name => {
+        await wait();
+        if (['main', '.side', '.body'].some(s => q(s).scrollHeight > q(s).clientHeight + 1) || root.scrollWidth > innerWidth) out.push(['scrolls', name]);
+        if (mixed().length) out.push(['mixed', name + ': ' + mixed()[0]]);
+        if (qa('button, select, a').filter(seen).some(el => { const r = el.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; })) out.push(['off screen', name]);
+      };
+      await check('menu');
+      for (let i = 0; i < qa('#nav button').length; i++) {
+        qa('#nav button')[i].click();
+        await check('group ' + i);
+        if (seen(q('#back'))) q('#back').click();
+      }
+      q('[data-view=practice]').click();
+      await check('practice, first card');
+      while (!q('#p-play').hidden) { q('#p-show').click(); q('#p-good').click(); }
+      await check('practice, done');
+      q('#p-all').click();
+      while (!q('#p-play').hidden) { q('#p-show').click(); await check('practice answer: ' + q('#p-prompt').textContent); q('#p-good').click(); }
+      q('#change').click(); await check('choosing'); q('#done').click();
+      q('[data-view=list]').click();
+      for (const me of 'mf') for (const you of 'mf') {
+        q('#change').click(); q(`[data-set=me][data-value=${me}]`).click(); q(`[data-set=you][data-value=${you}]`).click(); q('#done').click();
+        await wait();
+        for (const li of qa('.kit li[data-id]')) {
+          const shown = [...li.querySelectorAll('.ph.tgt')].filter(p => getComputedStyle(p).display !== 'none');
+          const right = shown.length === 1 && (!shown[0].dataset.speaker || shown[0].dataset.speaker === me) && (!shown[0].dataset.listener || shown[0].dataset.listener === you);
+          if (!right) out.push(['wrong form', li.dataset.id + ' for ' + me + ' to ' + you]);
+        }
+      }
+      return out;
+    }, mixedLines.toString());
+    const bad = found.filter(([kind]) => !(kind === 'scrolls' && tooSmall(w, h))).concat(page.errors.map(e => ['error', e]));
+    const scrolls = found.filter(([kind]) => kind === 'scrolls').length;
+    if (bad.length) { failures += bad.length; console.log(`FAIL ${w}x${h} ${ui}>${learn}`); bad.slice(0, 6).forEach(([kind, what]) => console.log(`     ${kind}: ${what}`)); }
+    else if (scrolls) console.log(`     ${w}x${h} ${ui}>${learn}: ${scrolls} states scroll (allowed: window too small)`);
+    if (process.env.SHOW && scrolls) found.filter(([kind]) => kind === 'scrolls').forEach(([, what]) => console.log('        ' + what));
+    await page.done();
+  }
+  await browser.close();
+  console.log(failures ? `sweep: ${failures} failures` : `sweep: ${sizes.length} sizes x ${pairs.length} language pairs hold`);
+  process.exit(failures ? 1 : 0);
+})();

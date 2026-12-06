@@ -1,0 +1,152 @@
+// Journeys through the page that the sweep does not cover.
+// Usage: node flows.js
+const { kit, launch, open, mixedLines, sleep } = require('./lib');
+
+const me = { ui: 'en', learn: 'uk', me: 'm', you: 'f' };
+let failures = 0;
+function expect(what, ok, got) {
+  if (!ok) failures++;
+  console.log((ok ? '  ok   ' : '  FAIL ') + what + (ok || got === undefined ? '' : '  (got ' + JSON.stringify(got) + ')'));
+}
+const state = page => page.evaluate(() => ({
+  in: document.documentElement.classList.contains('in'),
+  group: (document.querySelector('.group.on') || {}).id,
+  hash: location.hash,
+}));
+
+(async () => {
+  let browser = await launch(), page, s;
+
+  console.log('A phone: the back gesture leaves a group, not the page');
+  page = await open(browser, { w: 390, h: 844, ls: me });
+  await page.evaluate(() => document.querySelectorAll('#nav button')[1].click());
+  s = await state(page);
+  expect('opening a group shows it and gives it an address', s.in && s.group === 'sorry' && s.hash === '#sorry', s);
+  await page.goBack(); await sleep(100); s = await state(page);
+  expect('going back returns to the menu on the same page', !s.in && /index\.html/.test(page.url()), s);
+  await page.goForward(); await sleep(100); s = await state(page);
+  expect('going forward opens the group again', s.in && s.group === 'sorry', s);
+  await page.evaluate(() => document.querySelector('#back').click()); await sleep(100); s = await state(page);
+  expect('"All groups" returns to the menu', !s.in, s);
+  await page.evaluate(() => document.querySelectorAll('#nav button')[6].click());
+  await page.evaluate(() => document.querySelector('.group.on [data-go]').click());
+  await page.goBack(); await sleep(100); await page.goForward(); await sleep(100); s = await state(page);
+  expect('after "Next", back and forward return to the step that was open', s.in && s.group === 'attune', s);
+  const before = await page.evaluate(() => history.length);
+  await page.evaluate(() => document.querySelector('[data-view=practice]').click()); await sleep(100);
+  s = await page.evaluate(() => ({ state: history.state, view: document.documentElement.dataset.view }));
+  expect('going to Practice from a group leaves no dead step behind', s.view === 'practice' && !(s.state && s.state.group), s);
+  await page.done();
+  page = await open(browser, { w: 390, h: 844, ls: me });
+  await page.goto(page.url().split('#')[0] + '#attach'); await page.reload(); s = await state(page);
+  expect('on a phone, a link to #attach opens that group', s.in && s.group === 'attach', s);
+  await page.evaluate(() => document.querySelector('#back').click()); await sleep(100); s = await state(page);
+  expect('and "All groups" still leads to the menu', !s.in, s);
+  await page.done();
+
+  console.log('A first visit: choose, press the button, and arrive at the phrases');
+  page = await open(browser, { w: 390, h: 844 });
+  s = await page.evaluate(() => {
+    const q = sel => document.querySelector(sel), root = document.documentElement, out = {};
+    out.disabledAtFirst = q('#done').disabled;
+    q('[data-set=me][data-value=f]').click(); q('[data-set=you][data-value=m]').click();
+    out.stillChoosing = !root.classList.contains('chosen') && !q('#done').disabled;
+    q('#done').click();
+    out.arrived = root.classList.contains('chosen') && !root.classList.contains('editing') && getComputedStyle(q('#nav')).display !== 'none';
+    return out;
+  });
+  expect('the button waits for both choices', s.disabledAtFirst, s);
+  expect('choosing moves nothing until the button is pressed', s.stillChoosing, s);
+  expect('the button opens the phrases', s.arrived, s);
+  await page.reload();
+  s = await page.evaluate(() => document.documentElement.classList.contains('chosen'));
+  expect('a return visit goes straight to the phrases', s);
+  await page.done();
+
+  console.log('An address opens its group');
+  page = await open(browser, { w: 1440, h: 900, ls: me });
+  await page.goto(page.url().split('#')[0] + '#attune'); await page.reload(); s = await state(page);
+  expect('#attune opens Attune', s.group === 'attune', s);
+  await page.done();
+
+  console.log('Practice: new phrases five at a time, the starred one among the first');
+  page = await open(browser, { w: 390, h: 844, ls: { ...me, ours: 'same-team' } });
+  s = await page.evaluate(() => {
+    const q = sel => document.querySelector(sel), out = {};
+    const run = () => { const seen = []; while (!q('#p-play').hidden) { seen.push(q('#p-row li') ? '' : q('#p-prompt').textContent); q('#p-show').click(); q('#p-good').click(); } return seen; };
+    q('[data-view=practice]').click();
+    out.first = run();
+    out.offersMore = !q('#p-more').hidden;
+    q('[data-view=list]').click(); q('[data-view=practice]').click();
+    out.sameDay = q('#p-play').hidden;
+    q('#p-more').click(); out.more = run().length;
+    out.saved = Object.keys(JSON.parse(localStorage.getItem('practice'))).length;
+    return out;
+  });
+  expect('the first run has five cards', s.first.length === 5, s.first.length);
+  expect('the starred phrase is one of them', s.first.includes('We’re on the same team.'), s.first);
+  expect('coming back the same day adds no new cards', s.sameDay && s.offersMore, s);
+  expect('"Learn more" gives five more, and all ten are remembered', s.more === 5 && s.saved === 10, s);
+  expect('no script errors', !page.errors.length, page.errors);
+  await page.done();
+
+  console.log('About: every page fits without scrolling, in every language');
+  for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1440, 900]]) for (const ui of kit.languages) {
+    page = await open(browser, { w, h, ls: { ...me, ui, learn: kit.languages.find(c => c !== ui) } });
+    s = await page.evaluate(() => {
+      const q = sel => document.querySelector(sel), box = q('#about'), over = [];
+      q('#about-open').click();
+      for (let i = 0; i < box.querySelectorAll('.pg').length; i++) {
+        if (box.scrollHeight > box.clientHeight + 1) over.push(i + 1);
+        if (q('#about-next').disabled || !q('#about-next').offsetParent) break;
+        q('#about-next').click();
+      }
+      return over;
+    });
+    expect(`${w}x${h} ${ui}`, !s.length, s);
+    await page.done();
+  }
+
+  console.log('Without scripts, and in print: each language on its own line');
+  for (const how of [{ nojs: true }, { print: true, ls: me }, { print: true, ls: { ...me, ui: 'uk', learn: 'es' } }]) {
+    page = await open(browser, { w: 800, h: 1000, ...how });
+    await page.setJavaScriptEnabled(true);
+    s = await page.evaluate(new Function('return (' + mixedLines.toString() + ')()'));
+    expect(how.nojs ? 'no scripts' : 'print ' + how.ls.ui + ' > ' + how.ls.learn, !s.length, s.slice(0, 2));
+    await page.done();
+  }
+  console.log('The review sheet records a native speaker\'s answers');
+  page = await open(browser, { w: 390, h: 844, file: 'review.html', ls: { 'review-lang': 'uk' } });
+  s = await page.evaluate(new Function('return (' + mixedLines.toString() + ')()'));
+  expect('each language on its own line', !s.length, s.slice(0, 2));
+  s = await page.evaluate(() => {
+    const cards = document.querySelectorAll('.card'), first = cards[0];
+    first.querySelectorAll('.form > div:not(.voice) button')[0].click();              // the text sounds natural
+    const voice = first.querySelector('.voice'); voice.querySelectorAll('.row')[1].querySelectorAll('button')[1].click(); // a clip sounds wrong
+    const note = voice.querySelector('textarea'); note.value = 'наголос'; note.dispatchEvent(new Event('input'));
+    return { saved: JSON.parse(localStorage.getItem('review:uk')), cards: cards.length, count: document.querySelector('#count').textContent, noteShown: getComputedStyle(note).display !== 'none' };
+  });
+  expect('a card for every phrase', s.cards === kit.groups.reduce((n, g) => n + g.phrases.length, 0), s.cards);
+  expect('answers are kept, with the note for what is wrong', s.saved.text['that-hurt-me'].ok === true && s.saved.audio['female/that-hurt-me'].note === 'наголос' && s.noteShown, s.saved);
+  expect('the count moves', /2/.test(s.count), s.count);
+  expect('no script errors', !page.errors.length, page.errors);
+  await page.done();
+  await browser.close();
+
+  console.log('Playing a phrase lights its letters, and puts the text back afterwards (muted)');
+  browser = await launch({ playback: true });
+  page = await open(browser, { w: 1440, h: 900, ls: { ...me, group: 'attune' } });
+  const lit = () => page.evaluate(() => { const p = [...document.querySelectorAll('.group.on li:nth-child(2) .ph.tgt')].find(e => getComputedStyle(e).display !== 'none'); return [p.querySelectorAll('.ch.said').length, p.querySelectorAll('.ch').length, p.textContent.length]; });
+  await page.click('.group.on li:nth-child(2) .ph.tgt');
+  let most = 0, whole = 0;
+  for (let i = 0; i < 16; i++) { await sleep(150); const [said, , length] = await lit(); most = Math.max(most, said); whole = length; }
+  expect('pressing the phrase plays it, and every letter is lit by the end', most === whole && whole > 0, [most, whole]);
+  s = await lit();
+  expect('the text is whole again once it stops', s[1] === 0, s);
+  expect('no script errors', !page.errors.length, page.errors);
+  await page.done();
+  await browser.close();
+
+  console.log(failures ? `flows: ${failures} failures` : 'flows: all hold');
+  process.exit(failures ? 1 : 0);
+})();

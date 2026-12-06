@@ -1,0 +1,41 @@
+name: Correct a phrase
+description: A phrase sounds wrong, stiff or unnatural in your language. No code needed.
+title: "Phrase: "
+labels: ["phrase"]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: Ukrainian
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: The phrase as it is now
+      description: Copy it from the page.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: What you would say instead
+      description: If it changes with the speaker's or the listener's gender, give both forms. For Ukrainian, mark the stressed vowel if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: For example, it is a word-for-word translation, it is too formal, the stress in the audio is wrong.
+  - type: dropdown
+    id: native
+    attributes:
+      label: Is this your first language?
+      options:
+        - "Yes"
+        - "No, but I speak it well"
+        - "No"
+    validations:
+      required: true

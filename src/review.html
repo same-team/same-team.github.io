@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Same Team: review</title>
+<style>
+  :root { --bg: #faefe9; --panel: #f3e0d6; --ink: #2b1d19; --soft: #6d574f; --line: #e7d3c8; --edge: #96857d; --act: #96462a; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1d1513; --panel: #2a1e1a; --ink: #f6ebe5; --soft: #bfa99f; --line: #44352f; --edge: #71635d; --act: #f2aa88; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1.125rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 1.25rem 1.25rem 7rem; }
+  h1 { font-size: 1.625rem; line-height: 1.2; margin: 0; }
+  h2 { font-size: 1.125rem; color: var(--act); margin: 2.25rem 0 0; }
+  p { margin: 0; }
+  .intro { margin-top: .5rem; color: var(--soft); }
+  label.pick { display: block; margin-top: 1rem; font-size: 1rem; color: var(--soft); }
+  select, textarea { font: inherit; font-size: 1rem; color: inherit; background: transparent; width: 100%; border: 1px solid var(--edge); border-radius: 9px; padding: .6rem .75rem; }
+  select { min-height: 2.75rem; margin-top: .3rem; }
+  textarea { display: none; margin-top: .5rem; min-height: 4.5rem; }
+  .card { margin-top: .75rem; padding: 1rem; background: var(--panel); border-radius: 14px; }
+  .said { font-size: 1.375rem; font-weight: 600; line-height: 1.3; }
+  .who { font-size: 1rem; color: var(--soft); }
+  .means { font-size: 1rem; color: var(--soft); margin-top: .2rem; }
+  .form + .form { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+  button { font: inherit; font-size: 1rem; color: var(--act); background: none; border: 1.5px solid var(--act); border-radius: 9px; min-height: 2.75rem; padding: 0 .9rem; cursor: pointer; }
+  .row button { flex: 1 1 8rem; line-height: 1.25; padding: .4rem .9rem; }
+  .bar button { flex: none; }
+  button[aria-pressed="true"], button.main { background: var(--act); color: var(--bg); font-weight: 600; }
+  button.play::before { content: "▶ "; }
+  .voice { margin-top: .75rem; }
+  .voice p { font-size: 1rem; color: var(--soft); }
+  .wrong textarea { display: block; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: .6rem 1.25rem calc(.6rem + env(safe-area-inset-bottom)); }
+  .bar div { max-width: 40rem; margin: 0 auto; display: flex; align-items: center; gap: 1rem; }
+  .bar p { flex: 1; font-size: 1rem; color: var(--soft); }
+  button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--act); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p class="intro" id="intro"></p>
+  <label class="pick" for="lang" id="pick-label"></label>
+  <select id="lang"></select>
+  <div id="sheet"></div>
+</main>
+<div class="bar"><div><p id="count" role="status"></p><button type="button" class="main" id="copy"></button></div></div>
+<script type="application/json" id="data">{{review-data}}</script>
+<script>
+// A work sheet for a native speaker: is each phrase what a person would say, and does each
+// clip sound right? Answers stay in this browser until Copy puts them on the clipboard, to be
+// sent to a maintainer, who records them with tools/apply_review.py.
+(function () {
+  var data = JSON.parse(document.getElementById('data').textContent);
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var codes = Object.keys(data), code = localStorage.getItem('review-lang');
+  if (codes.indexOf(code) < 0) code = codes.filter(function (c) { return c === (navigator.language || '').slice(0, 2); })[0] || codes[0];
+  var answers = {}, player = new Audio();
+  codes.forEach(function (c) { var o = el('option', '', data[c].name); o.value = c; o.lang = c; $('lang').appendChild(o); });
+
+  function save() { localStorage.setItem('review:' + code, JSON.stringify(answers)); count(); }
+  function count() {
+    var pack = data[code], total = 0, done = 0;
+    pack.groups.forEach(function (g) { g.phrases.forEach(function (p) { p.forms.forEach(function (f) {
+      total++; if (answers.text[f.key]) done++;
+      f.clips.forEach(function (c) { total++; if (answers.audio[c.key]) done++; });
+    }); }); });
+    $('count').textContent = pack.ui.count.replace('{n}', done).replace('{total}', total);
+  }
+  // Two choices and, for the second, room to say what is wrong.
+  function ask(box, store, key, yes, no, hint) {
+    var row = el('div', 'row'), note = el('textarea'), buttons = [el('button', '', yes), el('button', '', no)];
+    note.placeholder = hint;
+    note.setAttribute('aria-label', hint);
+    function show() {
+      var a = store[key];
+      buttons[0].setAttribute('aria-pressed', String(!!a && a.ok));
+      buttons[1].setAttribute('aria-pressed', String(!!a && !a.ok));
+      box.classList.toggle('wrong', !!a && !a.ok);
+      note.value = a && a.note || '';
+    }
+    buttons.forEach(function (b, i) {
+      b.type = 'button';
+      b.addEventListener('click', function () { store[key] = i ? { ok: false, note: note.value } : { ok: true }; show(); save(); if (i) note.focus(); });
+      row.appendChild(b);
+    });
+    note.addEventListener('input', function () { store[key] = { ok: false, note: note.value }; save(); });
+    box.appendChild(row);
+    box.appendChild(note);
+    show();
+  }
+  function draw() {
+    var pack = data[code], ui = pack.ui, sheet = $('sheet');
+    document.documentElement.lang = code;
+    $('lang').value = code;
+    $('title').textContent = ui.title;
+    $('intro').textContent = ui.intro;
+    $('pick-label').textContent = ui.language;
+    $('copy').textContent = ui.copy;
+    try { answers = JSON.parse(localStorage.getItem('review:' + code)) || {}; } catch (e) { answers = {}; }
+    answers.text = answers.text || {};
+    answers.audio = answers.audio || {};
+    sheet.textContent = '';
+    pack.groups.forEach(function (g) {
+      sheet.appendChild(el('h2', '', g.title));
+      g.phrases.forEach(function (p) {
+        var card = el('div', 'card');
+        p.forms.forEach(function (f) {
+          var form = el('div', 'form'), text = el('div');
+          if (f.who) form.appendChild(el('p', 'who', ui[f.who]));
+          form.appendChild(el('p', 'said', f.text));
+          if (p.means) { var m = el('p', 'means', p.means); m.lang = 'en'; form.appendChild(m); }
+          ask(text, answers.text, f.key, ui.natural, ui.change, ui.change_hint);
+          form.appendChild(text);
+          f.clips.forEach(function (c) {
+            var voice = el('div', 'voice'), top = el('div', 'row'), play = el('button', 'play', ui[c.voice]);
+            play.type = 'button';
+            play.addEventListener('click', function () { player.src = 'audio/' + code + '/' + c.key + '.mp3'; player.play(); });
+            top.appendChild(play);
+            voice.appendChild(top);
+            ask(voice, answers.audio, c.key, ui.audio_ok, ui.audio_bad, ui.audio_hint);
+            form.appendChild(voice);
+          });
+          card.appendChild(form);
+        });
+        sheet.appendChild(card);
+      });
+    });
+    count();
+  }
+  $('lang').addEventListener('change', function () { code = $('lang').value; localStorage.setItem('review-lang', code); draw(); });
+  $('copy').addEventListener('click', function () {
+    var result = JSON.stringify({ language: code, text: answers.text, audio: answers.audio }, null, 1);
+    function told() { $('count').textContent = data[code].ui.copied; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(result).then(told, function () { prompt('', result); });
+    else prompt('', result);
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

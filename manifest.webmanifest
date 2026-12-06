@@ -1,0 +1,21 @@
+{
+  "name": "Same Team",
+  "short_name": "Same Team",
+  "description": "Words for making peace, for couples who speak different languages.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#faefe9",
+  "theme_color": "#faefe9",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "code": "es",
+  "name": "Español",
+  "review": "machine draft",
+  "reviewed": [],
+  "region": "Neutral Latin American Spanish, informal (tú). Wording avoids marking the speaker's or listener's gender.",
+  "audio": {
+    "kind": "device",
+    "locale": "es-MX"
+  },
+  "title": "Mismo equipo",
+  "our_phrase": "Nuestra frase",
+  "ui": {
+    "lead": "Palabras para hacer las paces, acordadas de antemano. Cuando cuesta pensar, los dos ya saben qué decir.",
+    "credit": "Los grupos siguen la lista de reparación del Dr. John Gottman. Sin relación con The Gottman Institute.",
+    "i_am": "Soy",
+    "me_f": "mujer",
+    "me_m": "hombre",
+    "speaking_to": "le hablo a",
+    "you_f": "una mujer",
+    "you_m": "un hombre",
+    "hint": "Elige quién habla y a quién, para ver las frases.",
+    "start": "Ver las frases",
+    "done": "Listo",
+    "change": "Cambiar",
+    "none_yet": "Todavía ninguna. Toca la estrella junto a una frase para guardarla aquí.",
+    "phrases": "Frases",
+    "practice": "Práctica",
+    "about": "Sobre este kit",
+    "all_groups": "Todos los grupos",
+    "say_it": "Dilo en voz alta y luego comprueba.",
+    "hear_first": "Escuchar primero",
+    "show_answer": "Ver respuesta",
+    "again": "Otra vez",
+    "got_it": "Lo sé",
+    "all_done": "Eso es todo por hoy. Cada frase vuelve tras una pausa más larga que la anterior.",
+    "practice_all": "Practicar todas de nuevo",
+    "more_new": "Aprender más frases nuevas",
+    "plan_title": "Cuándo vuelve cada frase",
+    "close": "Cerrar",
+    "play": "Reproducir: ",
+    "pin": "Nuestra frase: ",
+    "slow": "Audio más lento: ",
+    "on": "sí",
+    "off": "no",
+    "view": "Frases o práctica",
+    "groups": "Grupos",
+    "noaudio": "El audio no se reprodujo. Revisa tu conexión e inténtalo de nuevo.",
+    "fresh": "Nueva",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "days": "En {n} días",
+    "due": "para practicar hoy",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "who_legend": "¿Quién habla?",
+    "i_speak": "Mi idioma",
+    "i_learn": "Estoy aprendiendo",
+    "about_title": "Sobre este kit",
+    "as_mm": "Un hombre le habla a un hombre.",
+    "as_mf": "Un hombre le habla a una mujer.",
+    "as_fm": "Una mujer le habla a un hombre.",
+    "as_ff": "Una mujer le habla a una mujer."
+  },
+  "about": {
+    "purpose": "Esta es una herramienta para proteger aquello en lo que ambos invierten, no una forma de controlar ni de retener a nadie. El amor no consiste en no pelear nunca. Consiste en saber volver a encontrarse.",
+    "use": "Lean las frases juntos cuando todo esté en calma. Marquen una con la estrella como la suya y practíquenla hasta que salga sin pensar. En un momento difícil, díganla. Si alguien necesita una pausa, que diga cuándo va a volver.",
+    "safety": "Este kit es para los conflictos comunes entre dos personas que están a salvo la una con la otra. Si le tienes miedo a tu pareja, no es la herramienta adecuada. Por favor, busca una línea de ayuda local.",
+    "flooding": "Cuando una persona está desbordada o estresada, le cuesta más recordar las palabras, y muchas personas bilingües vuelven a su primera lengua. Tener las palabras ya en esa lengua significa que nadie tiene que traducir lo que siente en un momento difícil.",
+    "gottman": "Los seis grupos siguen la lista de frases de reparación del Dr. John Gottman. Los tres pasos para volver a encontrarse toman sus nombres (reconocer, sintonizar, reconectar) de su trabajo sobre cómo recuperar la confianza. Las frases son propias de este kit. No está afiliado a The Gottman Institute ni cuenta con su respaldo, y no es terapia.",
+    "languages": "El kit funciona entre dos cualesquiera de sus idiomas: ucraniano, inglés y español. El ucraniano se reproduce con grabaciones generadas; el inglés y el español los lee la voz de tu dispositivo, si la tiene. El texto en ucraniano y en español es un borrador automático que ningún hablante nativo ha revisado todavía.",
+    "audio": "El audio en ucraniano está generado por máquina con HolosTTS, con voces de un paquete CC0 que, según su documentación, proviene de grabaciones de Mozilla Common Voice. Ningún hablante nativo lo ha revisado todavía.",
+    "practice": "La práctica muestra el significado y te pide decir la frase antes de verla. Las frases nuevas llegan de cinco en cinco, empezando por la que marcaste con la estrella. Después cada frase vuelve tras un intervalo cada vez más largo (un día, luego dos, cuatro, ocho, dieciséis). Una frase que fallas vuelve unas tarjetas después, y una que necesitaste escuchar primero vuelve tras el mismo intervalo que antes. Tu progreso se queda en este navegador y no se envía a ningún lado.",
+    "license": "Se puede compartir y adaptar libremente bajo esta licencia:"
+  },
+  "review_sheet": {
+    "title": "Revisar las frases",
+    "intro": "Para cada frase: ¿de verdad alguien lo diría así? Escucha cada voz. Al terminar, pulsa Copiar el resultado y envíalo.",
+    "natural": "Suena natural",
+    "change": "Yo lo diría de otra forma",
+    "change_hint": "¿Cómo lo dirías?",
+    "audio_ok": "Suena bien",
+    "audio_bad": "Suena mal",
+    "audio_hint": "¿Qué está mal? (acento, velocidad, una palabra)",
+    "copy": "Copiar el resultado",
+    "copied": "Copiado. Pégalo en un mensaje y envíalo.",
+    "count": "{n} de {total} revisadas",
+    "female": "Voz de mujer",
+    "male": "Voz de hombre",
+    "speaker_m": "lo dice un hombre",
+    "speaker_f": "lo dice una mujer",
+    "listener_m": "a un hombre",
+    "listener_f": "a una mujer",
+    "language": "Idioma a revisar"
+  },
+  "part": "Volver a encontrarse",
+  "part_note": "Cuando baja la tensión, pueden volver así.",
+  "groups": {
+    "feel": {
+      "title": "Siento",
+      "note": "Siempre puedes decir cuando algo no se sintió bien. Eso merece ser escuchado."
+    },
+    "sorry": {
+      "title": "Perdón",
+      "note": "Di por qué pides perdón. Sin “pero”."
+    },
+    "yes": {
+      "title": "Llegar a un acuerdo",
+      "note": "Encuentra la parte con la que sí estás de acuerdo, y dila."
+    },
+    "calm": {
+      "title": "Necesito calmarme",
+      "note": "Pide la pausa para ti. Decirle a la otra persona que se calme no funciona."
+    },
+    "stop": {
+      "title": "¡Alto!",
+      "note": "Paren antes de que empeore. Pueden volver al tema más tarde."
+    },
+    "appreciate": {
+      "title": "Aprecio",
+      "note": "Di lo bueno, aunque el momento sea difícil. Les recuerda a los dos lo que están cuidando."
+    },
+    "atone": {
+      "title": "Reconocer mi parte",
+      "note": "Di lo que pasó y pide perdón sin excusas."
+    },
+    "attune": {
+      "title": "Escucharte",
+      "note": "Escucha cómo lo vivió la otra persona, y quédate ahí.",
+      "next": "Siguiente: escucharte"
+    },
+    "attach": {
+      "title": "Volver a acercarnos",
+      "note": "Vuelvan a acercarse con cariño.",
+      "next": "Siguiente: volver a acercarnos"
+    }
+  },
+  "phrases": {
+    "that-hurt-me": "Eso me dolió.",
+    "i-am-sad": "Estoy triste.",
+    "that-didnt-feel-good": "Eso no me hizo sentir bien.",
+    "i-was-wrong": "Perdón, me equivoqué.",
+    "forgive-me-for-hurting-you": "Perdóname por lastimarte.",
+    "sorry-it-came-to-this": "Lamento que hayamos llegado a esto.",
+    "youre-right-about-that": "En eso tienes razón.",
+    "meet-you-halfway": "Voy a ceder un poco.",
+    "lets-agree": "Pongámonos de acuerdo.",
+    "i-need-a-moment": "Necesito un momento.",
+    "too-much-right-now": "Esto es demasiado para mí ahora.",
+    "need-to-breathe": "Necesito respirar.",
+    "lets-stop": "Paremos un momento.",
+    "come-back-later": "Volvamos a esto más tarde.",
+    "same-team": "Estamos en el mismo equipo.",
+    "thank-you": "Gracias.",
+    "i-appreciate-you": "Te valoro.",
+    "thankful-for-you": "Gracias por estar en mi vida.",
+    "my-fault": "Fue mi culpa.",
+    "shouldnt-have-said-that": "No debí decirlo así.",
+    "make-it-right": "Quiero arreglarlo.",
+    "i-hear-you": "Te escucho.",
+    "im-right-here": "Aquí estoy.",
+    "thank-you-for-telling-me": "Gracias por decírmelo.",
+    "lets-make-up": "Hagamos las paces.",
+    "i-love-you": "Te amo.",
+    "begin-again": "En el perdón siempre hay lugar para empezar de nuevo."
+  }
+}
