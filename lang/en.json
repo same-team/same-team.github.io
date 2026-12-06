@@ -137,16 +137,17 @@
   "phrases": {
     "that-hurt-me": "That hurt me.",
     "i-am-sad": "I’m sad.",
-    "that-didnt-feel-good": "That didn’t feel good to me.",
+    "that-didnt-feel-good": "That didn’t feel good.",
     "i-was-wrong": "I’m sorry, I was wrong.",
-    "forgive-me-for-hurting-you": "Forgive me for hurting you.",
-    "sorry-it-came-to-this": "I’m sorry it came to this.",
+    "forgive-me-for-hurting-you": "I’m sorry I hurt you.",
+    "my-part": "I’m sorry for my part in this.",
     "youre-right-about-that": "You’re right about that.",
-    "meet-you-halfway": "I’ll meet you halfway.",
-    "lets-agree": "Let’s come to an agreement.",
+    "meet-you-halfway": "Let’s meet in the middle.",
+    "lets-agree": "Let’s work something out.",
     "i-need-a-moment": "I need a moment.",
     "too-much-right-now": "This is too much for me right now.",
     "need-to-breathe": "I need to catch my breath.",
+    "give-me-twenty": "Give me twenty minutes. I’ll come back.",
     "lets-stop": "Let’s stop for a minute.",
     "come-back-later": "Let’s come back to this later.",
     "same-team": "We’re on the same team.",
@@ -154,13 +155,13 @@
     "i-appreciate-you": "I appreciate you.",
     "thankful-for-you": "Thank you for being in my life.",
     "my-fault": "That was my fault.",
-    "shouldnt-have-said-that": "I shouldn’t have said it like that.",
+    "shouldnt-have-said-that": "I shouldn’t have said that.",
     "make-it-right": "I want to make this right.",
     "i-hear-you": "I hear you.",
     "im-right-here": "I’m right here.",
     "thank-you-for-telling-me": "Thank you for telling me.",
     "lets-make-up": "Let’s make up.",
     "i-love-you": "I love you.",
-    "begin-again": "In forgiveness there is always room to begin again."
+    "begin-again": "Can we start over?"
   }
 }

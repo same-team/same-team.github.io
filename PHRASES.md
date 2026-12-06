@@ -22,7 +22,7 @@ Estoy triste.
 
 **Мені це було неприємно.**  
 *Mení tse buló nepryiémno.*  
-That didn’t feel good to me.  
+That didn’t feel good.  
 Eso no me hizo sentir bien.
 
 ### Вибач<br>Sorry<br>Perdón
@@ -38,13 +38,13 @@ Perdón, me equivoqué.
 
 **Пробач, що зробив тобі боляче. / Пробач, що зробила тобі боляче.**  
 *Probách, shcho zrobýv tobí bolyáche. / Probách, shcho zrobýla tobí bolyáche.*  
-Forgive me for hurting you.  
+I’m sorry I hurt you.  
 Perdóname por lastimarte.
 
-**Мені прикро, що так вийшло.**  
-*Mení prýkro, shcho tak výishlo.*  
-I’m sorry it came to this.  
-Lamento que hayamos llegado a esto.
+**Вибач, тут є й моя провина.**  
+*Výbach, tut ye y moyá provýna.*  
+I’m sorry for my part in this.  
+Perdón por mi parte en esto.
 
 ### Дійти згоди<br>Get to Yes<br>Llegar a un acuerdo
 
@@ -57,14 +57,14 @@ Encuentra la parte con la que sí estás de acuerdo, y dila.
 You’re right about that.  
 En eso tienes razón.
 
-**Я піду тобі назустріч.**  
-*Ya pidú tobí nazústrich.*  
-I’ll meet you halfway.  
-Voy a ceder un poco.
+**Давай шукати компроміс.**  
+*Daváy shukáty kompromís.*  
+Let’s meet in the middle.  
+Busquemos un punto medio.
 
 **Давай домовимось.**  
 *Daváy domóvymos.*  
-Let’s come to an agreement.  
+Let’s work something out.  
 Pongámonos de acuerdo.
 
 ### Мені потрібно заспокоїтися<br>I Need to Calm Down<br>Necesito calmarme
@@ -78,8 +78,8 @@ Pide la pausa para ti. Decirle a la otra persona que se calme no funciona.
 I need a moment.  
 Necesito un momento.
 
-**Мені зараз забагато.**  
-*Mení záraz zabaháto.*  
+**Мені зараз усього забагато.**  
+*Mení záraz usohó zabaháto.*  
 This is too much for me right now.  
 Esto es demasiado para mí ahora.
 
@@ -87,6 +87,11 @@ Esto es demasiado para mí ahora.
 *Mení tréba výdykhnuty.*  
 I need to catch my breath.  
 Necesito respirar.
+
+**Дай мені двадцять хвилин, я повернуся.**  
+*Day mení dvádtsyat khvylýn, ya povernúsya.*  
+Give me twenty minutes. I’ll come back.  
+Dame veinte minutos y vuelvo.
 
 ### Зупинімось<br>Stop Action!<br>¡Alto!
 
@@ -120,8 +125,8 @@ Di lo bueno, aunque el momento sea difícil. Les recuerda a los dos lo que está
 Thank you.  
 Gracias.
 
-**Я ціную тебе.**  
-*Ya tsinúyu tebé.*  
+**Я тебе ціную.**  
+*Ya tebé tsinúyu.*  
 I appreciate you.  
 Te valoro.
 
@@ -149,8 +154,8 @@ Fue mi culpa.
 
 **Мені не варто було так казати.**  
 *Mení ne várto buló tak kazáty.*  
-I shouldn’t have said it like that.  
-No debí decirlo así.
+I shouldn’t have said that.  
+No debí decir eso.
 
 **Я хочу це виправити.**  
 *Ya khóchu tse výpravyty.*  
@@ -194,7 +199,7 @@ Hagamos las paces.
 I love you.  
 Te amo.
 
-**У прощенні завжди є місце для нового початку.**  
-*U proshchénni závzhdy ye místse dlya novóho pochátku.*  
-In forgiveness there is always room to begin again.  
-En el perdón siempre hay lugar para empezar de nuevo.
+**Давай почнемо спочатку.**  
+*Daváy pochnemó spochátku.*  
+Can we start over?  
+¿Empezamos de nuevo?
