@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#faefe9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1d1513" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Words for making peace, for couples who speak different languages. Audio and practice for every phrase.">
-<meta property="og:title" content="Same Team: words for making peace">
+<meta property="og:title" content="Same Team: Words for making peace across two languages">
 <meta property="og:description" content="Words for making peace, for couples who speak different languages. Audio and practice for every phrase.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{url}}">
@@ -16,7 +16,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="uk_UA">
 <meta property="og:locale:alternate" content="es_MX">
-<meta property="og:image" content="{{url}}og.png">
+<meta property="og:image" content="{{url}}og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Same Team. Words for making peace, for couples who speak different languages. A Ukrainian phrase, its transliteration and its English meaning.">
@@ -36,7 +36,7 @@
     <h1>{{x:title}}</h1>
     <p class="sub">{{x:title}}</p>
   </header>
-  <p class="lead">{{t:ui.lead}}<small class="credit">{{t:ui.credit}}</small></p>
+  <p class="lead">{{t:ui.lead}}</p>
 
   <fieldset class="who">
     <legend>{{t:ui.who_legend}}</legend>
@@ -64,6 +64,7 @@
     </div>
     <p class="foot"><span class="hint">{{t:ui.hint}}</span><button type="button" class="btn main" id="done" disabled><span class="first">{{t:ui.start}}</span><span class="later">{{t:ui.done}}</span></button></p>
   </fieldset>
+  <p class="fine"><small class="credit">{{t:ui.credit}}</small><small class="credit">{{t:ui.draft}} <a href="review.html">{{t:ui.help_check}}</a></small></p>
   <div class="view seg" role="group" id="view">
     <button type="button" data-view="list" aria-pressed="true">{{t:ui.phrases}}</button>
     <button type="button" data-view="practice" aria-pressed="false">{{t:ui.practice}}<span class="due" id="due" hidden></span></button>

@@ -58,7 +58,14 @@ const state = page => page.evaluate(() => ({
   expect('the button waits for both choices', s.disabledAtFirst, s);
   expect('choosing moves nothing until the button is pressed', s.stillChoosing, s);
   expect('the button opens the phrases', s.arrived, s);
-  await page.reload();
+  await page.done();
+  for (const [w, h] of [[360, 640], [390, 844], [1440, 900]]) for (const ui of kit.languages) {
+    page = await open(browser, { w, h, ls: { ui, learn: kit.languages.find(c => c !== ui) } });
+    s = await page.evaluate(() => { const m = document.querySelector('main'); return m.scrollHeight - m.clientHeight; });
+    expect(`the first screen fits at ${w}x${h} in ${ui}`, s <= 1, s);
+    await page.done();
+  }
+  page = await open(browser, { w: 390, h: 844, ls: { me: 'f', you: 'm' } });
   s = await page.evaluate(() => document.documentElement.classList.contains('chosen'));
   expect('a return visit goes straight to the phrases', s);
   await page.done();

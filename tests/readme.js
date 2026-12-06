@@ -44,20 +44,20 @@ const out = path.join(ROOT, 'docs', 'images');
     console.log('wrote ' + file);
   };
   await draw('og.png', 1200, 630, `
-    <div style="box-sizing:border-box;height:100%;padding:64px 80px;display:flex;flex-direction:column">
+    <div style="box-sizing:border-box;height:100%;padding:56px 72px;display:flex;flex-direction:column">
       <div style="display:flex;align-items:center;gap:22px">
-        ${rings(84)}
+        ${rings(104)}
         <div>
-          <div style="font-size:54px;font-weight:700;letter-spacing:-.015em;line-height:1.1">Same Team</div>
-          <div style="font-size:32px;color:#6d574f;line-height:1.2" lang="uk">Одна команда</div>
+          <div style="font-size:66px;font-weight:700;letter-spacing:-.015em;line-height:1.1">Same Team</div>
+          <div style="font-size:38px;color:#6d574f;line-height:1.2" lang="uk">Одна команда</div>
         </div>
       </div>
-      <div style="margin:auto 0;background:#f3e0d6;border-radius:28px;padding:44px 52px">
-        <div style="font-size:76px;font-weight:700;letter-spacing:-.01em;line-height:1.15" lang="uk"><span style="color:#96462a">Ми одна</span> команда.</div>
-        <div style="font-size:34px;font-style:italic;color:#6d574f;margin-top:10px"><span style="color:#96462a">My odná</span> kománda.</div>
-        <div style="font-size:40px;margin-top:14px">We’re on the same team.</div>
+      <div style="margin:auto 0;background:#f3e0d6;border-radius:28px;padding:36px 48px">
+        <div style="font-size:84px;font-weight:700;letter-spacing:-.01em;line-height:1.15" lang="uk"><span style="color:#96462a">Ми одна</span> команда.</div>
+        <div style="font-size:38px;font-style:italic;color:#6d574f;margin-top:8px"><span style="color:#96462a">My odná</span> kománda.</div>
+        <div style="font-size:46px;margin-top:10px">We’re on the same team.</div>
       </div>
-      <div style="font-size:30px;color:#6d574f">Words for making peace, for couples who speak different languages.</div>
+      <div style="font-size:38px;font-weight:600;color:#2b1d19">Words for making peace, across two languages.</div>
     </div>`);
   for (const [file, size] of [['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]]) {
     await draw(file, size, size, `<div style="height:100%;display:grid;place-items:center">${rings(Math.round(size * 0.78))}</div>`);

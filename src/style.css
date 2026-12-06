@@ -67,10 +67,13 @@
   .as button, .tools button, .back, .next button { color: var(--act); text-decoration: underline; text-underline-offset: .15em; padding: .3rem 0; }
   .js:not(.chosen) .who, .js.editing .who { display: grid; }
   /* A first visit: the two languages side by side, then who is speaking and to whom. */
-  @media (min-width: 30rem) {
-    .js:not(.chosen) .who { grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .js:not(.chosen) .who .foot { grid-column: 1 / -1; }
-  }
+  .js:not(.chosen) .who { grid-template-columns: 1fr 1fr; gap: .75rem 1rem; }
+  .js:not(.chosen) .who .foot { grid-column: 1 / -1; }
+  @media (max-width: 29.99rem) { .js:not(.chosen) .who > div:nth-of-type(n+3) { grid-column: 1 / -1; } }
+  /* The small print follows the choices, and on a small screen it gives way: it is all in About. */
+  .fine { margin-top: .75rem; }
+  .js.chosen .fine, .js.fit1:not(.chosen) .fine { display: none; }
+  .js.fit2:not(.chosen) .sub { display: none; }
   .js[data-me="m"] [data-speaker="f"], .js[data-me="f"] [data-speaker="m"],
   .js[data-you="m"] [data-listener="f"], .js[data-you="f"] [data-listener="m"] { display: none; }
 
