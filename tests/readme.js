@@ -53,11 +53,10 @@ const out = path.join(ROOT, 'docs', 'images');
         </div>
       </div>
       <div style="margin:auto 0;background:#f3e0d6;border-radius:28px;padding:36px 48px">
-        <div style="font-size:84px;font-weight:700;letter-spacing:-.01em;line-height:1.15" lang="uk"><span style="color:#96462a">Ми одна</span> команда.</div>
-        <div style="font-size:38px;font-style:italic;color:#6d574f;margin-top:8px"><span style="color:#96462a">My odná</span> kománda.</div>
-        <div style="font-size:46px;margin-top:10px">We’re on the same team.</div>
+        <div style="font-size:92px;font-weight:700;letter-spacing:-.01em;line-height:1.15" lang="uk"><span style="color:#96462a">Ми одна</span> команда.</div>
+        <div style="font-size:50px;margin-top:14px">We’re on the same team.</div>
       </div>
-      <div style="font-size:38px;font-weight:600;color:#2b1d19">Words for making peace, across two languages.</div>
+      <div style="font-size:38px;font-weight:600;color:#2b1d19">For couples who speak different languages.</div>
     </div>`);
   for (const [file, size] of [['apple-touch-icon.png', 180]]) {
     await draw(file, size, size, `<div style="height:100%;display:grid;place-items:center">${rings(Math.round(size * 0.78))}</div>`);
