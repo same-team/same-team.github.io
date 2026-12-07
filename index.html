@@ -231,7 +231,7 @@
   .nav .label { grid-column: 1 / -1; font-size: var(--t1); line-height: 1.3; color: var(--soft); padding-top: .3rem; }
 
   /* Phrases or practice */
-  .view, .practice, .plan { display: none; }
+  .view, .practice { display: none; }
   .js.chosen .view { display: grid; margin-top: .75rem; }
   .view { grid-template-columns: 2fr 3fr; }
   .view button { font-weight: 600; white-space: nowrap; padding: 0 .4rem; }
@@ -259,11 +259,6 @@
   .btn { min-height: 3.25rem; padding: 0 1rem; border-radius: 10px; border: 1.5px solid var(--act); color: var(--act); font-weight: 600; line-height: 1.2; }
   .btn.main { background: var(--act); color: var(--bg); }
   .p-done .btn { margin-top: 1rem; width: 100%; }
-  .plan h2 { font-size: var(--t1); font-weight: 400; color: var(--soft); padding-bottom: .4rem; }
-  .plan ol { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
-  .plan li { justify-content: space-between; gap: 1rem; padding: .05rem 0; font-size: var(--t1); line-height: 1.3; }
-  .plan li span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .plan .when { flex: none; color: var(--soft); }
 
   /* About */
   .about { color: var(--ink); background: var(--bg); border: 0; border-radius: 14px; padding: 1.5rem; width: calc(100% - 2rem); max-width: 38rem; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; font-size: var(--t1); }
@@ -404,19 +399,13 @@
     .js.editing .who { grid-template-columns: repeat(4, 1fr); }
     .js.editing header, .js.editing .lead { display: none; }
   }
-  /* The menu above the group, and the practice plan under the card. */
-  @media (min-width: 44rem) and (min-height: 68rem) {
-    .js.chosen[data-view="practice"] .plan { display: block; margin-top: 1.25rem; }
-  }
-  /* Widest: menu, group and plan side by side, and the phrases large enough to read together. */
+  /* Widest: menu and group side by side, and the phrases large enough to read together. */
   @media (min-width: 72rem) {
     .js.chosen:not([data-view="practice"]) .body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 2.5rem; align-items: start; }
     .nav { grid-template-columns: 1fr; margin: 0; gap: .15rem; }
     .nav button { border-color: transparent; }
     .nav .label { padding: .9rem 0 .2rem .75rem; }
     .kit { max-width: 46rem; }
-    .js.chosen[data-view="practice"] .practice { display: grid; grid-template-columns: minmax(0, 38rem) minmax(14rem, 22rem); gap: 0 2.5rem; max-width: none; align-items: start; }
-    .js.chosen[data-view="practice"] .plan { display: block; margin-top: 0; }
     .cosy .group h2, .roomy .group h2 { font-size: var(--t4); padding-bottom: .6rem; }
     .cosy .group h2 .nat, .roomy .group h2 .nat { font-size: var(--t2); }
     .cosy .group li { padding: .9rem 0; }
@@ -433,8 +422,6 @@
 
   /* Fitting. The script tries the roomiest layout first and steps down through these
      until the menu, every group and the controls fit the window without scrolling. */
-  /* The practice plan is the first thing to go when the window is short. */
-  .js.noplan .plan { display: none !important; }
   /* While choosing on a small screen, the choices matter more than the introduction. */
   .js.fit1.chosen.editing .lead { display: none; }
   .js.fit1 .p-ask, .js.fit1 .ours:not(.empty) h2 { display: none; }
@@ -652,10 +639,6 @@
         <button type="button" class="btn" id="p-all"><span class="t" data-l="uk" lang="uk">Повторити всі ще раз</span><span class="t" data-l="en" lang="en">Practice all of them again</span><span class="t" data-l="es" lang="es">Practicar todas de nuevo</span></button>
       </div>
     </div>
-    <aside class="plan">
-      <h2><span class="t" data-l="uk" lang="uk">Коли повернеться кожна фраза</span><span class="t" data-l="en" lang="en">When each phrase comes back</span><span class="t" data-l="es" lang="es">Cuándo vuelve cada frase</span></h2>
-      <ol id="plan"></ol>
-    </aside>
   </section>
   </div>
 </main>
@@ -694,7 +677,7 @@
     <form method="dialog" class="acts"><button type="button" class="btn" id="about-prev"></button><span id="about-at"></span><button type="button" class="btn" id="about-next"></button><button class="btn main"><span class="t" data-l="uk" lang="uk">Закрити</span><span class="t" data-l="en" lang="en">Close</span><span class="t" data-l="es" lang="es">Cerrar</span></button></form>
 </dialog>
 
-<script type="application/json" id="packs">{"uk": {"name": "Українська", "title": "Одна команда", "audio": {"kind": "clips", "review": "machine draft", "reviewed": []}, "ui": {"lead": "Слова для примирення, про які домовляються заздалегідь. Коли важко думати, обоє вже знають, що сказати.", "credit": "Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.", "draft": "Деякі переклади тут — чернетки, які ще не перевірив носій мови.", "help_check": "Допоможіть перевірити.", "i_am": "Я", "me_f": "жінка", "me_m": "чоловік", "speaking_to": "звертаюся до", "you_f": "жінки", "you_m": "чоловіка", "hint": "Деякі слова змінюються залежно від того, хто говорить і до кого.", "start": "Показати фрази", "done": "Готово", "change": "Змінити", "none_yet": "Поки нічого. Натисніть зірочку біля фрази, щоб зберегти її тут.", "phrases": "Фрази", "practice": "Тренування", "about": "Про цей набір", "all_groups": "Усі групи", "say_it": "Скажіть це вголос, а потім перевірте.", "hear_first": "Спершу послухати", "show_answer": "Показати відповідь", "again": "Ще раз", "got_it": "Знаю", "all_done": "На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.", "practice_all": "Повторити всі ще раз", "more_new": "Вивчити ще нові фрази", "plan_title": "Коли повернеться кожна фраза", "close": "Закрити", "play": "Відтворити: ", "pin": "Наша фраза: ", "slow": "Повільніше аудіо: ", "on": "увімкнено", "off": "вимкнено", "view": "Фрази або тренування", "groups": "Групи", "noaudio": "Запис не відтворився. Перевірте з’єднання і спробуйте ще раз.", "fresh": "Нова", "today": "Сьогодні", "tomorrow": "Завтра", "days": "Через {n} дн.", "due": "на сьогодні", "back": "Назад", "next": "Далі", "who_legend": "Хто говорить?", "i_speak": "Моя мова", "i_learn": "Мова коханої людини", "about_title": "Про цей набір", "as_mm": "Чоловік звертається до чоловіка.", "as_mf": "Чоловік звертається до жінки.", "as_fm": "Жінка звертається до чоловіка.", "as_ff": "Жінка звертається до жінки."}}, "en": {"name": "English", "title": "Same Team", "audio": {"kind": "device", "locale": "en-US"}, "ui": {"lead": "Words for making peace, agreed on ahead of time. When it is hard to think, both partners already know what to say.", "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.", "draft": "Some of the translations here are drafts that no native speaker has checked yet.", "help_check": "Help check them.", "i_am": "I am", "me_f": "a woman", "me_m": "a man", "speaking_to": "speaking to", "you_f": "a woman", "you_m": "a man", "hint": "Some words change with who is speaking and who is listening.", "start": "Show the phrases", "done": "Done", "change": "Change", "none_yet": "None yet. Tap the star beside a phrase to keep it here.", "phrases": "Phrases", "practice": "Practice", "about": "About this kit", "all_groups": "All groups", "say_it": "Say it out loud, then check.", "hear_first": "Hear it first", "show_answer": "Show answer", "again": "Again", "got_it": "Got it", "all_done": "That is all for today. Each phrase comes back after a longer gap than the last.", "practice_all": "Practice all of them again", "more_new": "Learn more new phrases", "plan_title": "When each phrase comes back", "close": "Close", "play": "Play: ", "pin": "Our phrase: ", "slow": "Slower audio: ", "on": "on", "off": "off", "view": "Phrases or practice", "groups": "Groups", "noaudio": "That clip did not play. Check your connection and try again.", "fresh": "New", "today": "Today", "tomorrow": "Tomorrow", "days": "In {n} days", "due": "to practice today", "back": "Back", "next": "Next", "who_legend": "Who is speaking?", "i_speak": "My language", "i_learn": "My partner’s language", "about_title": "About this kit", "as_mm": "A man speaking to a man.", "as_mf": "A man speaking to a woman.", "as_fm": "A woman speaking to a man.", "as_ff": "A woman speaking to a woman."}}, "es": {"name": "Español", "title": "Mismo equipo", "audio": {"kind": "device", "locale": "es-MX"}, "ui": {"lead": "Palabras para hacer las paces, acordadas de antemano. Cuando cuesta pensar, los dos ya saben qué decir.", "credit": "Los grupos siguen la lista de reparación del Dr. John Gottman. Sin relación con The Gottman Institute.", "draft": "Algunas traducciones son borradores que ningún hablante nativo ha revisado todavía.", "help_check": "Ayuda a revisarlos.", "i_am": "Soy", "me_f": "mujer", "me_m": "hombre", "speaking_to": "le hablo a", "you_f": "una mujer", "you_m": "un hombre", "hint": "Algunas palabras cambian según quién habla y a quién.", "start": "Ver las frases", "done": "Listo", "change": "Cambiar", "none_yet": "Todavía ninguna. Toca la estrella junto a una frase para guardarla aquí.", "phrases": "Frases", "practice": "Práctica", "about": "Sobre este kit", "all_groups": "Todos los grupos", "say_it": "Dilo en voz alta y luego comprueba.", "hear_first": "Escuchar primero", "show_answer": "Ver respuesta", "again": "Otra vez", "got_it": "Lo sé", "all_done": "Eso es todo por hoy. Cada frase vuelve tras una pausa más larga que la anterior.", "practice_all": "Practicar todas de nuevo", "more_new": "Aprender más frases nuevas", "plan_title": "Cuándo vuelve cada frase", "close": "Cerrar", "play": "Reproducir: ", "pin": "Nuestra frase: ", "slow": "Audio más lento: ", "on": "sí", "off": "no", "view": "Frases o práctica", "groups": "Grupos", "noaudio": "El audio no se reprodujo. Revisa tu conexión e inténtalo de nuevo.", "fresh": "Nueva", "today": "Hoy", "tomorrow": "Mañana", "days": "En {n} días", "due": "para practicar hoy", "back": "Atrás", "next": "Siguiente", "who_legend": "¿Quién habla?", "i_speak": "Mi idioma", "i_learn": "El idioma de mi pareja", "about_title": "Sobre este kit", "as_mm": "Un hombre le habla a un hombre.", "as_mf": "Un hombre le habla a una mujer.", "as_fm": "Una mujer le habla a un hombre.", "as_ff": "Una mujer le habla a una mujer."}}}</script>
+<script type="application/json" id="packs">{"uk": {"name": "Українська", "title": "Одна команда", "audio": {"kind": "clips", "review": "machine draft", "reviewed": []}, "ui": {"lead": "Слова для примирення, про які домовляються заздалегідь. Коли важко думати, обоє вже знають, що сказати.", "credit": "Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.", "draft": "Деякі переклади тут — чернетки, які ще не перевірив носій мови.", "help_check": "Допоможіть перевірити.", "i_am": "Я", "me_f": "жінка", "me_m": "чоловік", "speaking_to": "звертаюся до", "you_f": "жінки", "you_m": "чоловіка", "hint": "Деякі слова змінюються залежно від того, хто говорить і до кого.", "start": "Показати фрази", "done": "Готово", "change": "Змінити", "none_yet": "Поки нічого. Натисніть зірочку біля фрази, щоб зберегти її тут.", "phrases": "Фрази", "practice": "Тренування", "about": "Про цей набір", "all_groups": "Усі групи", "say_it": "Скажіть це вголос, а потім перевірте.", "hear_first": "Спершу послухати", "show_answer": "Показати відповідь", "again": "Ще раз", "got_it": "Знаю", "all_done": "На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.", "practice_all": "Повторити всі ще раз", "more_new": "Вивчити ще нові фрази", "close": "Закрити", "play": "Відтворити: ", "pin": "Наша фраза: ", "slow": "Повільніше аудіо: ", "on": "увімкнено", "off": "вимкнено", "view": "Фрази або тренування", "groups": "Групи", "noaudio": "Запис не відтворився. Перевірте з’єднання і спробуйте ще раз.", "due": "на сьогодні", "back": "Назад", "next": "Далі", "who_legend": "Хто говорить?", "i_speak": "Моя мова", "i_learn": "Мова коханої людини", "about_title": "Про цей набір", "as_mm": "Чоловік звертається до чоловіка.", "as_mf": "Чоловік звертається до жінки.", "as_fm": "Жінка звертається до чоловіка.", "as_ff": "Жінка звертається до жінки."}}, "en": {"name": "English", "title": "Same Team", "audio": {"kind": "device", "locale": "en-US"}, "ui": {"lead": "Words for making peace, agreed on ahead of time. When it is hard to think, both partners already know what to say.", "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.", "draft": "Some of the translations here are drafts that no native speaker has checked yet.", "help_check": "Help check them.", "i_am": "I am", "me_f": "a woman", "me_m": "a man", "speaking_to": "speaking to", "you_f": "a woman", "you_m": "a man", "hint": "Some words change with who is speaking and who is listening.", "start": "Show the phrases", "done": "Done", "change": "Change", "none_yet": "None yet. Tap the star beside a phrase to keep it here.", "phrases": "Phrases", "practice": "Practice", "about": "About this kit", "all_groups": "All groups", "say_it": "Say it out loud, then check.", "hear_first": "Hear it first", "show_answer": "Show answer", "again": "Again", "got_it": "Got it", "all_done": "That is all for today. Each phrase comes back after a longer gap than the last.", "practice_all": "Practice all of them again", "more_new": "Learn more new phrases", "close": "Close", "play": "Play: ", "pin": "Our phrase: ", "slow": "Slower audio: ", "on": "on", "off": "off", "view": "Phrases or practice", "groups": "Groups", "noaudio": "That clip did not play. Check your connection and try again.", "due": "to practice today", "back": "Back", "next": "Next", "who_legend": "Who is speaking?", "i_speak": "My language", "i_learn": "My partner’s language", "about_title": "About this kit", "as_mm": "A man speaking to a man.", "as_mf": "A man speaking to a woman.", "as_fm": "A woman speaking to a man.", "as_ff": "A woman speaking to a woman."}}, "es": {"name": "Español", "title": "Mismo equipo", "audio": {"kind": "device", "locale": "es-MX"}, "ui": {"lead": "Palabras para hacer las paces, acordadas de antemano. Cuando cuesta pensar, los dos ya saben qué decir.", "credit": "Los grupos siguen la lista de reparación del Dr. John Gottman. Sin relación con The Gottman Institute.", "draft": "Algunas traducciones son borradores que ningún hablante nativo ha revisado todavía.", "help_check": "Ayuda a revisarlos.", "i_am": "Soy", "me_f": "mujer", "me_m": "hombre", "speaking_to": "le hablo a", "you_f": "una mujer", "you_m": "un hombre", "hint": "Algunas palabras cambian según quién habla y a quién.", "start": "Ver las frases", "done": "Listo", "change": "Cambiar", "none_yet": "Todavía ninguna. Toca la estrella junto a una frase para guardarla aquí.", "phrases": "Frases", "practice": "Práctica", "about": "Sobre este kit", "all_groups": "Todos los grupos", "say_it": "Dilo en voz alta y luego comprueba.", "hear_first": "Escuchar primero", "show_answer": "Ver respuesta", "again": "Otra vez", "got_it": "Lo sé", "all_done": "Eso es todo por hoy. Cada frase vuelve tras una pausa más larga que la anterior.", "practice_all": "Practicar todas de nuevo", "more_new": "Aprender más frases nuevas", "close": "Cerrar", "play": "Reproducir: ", "pin": "Nuestra frase: ", "slow": "Audio más lento: ", "on": "sí", "off": "no", "view": "Frases o práctica", "groups": "Grupos", "noaudio": "El audio no se reprodujo. Revisa tu conexión e inténtalo de nuevo.", "due": "para practicar hoy", "back": "Atrás", "next": "Siguiente", "who_legend": "¿Quién habla?", "i_speak": "Mi idioma", "i_learn": "El idioma de mi pareja", "about_title": "Sobre este kit", "as_mm": "Un hombre le habla a un hombre.", "as_mf": "Un hombre le habla a una mujer.", "as_fm": "Una mujer le habla a un hombre.", "as_ff": "Una mujer le habla a una mujer."}}}</script>
 <script>
 (function () {
   var root = document.documentElement;
@@ -1037,7 +1020,7 @@
   // Fitting: try the roomiest layout first, then step down until nothing has to scroll.
   // The groups are judged together, so the layout does not change from one group to the
   // next. Where the menu has a screen of its own, it is judged on its own.
-  var levels = [['roomy'], ['cosy'], ['cosy', 'noplan'], ['noplan', 'fit1'], ['noplan', 'fit1', 'fit2'], ['noplan', 'fit1', 'fit2', 'fit3']], level = 0;
+  var levels = [['roomy'], ['cosy'], ['fit1'], ['fit1', 'fit2'], ['fit1', 'fit2', 'fit3']], level = 0;
   var taking = window.matchMedia('(max-width: 43.99rem), (max-width: 71.99rem) and (max-height: 51.99rem)');
   var boxes = [document.querySelector('main'), document.querySelector('.side'), document.querySelector('.body')];
   function holds() {
@@ -1056,7 +1039,7 @@
     var phrases = root.classList.contains('chosen') && !root.classList.contains('editing') && root.dataset.view !== 'practice';
     for (var i = from || 0; i < levels.length; i++) {
       level = i;
-      root.classList.remove('roomy', 'cosy', 'noplan', 'fit1', 'fit2', 'fit3');
+      root.classList.remove('roomy', 'cosy', 'fit1', 'fit2', 'fit3');
       levels[i].forEach(function (name) { root.classList.add(name); });
       if (phrases ? holdsAll() : holds()) return;
     }
@@ -1077,7 +1060,7 @@
     nav.setAttribute('aria-label', t('groups'));
     document.title = P[root.dataset.ui].title;
     all('li[data-id]').forEach(label);
-    plan();
+    countDue();
   }
 
   function press(name, value) {
@@ -1186,21 +1169,12 @@
     return mine.concat(cards.filter(function (card) { return isNew(card) && card.key !== ourKey; })).slice(0, count);
   }
 
-  // When each phrase comes back, and how many are waiting today.
-  function plan() {
-    var list = $('plan'), due = fresh(newLeft()).length, started = false;
-    list.textContent = '';
+  // How many phrases are waiting today.
+  function countDue() {
+    var due = fresh(newLeft()).length, started = false;
     cards.forEach(function (card) {
-      var m = memory[idOf(card)], wait = m ? m[1] - today() : 0;
-      if (m) started = true;
+      if (memory[idOf(card)]) started = true;
       if (isDue(card)) due++;
-      var li = document.createElement('li'), what = document.createElement('span'), when = document.createElement('span');
-      what.textContent = meaning(card.blank).textContent;
-      when.className = 'when';
-      when.textContent = !m ? t('fresh') : wait <= 0 ? t('today') : wait === 1 ? t('tomorrow') : t('days').replace('{n}', wait);
-      li.appendChild(what);
-      li.appendChild(when);
-      list.appendChild(li);
     });
     // The count appears once practice has begun, so a first visit is not greeted with a number.
     var badge = $('due');
@@ -1232,7 +1206,7 @@
     $('p-play').hidden = !card;
     $('p-done').hidden = !!card;
     $('p-more').hidden = !cards.some(isNew);
-    plan();
+    countDue();
     if (!card) return fit(fresh ? 0 : level);
     $('p-count').textContent = (total - queue.length + 1) + ' / ' + total;
     $('p-bar').style.width = (total - queue.length) / total * 100 + '%';

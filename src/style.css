@@ -174,7 +174,7 @@
   .nav .label { grid-column: 1 / -1; font-size: var(--t1); line-height: 1.3; color: var(--soft); padding-top: .3rem; }
 
   /* Phrases or practice */
-  .view, .practice, .plan { display: none; }
+  .view, .practice { display: none; }
   .js.chosen .view { display: grid; margin-top: .75rem; }
   .view { grid-template-columns: 2fr 3fr; }
   .view button { font-weight: 600; white-space: nowrap; padding: 0 .4rem; }
@@ -202,11 +202,6 @@
   .btn { min-height: 3.25rem; padding: 0 1rem; border-radius: 10px; border: 1.5px solid var(--act); color: var(--act); font-weight: 600; line-height: 1.2; }
   .btn.main { background: var(--act); color: var(--bg); }
   .p-done .btn { margin-top: 1rem; width: 100%; }
-  .plan h2 { font-size: var(--t1); font-weight: 400; color: var(--soft); padding-bottom: .4rem; }
-  .plan ol { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
-  .plan li { justify-content: space-between; gap: 1rem; padding: .05rem 0; font-size: var(--t1); line-height: 1.3; }
-  .plan li span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .plan .when { flex: none; color: var(--soft); }
 
   /* About */
   .about { color: var(--ink); background: var(--bg); border: 0; border-radius: 14px; padding: 1.5rem; width: calc(100% - 2rem); max-width: 38rem; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; font-size: var(--t1); }
@@ -347,19 +342,13 @@
     .js.editing .who { grid-template-columns: repeat(4, 1fr); }
     .js.editing header, .js.editing .lead { display: none; }
   }
-  /* The menu above the group, and the practice plan under the card. */
-  @media (min-width: 44rem) and (min-height: 68rem) {
-    .js.chosen[data-view="practice"] .plan { display: block; margin-top: 1.25rem; }
-  }
-  /* Widest: menu, group and plan side by side, and the phrases large enough to read together. */
+  /* Widest: menu and group side by side, and the phrases large enough to read together. */
   @media (min-width: 72rem) {
     .js.chosen:not([data-view="practice"]) .body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 2.5rem; align-items: start; }
     .nav { grid-template-columns: 1fr; margin: 0; gap: .15rem; }
     .nav button { border-color: transparent; }
     .nav .label { padding: .9rem 0 .2rem .75rem; }
     .kit { max-width: 46rem; }
-    .js.chosen[data-view="practice"] .practice { display: grid; grid-template-columns: minmax(0, 38rem) minmax(14rem, 22rem); gap: 0 2.5rem; max-width: none; align-items: start; }
-    .js.chosen[data-view="practice"] .plan { display: block; margin-top: 0; }
     .cosy .group h2, .roomy .group h2 { font-size: var(--t4); padding-bottom: .6rem; }
     .cosy .group h2 .nat, .roomy .group h2 .nat { font-size: var(--t2); }
     .cosy .group li { padding: .9rem 0; }
@@ -376,8 +365,6 @@
 
   /* Fitting. The script tries the roomiest layout first and steps down through these
      until the menu, every group and the controls fit the window without scrolling. */
-  /* The practice plan is the first thing to go when the window is short. */
-  .js.noplan .plan { display: none !important; }
   /* While choosing on a small screen, the choices matter more than the introduction. */
   .js.fit1.chosen.editing .lead { display: none; }
   .js.fit1 .p-ask, .js.fit1 .ours:not(.empty) h2 { display: none; }

@@ -339,7 +339,7 @@
   // Fitting: try the roomiest layout first, then step down until nothing has to scroll.
   // The groups are judged together, so the layout does not change from one group to the
   // next. Where the menu has a screen of its own, it is judged on its own.
-  var levels = [['roomy'], ['cosy'], ['cosy', 'noplan'], ['noplan', 'fit1'], ['noplan', 'fit1', 'fit2'], ['noplan', 'fit1', 'fit2', 'fit3']], level = 0;
+  var levels = [['roomy'], ['cosy'], ['fit1'], ['fit1', 'fit2'], ['fit1', 'fit2', 'fit3']], level = 0;
   var taking = window.matchMedia('(max-width: 43.99rem), (max-width: 71.99rem) and (max-height: 51.99rem)');
   var boxes = [document.querySelector('main'), document.querySelector('.side'), document.querySelector('.body')];
   function holds() {
@@ -358,7 +358,7 @@
     var phrases = root.classList.contains('chosen') && !root.classList.contains('editing') && root.dataset.view !== 'practice';
     for (var i = from || 0; i < levels.length; i++) {
       level = i;
-      root.classList.remove('roomy', 'cosy', 'noplan', 'fit1', 'fit2', 'fit3');
+      root.classList.remove('roomy', 'cosy', 'fit1', 'fit2', 'fit3');
       levels[i].forEach(function (name) { root.classList.add(name); });
       if (phrases ? holdsAll() : holds()) return;
     }
@@ -379,7 +379,7 @@
     nav.setAttribute('aria-label', t('groups'));
     document.title = P[root.dataset.ui].title;
     all('li[data-id]').forEach(label);
-    plan();
+    countDue();
   }
 
   function press(name, value) {
@@ -488,21 +488,12 @@
     return mine.concat(cards.filter(function (card) { return isNew(card) && card.key !== ourKey; })).slice(0, count);
   }
 
-  // When each phrase comes back, and how many are waiting today.
-  function plan() {
-    var list = $('plan'), due = fresh(newLeft()).length, started = false;
-    list.textContent = '';
+  // How many phrases are waiting today.
+  function countDue() {
+    var due = fresh(newLeft()).length, started = false;
     cards.forEach(function (card) {
-      var m = memory[idOf(card)], wait = m ? m[1] - today() : 0;
-      if (m) started = true;
+      if (memory[idOf(card)]) started = true;
       if (isDue(card)) due++;
-      var li = document.createElement('li'), what = document.createElement('span'), when = document.createElement('span');
-      what.textContent = meaning(card.blank).textContent;
-      when.className = 'when';
-      when.textContent = !m ? t('fresh') : wait <= 0 ? t('today') : wait === 1 ? t('tomorrow') : t('days').replace('{n}', wait);
-      li.appendChild(what);
-      li.appendChild(when);
-      list.appendChild(li);
     });
     // The count appears once practice has begun, so a first visit is not greeted with a number.
     var badge = $('due');
@@ -534,7 +525,7 @@
     $('p-play').hidden = !card;
     $('p-done').hidden = !!card;
     $('p-more').hidden = !cards.some(isNew);
-    plan();
+    countDue();
     if (!card) return fit(fresh ? 0 : level);
     $('p-count').textContent = (total - queue.length + 1) + ' / ' + total;
     $('p-bar').style.width = (total - queue.length) / total * 100 + '%';
