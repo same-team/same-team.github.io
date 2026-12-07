@@ -46,8 +46,10 @@ from stress import clips
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOICES = {
     "female": "Жіноче сопрано · доросле · тепле",
-    "male": "Чоловічий тенор · старший · чистий",
+    "male": "Чоловічий баритон · молодий · дзвінкий",
 }
+# Each voice at the pace that suits it: a learner's pace, a little under the voice's own.
+SPEED = {"female": 0.92, "male": 1.05}
 
 PAD_BEFORE, PAD_AFTER, PEAK = 0.12, 0.25, 0.7
 
@@ -56,7 +58,7 @@ p.add_argument("--voices", required=True, help="path to the CC0 voices.npz")
 p.add_argument("--female", default=VOICES["female"])
 p.add_argument("--male", default=VOICES["male"])
 p.add_argument("--all", action="store_true", help="remake every clip, not only the ones out of date")
-p.add_argument("--speed", type=float, default=0.92)
+p.add_argument("--speed", type=float, default=None, help="one pace for both voices, in place of each voice's own")
 p.add_argument("--model-cache", default=None)
 p.add_argument("--out", default=os.path.join(ROOT, "audio", "uk"))
 a = p.parse_args()
@@ -87,7 +89,7 @@ for gender, name in (("female", a.female), ("male", a.male)):
             continue
         text = normalize("NFKC", pinned.replace("+", chr(0x301)))
         phonemes = ipa(stressify(text))
-        audio = np.asarray(model.generate(phonemes, voice=vectors[name], speed=a.speed)).squeeze()
+        audio = np.asarray(model.generate(phonemes, voice=vectors[name], speed=a.speed or SPEED[gender])).squeeze()
         sr = model.sample_rate
         audio = audio / np.abs(audio).max() * PEAK
         audio = np.concatenate([np.zeros(int(PAD_BEFORE * sr)), audio, np.zeros(int(PAD_AFTER * sr))])
