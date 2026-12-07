@@ -36,16 +36,22 @@ function snapshot() {
 // What differs between the held snapshot and now, leaving out anything inside `except`.
 function differ(except) {
   const was = window.__held, now = window.__snap(), out = [];
+  let compared = 0;
   for (const key in was) {
     if (!now[key] || (except && was[key].el.closest(except))) continue;
+    compared++;
     if (was[key].box !== now[key].box) out.push(key + ' box ' + was[key].box + ' -> ' + now[key].box);
     else if (was[key].type !== now[key].type) out.push(key + ' type ' + was[key].type + ' -> ' + now[key].type);
   }
+  // A check that compared next to nothing has lost its subject, and would pass on anything.
+  if (compared < 8) out.push('only ' + compared + ' elements were left to compare');
   return out;
 }
 
 async function ready(page) {
   if (!page.still) await page.addStyleTag({ content: '* { transform: none !important; transition: none !important; animation: none !important; }' });
+  // A press in these checks is held and let go without counting as a click.
+  if (!page.still) await page.evaluate(() => window.addEventListener('click', e => { if (window.__pressing) { e.stopPropagation(); e.preventDefault(); } }, true));
   page.still = true;
   await page.evaluate('window.__snap = ' + snapshot.toString() + '; window.__diff = ' + differ.toString());
 }
@@ -65,13 +71,19 @@ async function touch(page, name) {
     await hold(page);
     await page.mouse.move(spot.x, spot.y); await sleep(220);
     (await diff(page)).forEach(m => moved.push('hover ' + spot.what + ': ' + m));
+    await page.evaluate(() => { window.__pressing = true; });
     await page.mouse.down(); await sleep(160);
     (await diff(page)).forEach(m => moved.push('press ' + spot.what + ': ' + m));
-    await page.mouse.move(1, 1); await page.mouse.up(); await sleep(60);
+    await page.mouse.up(); await page.evaluate(() => { window.__pressing = false; });
+    await page.mouse.move(1, 1); await sleep(60);
     await page.evaluate(i => { const el = document.querySelector('[data-spot="' + i + '"]'); if (el.focus) el.focus(); }, spot.i); await sleep(60);
     (await diff(page)).forEach(m => moved.push('focus ' + spot.what + ': ' + m));
     await page.evaluate(() => document.activeElement && document.activeElement.blur());
   }
+  const gone = await page.evaluate(() => [...document.querySelectorAll('[data-spot]')].filter(el => !el.getClientRects().length).length);
+  if (gone || !spots.length) moved.push((gone || 'all') + ' of the controls are no longer showing: the check changed the screen');
+  if (!await page.evaluate(() => !!window.__snap)) moved.push('the page was left: a press went somewhere');
+  await page.evaluate(() => document.querySelectorAll('[data-spot]').forEach(el => el.removeAttribute('data-spot')));
   expect(`${name}: hover, press and focus on ${spots.length} controls`, moved);
 }
 // One switch: do it, and see that nothing outside `except` moved.
@@ -124,7 +136,7 @@ const shifts = page => page.evaluate(() => new Promise(done => {
     if (w < 1000) await page.evaluate(() => document.querySelector('#back').click());
     await flip(page, 'going to Practice leaves the controls where they were', () => document.querySelector('button[data-view=practice]').click(), '.body, .ours, header, .as');
     await touch(page, 'a practice card');
-    await flip(page, 'showing the answer leaves the card and its buttons where they were', () => document.querySelector('#p-show').click(), '.card > *, .acts > *');
+    await flip(page, 'showing the answer leaves the card and its buttons where they were', () => document.querySelector('#p-show').click(), '#p-row, #p-ask, .acts > *');
     await touch(page, 'a practice answer');
     await flip(page, 'the next card leaves the card and its buttons where they were', () => document.querySelector('#p-good').click(), '.card > *, .acts > *, .prog');
     await flip(page, 'back to Phrases leaves the controls where they were', () => document.querySelector('button[data-view=list]').click(), '.body, .ours, header, .as');

@@ -200,9 +200,9 @@
   .card ul { margin: auto 0 0; border: 0; }
   .card li { border-top: 1px solid var(--line); margin-top: .75rem; padding: .75rem 0 0; }
   .js .card li .ph.nat { display: none; }
-  /* Once the answer is showing, it is the thing to read: the words to say are the largest on
-     the card, and the meaning that prompted them steps back. */
-  .card.shown .p-prompt { font-size: var(--t2); font-weight: 400; color: var(--soft); }
+  /* Once the answer is showing, it is the thing to read: the meaning that prompted it steps
+     back by colour alone, and keeps its size and weight, so it does not move as the answer arrives. */
+  .card.shown .p-prompt { color: var(--soft); }
   .card.shown li { border-top: 0; margin-top: .25rem; padding-top: 0; }
   .card.shown li .ph.tgt { font-size: var(--t4); line-height: 1.25; }
   .card.shown ul { margin: auto 0; }
@@ -224,13 +224,14 @@
   .about .btn { min-height: 2.75rem; }
   .about #about-prev, .about #about-next { padding: 0; }
   .about .btn:disabled { opacity: .35; cursor: default; }
-  /* One page of it at a time, so the box never scrolls either. */
-  .js .about .pg { display: none; }
-  .js .about .pg.on { display: block; min-height: 14rem; }
+  /* One page of it at a time, so the box never scrolls either. The pages lie one over another
+     and one shows, so the box is as tall as the longest and its buttons stay where they are. */
+  .js .about .pages { display: grid; }
+  .js .about .pg { grid-area: 1 / 1; visibility: hidden; }
+  .js .about .pg.on { visibility: visible; }
   html:not(.js) .about .acts { display: none; }
   @media (max-height: 34rem) {
     .about { padding: 1rem 1.25rem; max-height: calc(100dvh - 1rem); }
-    .js .about .pg.on { min-height: 0; }
     .about p { margin-top: .5rem; }
   }
   @media (max-width: 26rem) {
@@ -238,8 +239,8 @@
   }
   @media (min-width: 64rem) and (min-height: 44rem) {
     .about { max-width: 60rem; }
-    .js .about .pg, .js .about .pg.on { display: block; min-height: 0; }
-    .about .pages { columns: 2; column-gap: 2.5rem; }
+    .js .about .pg { visibility: visible; }
+    .js .about .pages { display: block; columns: 2; column-gap: 2.5rem; }
     .about .pages p { break-inside: avoid; }
     .about .pg:first-child p:first-child { margin-top: 0; }
     .about .pages { margin-top: .75rem; }
@@ -405,7 +406,6 @@
   .js.fit3 .seg button { min-height: 2.5rem; }
   .js.fit3 .card { min-height: 9rem; padding: .75rem 1rem; }
   .js.fit3 .p-prompt { font-size: var(--t2); }
-  .js.fit3 .card.shown .p-prompt { font-size: var(--t1); }
   .js.fit3 .card.shown li .ph.tgt { font-size: var(--t3); }
   .js.fit3 .btn { min-height: 2.75rem; }
   .js.fit3 .back { min-height: 2.5rem; }
