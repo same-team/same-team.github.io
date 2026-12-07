@@ -180,7 +180,7 @@ const state = page => page.evaluate(() => ({
     return { saved: JSON.parse(localStorage.getItem('review:uk')), cards: cards.length, count: document.querySelector('#count').textContent, noteShown: getComputedStyle(note).display !== 'none' };
   });
   expect('a card for every phrase', s.cards === kit.groups.reduce((n, g) => n + g.phrases.length, 0), s.cards);
-  expect('answers are kept, with the note for what is wrong', s.saved.text['that-hurt-me'].ok === true && s.saved.audio['female/that-hurt-me'].note === 'наголос' && s.noteShown, s.saved);
+  expect('answers are kept, with the note for what is wrong', s.saved.text['i-feel-hurt'].ok === true && s.saved.audio['female/i-feel-hurt'].note === 'наголос' && s.noteShown, s.saved);
   expect('the count moves', /2/.test(s.count), s.count);
   expect('no script errors', !page.errors.length, page.errors);
   await page.done();

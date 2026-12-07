@@ -88,6 +88,9 @@
   #slow[aria-pressed="true"] .off, #slow[aria-pressed="false"] .on { visibility: hidden; }
   .js .tools { display: flex; }
   .js:not(.chosen) #slow, .js.editing #slow { display: none; }
+  /* Whose work the groups follow, said on the page itself and not only in About. */
+  .by { display: none; margin-top: .35rem; font-size: var(--t1); line-height: 1.35; color: var(--soft); }
+  .credited .by { display: block; }
 
   /* Our phrase */
   .js:not(.chosen) .ours, .js.editing .ours { display: none; }
@@ -183,11 +186,13 @@
   /* Phrases or practice */
   .view, .practice { display: none; }
   .js.chosen .view { display: grid; margin-top: .75rem; }
-  .view { grid-template-columns: 2fr 3fr; }
+  .view { grid-template-columns: 1fr 1fr; }
   .view button { font-weight: 600; white-space: nowrap; padding: 0 .4rem; }
   .side { position: relative; }
-  /* The count sits beside the word without taking room, so the word does not move when it appears. */
-  .due { position: absolute; display: inline-block; min-width: 1.5rem; margin-left: .4rem; padding: 0 .4rem; border-radius: 1rem; background: var(--panel); color: var(--ink); font-size: var(--t1); font-variant-numeric: tabular-nums; }
+  /* The count sits on the button's corner, as a badge does: it takes no room, so the word stays
+     in the middle of its button whether or not there is anything to count. */
+  .view button { position: relative; }
+  .due { position: absolute; top: -.5rem; right: -.25rem; min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; border-radius: 1rem; background: var(--ink); color: var(--bg); box-shadow: 0 0 0 2px var(--bg); font-size: var(--t1); font-weight: 600; line-height: 1.5rem; text-align: center; font-variant-numeric: tabular-nums; }
   .js.chosen[data-view="practice"] .practice { display: block; }
   .js[data-view="practice"] .kit, .js[data-view="practice"] .nav { display: none; }
   .practice { max-width: 38rem; margin: 0 auto; }
@@ -274,6 +279,7 @@
   /* Too small for the menu and a group together: the menu first, then one group at a time. */
   @media (max-width: 43.99rem), (max-width: 71.99rem) and (max-height: 51.99rem) {
     .js.in .nav, .js:not(.in) .kit { display: none; }
+    .js.in .by { display: none; }
     .js.chosen.in .back { display: inline-flex; align-items: center; min-height: 2.75rem; margin-bottom: .35rem; }
   }
   /* Otherwise the menu stays in view and marks the group that is showing. */
@@ -290,7 +296,7 @@
     /* The settings sit at the foot of the screen, under the phrases, as they do on a wide screen. */
     .js.chosen:not(.editing) .side { display: contents; }
     .js.chosen:not(.editing) .body { order: 1; }
-    .js.chosen:not(.editing) .as, .js.chosen:not(.editing) .tools { order: 2; flex: none; }
+    .js.chosen:not(.editing) .as, .js.chosen:not(.editing) .tools, .js.chosen:not(.editing) .by { order: 2; flex: none; }
     .js.chosen:not(.editing) .as { margin-top: .5rem; }
     .js.chosen main { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
     /* On the smallest phones the way back shares a line with the group's name. */
@@ -416,7 +422,7 @@
     .js .side, .js .body { overflow: visible !important; margin: 0; padding: 0; }
     .js .kit, .js .group, .js .part { display: block !important; }
     .js .group { margin-top: 1.5rem; }
-    .who, .as, .play, .pin, .tools, .toast, .about, .none, .view, .practice, .nav, .back, .next { display: none !important; }
+    .who, .as, .by, .play, .pin, .tools, .toast, .about, .none, .view, .practice, .nav, .back, .next { display: none !important; }
     .ours { background: none; padding: 0; }
     .ours.empty { display: none; }
     .js.chosen .lead { display: block !important; }

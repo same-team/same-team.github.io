@@ -408,6 +408,10 @@
       levels[i].forEach(function (name) { root.classList.add(name); });
       if (phrases ? holdsAll() : holds()) break;
     }
+    // The credit shows wherever there is room for it once the layout is chosen. Like the layout,
+    // within one run of cards it can go but not come back, so it does not flicker.
+    if (!from) root.classList.toggle('credited', screen.entered && !screen.editing);
+    if (root.classList.contains('credited') && !(phrases ? holdsAll() : holds())) root.classList.remove('credited');
     void root.offsetWidth;
     root.classList.remove('measuring');
   }

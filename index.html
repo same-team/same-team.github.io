@@ -144,6 +144,9 @@
   #slow[aria-pressed="true"] .off, #slow[aria-pressed="false"] .on { visibility: hidden; }
   .js .tools { display: flex; }
   .js:not(.chosen) #slow, .js.editing #slow { display: none; }
+  /* Whose work the groups follow, said on the page itself and not only in About. */
+  .by { display: none; margin-top: .35rem; font-size: var(--t1); line-height: 1.35; color: var(--soft); }
+  .credited .by { display: block; }
 
   /* Our phrase */
   .js:not(.chosen) .ours, .js.editing .ours { display: none; }
@@ -239,11 +242,13 @@
   /* Phrases or practice */
   .view, .practice { display: none; }
   .js.chosen .view { display: grid; margin-top: .75rem; }
-  .view { grid-template-columns: 2fr 3fr; }
+  .view { grid-template-columns: 1fr 1fr; }
   .view button { font-weight: 600; white-space: nowrap; padding: 0 .4rem; }
   .side { position: relative; }
-  /* The count sits beside the word without taking room, so the word does not move when it appears. */
-  .due { position: absolute; display: inline-block; min-width: 1.5rem; margin-left: .4rem; padding: 0 .4rem; border-radius: 1rem; background: var(--panel); color: var(--ink); font-size: var(--t1); font-variant-numeric: tabular-nums; }
+  /* The count sits on the button's corner, as a badge does: it takes no room, so the word stays
+     in the middle of its button whether or not there is anything to count. */
+  .view button { position: relative; }
+  .due { position: absolute; top: -.5rem; right: -.25rem; min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; border-radius: 1rem; background: var(--ink); color: var(--bg); box-shadow: 0 0 0 2px var(--bg); font-size: var(--t1); font-weight: 600; line-height: 1.5rem; text-align: center; font-variant-numeric: tabular-nums; }
   .js.chosen[data-view="practice"] .practice { display: block; }
   .js[data-view="practice"] .kit, .js[data-view="practice"] .nav { display: none; }
   .practice { max-width: 38rem; margin: 0 auto; }
@@ -330,6 +335,7 @@
   /* Too small for the menu and a group together: the menu first, then one group at a time. */
   @media (max-width: 43.99rem), (max-width: 71.99rem) and (max-height: 51.99rem) {
     .js.in .nav, .js:not(.in) .kit { display: none; }
+    .js.in .by { display: none; }
     .js.chosen.in .back { display: inline-flex; align-items: center; min-height: 2.75rem; margin-bottom: .35rem; }
   }
   /* Otherwise the menu stays in view and marks the group that is showing. */
@@ -346,7 +352,7 @@
     /* The settings sit at the foot of the screen, under the phrases, as they do on a wide screen. */
     .js.chosen:not(.editing) .side { display: contents; }
     .js.chosen:not(.editing) .body { order: 1; }
-    .js.chosen:not(.editing) .as, .js.chosen:not(.editing) .tools { order: 2; flex: none; }
+    .js.chosen:not(.editing) .as, .js.chosen:not(.editing) .tools, .js.chosen:not(.editing) .by { order: 2; flex: none; }
     .js.chosen:not(.editing) .as { margin-top: .5rem; }
     .js.chosen main { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
     /* On the smallest phones the way back shares a line with the group's name. */
@@ -472,7 +478,7 @@
     .js .side, .js .body { overflow: visible !important; margin: 0; padding: 0; }
     .js .kit, .js .group, .js .part { display: block !important; }
     .js .group { margin-top: 1.5rem; }
-    .who, .as, .play, .pin, .tools, .toast, .about, .none, .view, .practice, .nav, .back, .next { display: none !important; }
+    .who, .as, .by, .play, .pin, .tools, .toast, .about, .none, .view, .practice, .nav, .back, .next { display: none !important; }
     .ours { background: none; padding: 0; }
     .ours.empty { display: none; }
     .js.chosen .lead { display: block !important; }
@@ -488,7 +494,7 @@
     <h1><span class="x" data-l="uk" lang="uk">Одна команда</span><span class="x" data-l="en" lang="en">Same Team</span></h1>
     <p class="sub"><span class="x" data-l="uk" lang="uk">Одна команда</span><span class="x" data-l="en" lang="en">Same Team</span></p>
   </header>
-  <p class="lead"><span class="t" data-l="uk" lang="uk">Слова для примирення, про які домовляються заздалегідь. Коли важко думати, обоє вже знають, що сказати.</span><span class="t" data-l="en" lang="en">Words for making peace, agreed on ahead of time. When it is hard to think, both partners already know what to say.</span></p>
+  <p class="lead"><span class="t" data-l="uk" lang="uk">Слова для примирення. Кожен вчить їх мовою іншого, на той час, коли важко думати.</span><span class="t" data-l="en" lang="en">Words for making peace. Each of you learns them in the other’s language, for when it is hard to think.</span></p>
 
   <fieldset class="who">
     <legend><span class="t" data-l="uk" lang="uk">Хто говорить?</span><span class="t" data-l="en" lang="en">Who is speaking?</span></legend>
@@ -531,6 +537,7 @@
   <p class="as"><span id="as"></span><button type="button" id="change"><span class="t" data-l="uk" lang="uk">Змінити</span><span class="t" data-l="en" lang="en">Change</span></button></p>
 
   <p class="tools"><button type="button" id="slow" aria-pressed="false"><span class="off"></span><span class="on"></span></button><button type="button" id="about-open"><span class="t" data-l="uk" lang="uk">Про цей набір</span><span class="t" data-l="en" lang="en">About this kit</span></button></p>
+  <p class="by"><span class="t" data-l="uk" lang="uk">Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.</span><span class="t" data-l="en" lang="en">The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.</span></p>
   </div>
 
   <div class="body">
@@ -542,7 +549,7 @@
       <h2><span class="x" data-l="uk" lang="uk">Я відчуваю</span><span class="x" data-l="en" lang="en">I feel</span></h2>
       <p class="note"><span class="t" data-l="uk" lang="uk">Ти завжди можеш сказати, коли щось було не так. Тебе мають почути.</span><span class="t" data-l="en" lang="en">You can always say when something did not feel right. That should be heard.</span></p>
       <ul>
-        <li data-id="that-hurt-me"><div><p class="x ph" data-l="uk" lang="uk" data-clip="that-hurt-me" data-pace="23241232412324230">Мені було боляче.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2324123241232242230">Mení buló bolyáche.</p><p class="x ph" data-l="en" lang="en">That hurt me.</p></div></li>
+        <li data-id="i-feel-hurt"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-feel-hurt" data-pace="232412324230">Мені боляче.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23241232242230">Mení bolyáche.</p><p class="x ph" data-l="en" lang="en">I feel hurt.</p></div></li>
         <li data-id="i-am-sad"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-am-sad" data-pace="23241242230">Мені сумно.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23241242230">Mení súmno.</p><p class="x ph" data-l="en" lang="en">I’m sad.</p></div></li>
         <li data-id="that-didnt-feel-good"><div><p class="x ph" data-l="uk" lang="uk" data-clip="that-didnt-feel-good" data-pace="23241231232412322342230">Мені це було неприємно.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2324122312324123222342230">Mení tse buló nepryiémno.</p><p class="x ph" data-l="en" lang="en">That didn’t feel good.</p></div></li>
       </ul>
@@ -562,7 +569,7 @@
       <ul>
         <li data-id="youre-right-about-that"><div><p class="x ph" data-l="uk" lang="uk" data-clip="youre-right-about-that" data-pace="232123124321242330">Тут ти маєш рацію.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2321231242322124223230">Tut ty máyesh rátsiyu.</p><p class="x ph" data-l="en" lang="en">You’re right about that.</p></div></li>
         <li data-id="meet-you-halfway"><div><p class="x ph" data-l="uk" lang="uk" data-clip="meet-you-halfway" data-pace="23242123242312322232420">Давай шукати компроміс.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="232431223242312322232420">Daváy shukáty kompromís.</p><p class="x ph" data-l="en" lang="en">Let’s meet in the middle.</p></div></li>
-        <li data-id="lets-agree"><div><p class="x ph" data-l="uk" lang="uk" data-clip="lets-agree" data-pace="23242123242323200">Давай домовимось.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2324312324232320">Daváy domóvymos.</p><p class="x ph" data-l="en" lang="en">Let’s work something out.</p></div></li>
+        <li data-id="we-misunderstood"><div><p class="x ph" data-l="uk" lang="uk" data-clip="we-misunderstood" data-pace="2324122342023512312312232324231322414223230">Мені здається, ми не зрозуміли одне одного.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23241223242223512312312232324231322414223230">Mení zdayétsya, my ne zrozumíly odné ódnoho.</p><p class="x ph" data-l="en" lang="en">I think we misunderstood each other.</p></div></li>
       </ul>
     </section>
     <section class="group" id="calm">
@@ -571,7 +578,7 @@
       <ul>
         <li data-id="i-need-a-moment"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-need-a-moment" data-pace="23241232242231223242230">Мені потрібна хвилинка.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="232412322422312223242230">Mení potríbna khvylýnka.</p><p class="x ph" data-l="en" lang="en">I need a moment.</p></div></li>
         <li data-id="too-much-right-now"><div><p class="x ph" data-l="uk" lang="uk" data-clip="too-much-right-now" data-pace="232412423213203241232324230">Мені зараз усього забагато.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23241242321323241232324230">Mení záraz usohó zabaháto.</p><p class="x ph" data-l="en" lang="en">This is too much for me right now.</p></div></li>
-        <li data-id="need-to-breathe"><div><p class="x ph" data-l="uk" lang="uk" data-clip="need-to-breathe" data-pace="232412242312423223230">Мені треба видихнути.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2324122423124232223230">Mení tréba výdykhnuty.</p><p class="x ph" data-l="en" lang="en">I need to catch my breath.</p></div></li>
+        <li data-id="more-time"><div><p class="x ph" data-l="uk" lang="uk" data-clip="more-time" data-pace="2324122423123122423124230">Мені треба ще трохи часу.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="232412242312222312242231224230">Mení tréba shche trókhy chásu.</p><p class="x ph" data-l="en" lang="en">I need a little more time.</p></div></li>
       </ul>
     </section>
     <section class="group" id="stop">
@@ -579,7 +586,7 @@
       <p class="note"><span class="t" data-l="uk" lang="uk">Зупинитися, поки не стало гірше. До цього можна повернутися згодом.</span><span class="t" data-l="en" lang="en">Call a stop before it gets worse. You can come back to it later.</span></p>
       <ul>
         <li data-id="lets-stop"><div><p class="x ph" data-l="uk" lang="uk" data-clip="lets-stop" data-pace="23232423201231223242230">Зупинімось на хвилинку.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23232423212312223242230">Zupynímos na khvylýnku.</p><p class="x ph" data-l="en" lang="en">Let’s stop for a minute.</p></div></li>
-        <li data-id="give-me-twenty"><div><p class="x ph" data-l="uk" lang="uk" data-clip="give-me-twenty" data-pace="23212324122422320122324251312323224230">Дай мені двадцять хвилин, я повернуся.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="233123241224222232122232425123123232242230">Day mení dvádtsyat khvylýn, ya povernúsya.</p><p class="x ph" data-l="en" lang="en">Give me twenty minutes. I’ll come back.</p></div></li>
+        <li data-id="twenty-and-back"><div><p class="x ph" data-l="uk" lang="uk" data-clip="twenty-and-back" data-pace="232123241224223201223242012423213241242323230">Дай мені двадцять хвилин. Потім усе вирішимо.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="233123241224222232122232420124232132412423223230">Day mení dvádtsyat khvylýn. Pótim usé výrishymo.</p><p class="x ph" data-l="en" lang="en">Give me twenty minutes. Then we’ll work it out.</p></div></li>
         <li data-id="same-team"><div><p class="x ph" data-l="uk" lang="uk" data-clip="same-team" data-pace="2313224123242230">Ми одна команда.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2313224123242230">My odná kománda.</p><p class="x ph" data-l="en" lang="en">We’re on the same team.</p></div></li>
       </ul>
     </section>
@@ -685,7 +692,7 @@
     <form method="dialog" class="acts"><button type="button" class="btn" id="about-prev"></button><span id="about-at"></span><button type="button" class="btn" id="about-next"></button><button class="btn main"><span class="t" data-l="uk" lang="uk">Закрити</span><span class="t" data-l="en" lang="en">Close</span></button></form>
 </dialog>
 
-<script type="application/json" id="packs">{"uk": {"name": "Українська", "title": "Одна команда", "audio": {"kind": "clips", "review": "machine draft", "reviewed": {}}, "ui": {"lead": "Слова для примирення, про які домовляються заздалегідь. Коли важко думати, обоє вже знають, що сказати.", "credit": "Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.", "draft": "Деякі переклади тут — чернетки, які ще не перевірив носій мови.", "help_check": "Допоможіть перевірити.", "i_am": "Я", "me_f": "жінка", "me_m": "чоловік", "speaking_to": "звертаюся до", "you_f": "жінки", "you_m": "чоловіка", "hint": "Деякі слова змінюються залежно від того, хто говорить і до кого.", "start": "Показати фрази", "done": "Готово", "change": "Змінити", "none_yet": "Поки нічого. Натисніть зірочку біля фрази, щоб зберегти її тут.", "phrases": "Фрази", "practice": "Тренування", "about": "Про цей набір", "all_groups": "Усі групи", "say_it": "Скажіть це вголос, а потім перевірте.", "hear_first": "Спершу послухати", "show_answer": "Показати відповідь", "again": "Ще раз", "got_it": "Знаю", "all_done": "На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.", "practice_all": "Повторити всі ще раз", "more_new": "Вивчити ще нові фрази", "close": "Закрити", "play": "Відтворити: ", "pin": "Наша фраза: ", "slow": "Повільніше аудіо: ", "on": "увімкнено", "off": "вимкнено", "view": "Фрази або тренування", "groups": "Групи", "noaudio": "Запис не відтворився. Перевірте з’єднання і спробуйте ще раз.", "due": "на сьогодні", "back": "Назад", "next": "Далі", "who_legend": "Хто говорить?", "i_speak": "Моя мова", "i_learn": "Мова коханої людини", "about_title": "Про цей набір", "as_mm": "Чоловік звертається до чоловіка.", "as_mf": "Чоловік звертається до жінки.", "as_fm": "Жінка звертається до чоловіка.", "as_ff": "Жінка звертається до жінки."}}, "en": {"name": "English", "title": "Same Team", "audio": {"kind": "device", "locale": "en-US"}, "ui": {"lead": "Words for making peace, agreed on ahead of time. When it is hard to think, both partners already know what to say.", "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.", "draft": "Some of the translations here are drafts that no native speaker has checked yet.", "help_check": "Help check them.", "i_am": "I am", "me_f": "a woman", "me_m": "a man", "speaking_to": "speaking to", "you_f": "a woman", "you_m": "a man", "hint": "Some words change with who is speaking and who is listening.", "start": "Show the phrases", "done": "Done", "change": "Change", "none_yet": "None yet. Tap the star beside a phrase to keep it here.", "phrases": "Phrases", "practice": "Practice", "about": "About this kit", "all_groups": "All groups", "say_it": "Say it out loud, then check.", "hear_first": "Hear it first", "show_answer": "Show answer", "again": "Again", "got_it": "Got it", "all_done": "That is all for today. Each phrase comes back after a longer gap than the last.", "practice_all": "Practice all of them again", "more_new": "Learn more new phrases", "close": "Close", "play": "Play: ", "pin": "Our phrase: ", "slow": "Slower audio: ", "on": "on", "off": "off", "view": "Phrases or practice", "groups": "Groups", "noaudio": "That clip did not play. Check your connection and try again.", "due": "to practice today", "back": "Back", "next": "Next", "who_legend": "Who is speaking?", "i_speak": "My language", "i_learn": "My partner’s language", "about_title": "About this kit", "as_mm": "A man speaking to a man.", "as_mf": "A man speaking to a woman.", "as_fm": "A woman speaking to a man.", "as_ff": "A woman speaking to a woman."}}}</script>
+<script type="application/json" id="packs">{"uk": {"name": "Українська", "title": "Одна команда", "audio": {"kind": "clips", "review": "machine draft", "reviewed": {}}, "ui": {"lead": "Слова для примирення. Кожен вчить їх мовою іншого, на той час, коли важко думати.", "credit": "Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.", "draft": "Деякі переклади тут — чернетки, які ще не перевірив носій мови.", "help_check": "Допоможіть перевірити.", "i_am": "Я", "me_f": "жінка", "me_m": "чоловік", "speaking_to": "звертаюся до", "you_f": "жінки", "you_m": "чоловіка", "hint": "Деякі слова змінюються залежно від того, хто говорить і до кого.", "start": "Показати фрази", "done": "Готово", "change": "Змінити", "none_yet": "Поки нічого. Натисніть зірочку біля фрази, щоб зберегти її тут.", "phrases": "Фрази", "practice": "Тренування", "about": "Про цей набір", "all_groups": "Усі групи", "say_it": "Скажіть це вголос, а потім перевірте.", "hear_first": "Спершу послухати", "show_answer": "Показати відповідь", "again": "Ще раз", "got_it": "Знаю", "all_done": "На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.", "practice_all": "Повторити всі ще раз", "more_new": "Вивчити ще нові фрази", "close": "Закрити", "play": "Відтворити: ", "pin": "Наша фраза: ", "slow": "Повільніше аудіо: ", "on": "увімкнено", "off": "вимкнено", "view": "Фрази або тренування", "groups": "Групи", "noaudio": "Запис не відтворився. Перевірте з’єднання і спробуйте ще раз.", "due": "на сьогодні", "back": "Назад", "next": "Далі", "who_legend": "Хто говорить?", "i_speak": "Моя мова", "i_learn": "Мова коханої людини", "about_title": "Про цей набір", "as_mm": "Чоловік звертається до чоловіка.", "as_mf": "Чоловік звертається до жінки.", "as_fm": "Жінка звертається до чоловіка.", "as_ff": "Жінка звертається до жінки."}}, "en": {"name": "English", "title": "Same Team", "audio": {"kind": "device", "locale": "en-US"}, "ui": {"lead": "Words for making peace. Each of you learns them in the other’s language, for when it is hard to think.", "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.", "draft": "Some of the translations here are drafts that no native speaker has checked yet.", "help_check": "Help check them.", "i_am": "I am", "me_f": "a woman", "me_m": "a man", "speaking_to": "speaking to", "you_f": "a woman", "you_m": "a man", "hint": "Some words change with who is speaking and who is listening.", "start": "Show the phrases", "done": "Done", "change": "Change", "none_yet": "None yet. Tap the star beside a phrase to keep it here.", "phrases": "Phrases", "practice": "Practice", "about": "About this kit", "all_groups": "All groups", "say_it": "Say it out loud, then check.", "hear_first": "Hear it first", "show_answer": "Show answer", "again": "Again", "got_it": "Got it", "all_done": "That is all for today. Each phrase comes back after a longer gap than the last.", "practice_all": "Practice all of them again", "more_new": "Learn more new phrases", "close": "Close", "play": "Play: ", "pin": "Our phrase: ", "slow": "Slower audio: ", "on": "on", "off": "off", "view": "Phrases or practice", "groups": "Groups", "noaudio": "That clip did not play. Check your connection and try again.", "due": "to practice today", "back": "Back", "next": "Next", "who_legend": "Who is speaking?", "i_speak": "My language", "i_learn": "My partner’s language", "about_title": "About this kit", "as_mm": "A man speaking to a man.", "as_mf": "A man speaking to a woman.", "as_fm": "A woman speaking to a man.", "as_ff": "A woman speaking to a woman."}}}</script>
 <script>
 (function () {
   var root = document.documentElement;
@@ -1097,6 +1104,10 @@
       levels[i].forEach(function (name) { root.classList.add(name); });
       if (phrases ? holdsAll() : holds()) break;
     }
+    // The credit shows wherever there is room for it once the layout is chosen. Like the layout,
+    // within one run of cards it can go but not come back, so it does not flicker.
+    if (!from) root.classList.toggle('credited', screen.entered && !screen.editing);
+    if (root.classList.contains('credited') && !(phrases ? holdsAll() : holds())) root.classList.remove('credited');
     void root.offsetWidth;
     root.classList.remove('measuring');
   }
@@ -1349,7 +1360,7 @@
   set('me', store.get('me'));
   set('you', store.get('you'));
   // A star on a phrase that was replaced moves to the phrase that took its place.
-  var starred = store.get('ours'), replaced = {"sorry-it-came-to-this": "my-part", "come-back-later": "give-me-twenty", "i-appreciate-you": "good-with-you"};
+  var starred = store.get('ours'), replaced = {"sorry-it-came-to-this": "my-part", "come-back-later": "twenty-and-back", "i-appreciate-you": "good-with-you", "that-hurt-me": "i-feel-hurt", "lets-agree": "we-misunderstood", "give-me-twenty": "twenty-and-back", "need-to-breathe": "more-time"};
   if (replaced[starred]) starred = replaced[starred];
   setOurs(starred, true);
   if (ourKey !== store.get('ours')) store.set('ours', ourKey);

@@ -9,7 +9,7 @@
   "title": "Same Team",
   "our_phrase": "Our phrase",
   "ui": {
-    "lead": "Words for making peace, agreed on ahead of time. When it is hard to think, both partners already know what to say.",
+    "lead": "Words for making peace. Each of you learns them in the other’s language, for when it is hard to think.",
     "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.",
     "draft": "Some of the translations here are drafts that no native speaker has checked yet.",
     "help_check": "Help check them.",
@@ -130,7 +130,7 @@
     }
   },
   "phrases": {
-    "that-hurt-me": "That hurt me.",
+    "i-feel-hurt": "I feel hurt.",
     "i-am-sad": "I’m sad.",
     "that-didnt-feel-good": "That didn’t feel good.",
     "i-was-wrong": "I’m sorry, I was wrong.",
@@ -138,12 +138,12 @@
     "my-part": "I’m sorry for my part in this.",
     "youre-right-about-that": "You’re right about that.",
     "meet-you-halfway": "Let’s meet in the middle.",
-    "lets-agree": "Let’s work something out.",
+    "we-misunderstood": "I think we misunderstood each other.",
     "i-need-a-moment": "I need a moment.",
     "too-much-right-now": "This is too much for me right now.",
-    "need-to-breathe": "I need to catch my breath.",
+    "more-time": "I need a little more time.",
     "lets-stop": "Let’s stop for a minute.",
-    "give-me-twenty": "Give me twenty minutes. I’ll come back.",
+    "twenty-and-back": "Give me twenty minutes. Then we’ll work it out.",
     "same-team": "We’re on the same team.",
     "thank-you": "Thank you.",
     "good-with-you": "I like being with you.",

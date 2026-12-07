@@ -9,9 +9,9 @@ Every phrase in the kit, in Українська, English. Each language is on i
 Ти завжди можеш сказати, коли щось було не так. Тебе мають почути.  
 You can always say when something did not feel right. That should be heard.
 
-**Мені було боляче.**  
-*Mení buló bolyáche.*  
-That hurt me.
+**Мені боляче.**  
+*Mení bolyáche.*  
+I feel hurt.
 
 **Мені сумно.**  
 *Mení súmno.*  
@@ -51,9 +51,9 @@ You’re right about that.
 *Daváy shukáty kompromís.*  
 Let’s meet in the middle.
 
-**Давай домовимось.**  
-*Daváy domóvymos.*  
-Let’s work something out.
+**Мені здається, ми не зрозуміли одне одного.**  
+*Mení zdayétsya, my ne zrozumíly odné ódnoho.*  
+I think we misunderstood each other.
 
 ### Мені потрібно заспокоїтися<br>I need to calm down
 
@@ -68,9 +68,9 @@ I need a moment.
 *Mení záraz usohó zabaháto.*  
 This is too much for me right now.
 
-**Мені треба видихнути.**  
-*Mení tréba výdykhnuty.*  
-I need to catch my breath.
+**Мені треба ще трохи часу.**  
+*Mení tréba shche trókhy chásu.*  
+I need a little more time.
 
 ### Зупинімось<br>Let’s pause
 
@@ -81,9 +81,9 @@ Call a stop before it gets worse. You can come back to it later.
 *Zupynímos na khvylýnku.*  
 Let’s stop for a minute.
 
-**Дай мені двадцять хвилин, я повернуся.**  
-*Day mení dvádtsyat khvylýn, ya povernúsya.*  
-Give me twenty minutes. I’ll come back.
+**Дай мені двадцять хвилин. Потім усе вирішимо.**  
+*Day mení dvádtsyat khvylýn. Pótim usé výrishymo.*  
+Give me twenty minutes. Then we’ll work it out.
 
 **Ми одна команда.**  
 *My odná kománda.*  

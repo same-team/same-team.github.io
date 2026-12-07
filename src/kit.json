@@ -6,14 +6,18 @@
   ],
   "replaced": {
     "sorry-it-came-to-this": "my-part",
-    "come-back-later": "give-me-twenty",
-    "i-appreciate-you": "good-with-you"
+    "come-back-later": "twenty-and-back",
+    "i-appreciate-you": "good-with-you",
+    "that-hurt-me": "i-feel-hurt",
+    "lets-agree": "we-misunderstood",
+    "give-me-twenty": "twenty-and-back",
+    "need-to-breathe": "more-time"
   },
   "groups": [
     {
       "id": "feel",
       "phrases": [
-        "that-hurt-me",
+        "i-feel-hurt",
         "i-am-sad",
         "that-didnt-feel-good"
       ]
@@ -31,7 +35,7 @@
       "phrases": [
         "youre-right-about-that",
         "meet-you-halfway",
-        "lets-agree"
+        "we-misunderstood"
       ]
     },
     {
@@ -39,14 +43,14 @@
       "phrases": [
         "i-need-a-moment",
         "too-much-right-now",
-        "need-to-breathe"
+        "more-time"
       ]
     },
     {
       "id": "stop",
       "phrases": [
         "lets-stop",
-        "give-me-twenty",
+        "twenty-and-back",
         "same-team"
       ]
     },
