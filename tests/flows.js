@@ -83,6 +83,30 @@ const state = page => page.evaluate(() => ({
   await page.goForward(); await sleep(100);
   s = await page.evaluate(() => ({ view: document.documentElement.dataset.view, in: document.documentElement.classList.contains('in'), group: (document.querySelector('.group.on') || {}).id, pressed: document.querySelector('button[data-view=list]').getAttribute('aria-pressed') }));
   expect('going forward to a group from Practice shows the phrases again', s.view === 'list' && s.in && s.group === 'sorry' && s.pressed === 'true', s);
+  await page.evaluate(() => { location.hash = 'attune'; }); await sleep(100); s = await state(page);
+  expect('an address typed for another group opens that group', s.in && s.group === 'attune', s);
+  await page.evaluate(() => document.querySelector('#back').click()); await sleep(100); s = await state(page);
+  expect('and on the menu the address names no group', !s.in && s.hash === '', s);
+  await page.done();
+
+  console.log('Practice keeps its place');
+  page = await open(browser, { w: 390, h: 844, ls: me });
+  s = await page.evaluate(() => {
+    const q = sel => document.querySelector(sel), out = {};
+    q('button[data-view=practice]').click();
+    q('#p-good').click(); q('#p-again').click();
+    out.guarded = q('#p-count').textContent;
+    q('#p-show').click(); q('#p-good').click(); q('#p-show').click();
+    q('#change').click(); q('[data-set=me][data-value=f]').click(); q('#done').click();
+    out.kept = q('#p-count').textContent; out.face = !q('#p-good').hidden && !!q('#p-row li');
+    q('#change').click(); q('#learn').value = 'es'; q('#learn').dispatchEvent(new Event('change')); q('#done').click();
+    out.dealt = q('#p-count').textContent;
+    return out;
+  });
+  expect('a button for the other side of the card does nothing', s.guarded === '1 / 5', s);
+  expect('changing who is speaking keeps the card, its side and the count', s.kept === '2 / 5' && s.face, s);
+  expect('changing the language being learned starts a new run', s.dealt === '1 / 5', s);
+  expect('no script errors', !page.errors.length, page.errors);
   await page.done();
 
   console.log('A phrase that was replaced');
