@@ -14,6 +14,8 @@
     ui = codes.indexOf(mine) < 0 ? 'en' : mine;
   }
   if (!learn || learn === ui) learn = ui === 'uk' ? 'en' : 'uk';
+  // With two languages, choosing one settles the other, so only one is asked for.
+  if (codes.length === 2) root.classList.add('pair');
   root.dataset.ui = ui;
   root.dataset.learn = learn;
   root.lang = ui;

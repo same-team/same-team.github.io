@@ -2,7 +2,7 @@
 // on changes colour at most: never the weight or size of type, and never where anything sits.
 //   - loading the page causes no layout shift
 //   - hover, press and focus on every control leave every box and every font as they were
-//   - switching something on (a group, the star, slower audio, a phrase playing, a practice
+//   - switching something on (a group, the star, a phrase playing, a practice
 //     answer, an About page) moves nothing outside the part whose content it changes
 // Usage: node still.js          SHOW=1 lists every moved element
 const { launch, open, sleep } = require('./lib');
@@ -121,8 +121,6 @@ const shifts = page => page.evaluate(() => new Promise(done => {
     await page.evaluate(() => new Promise(r => { window.dispatchEvent(new Event('resize')); requestAnimationFrame(() => requestAnimationFrame(r)); }));
     expect('fitting the window again fades nothing either', await fading());
     await touch(page, 'the menu');
-    await flip(page, 'slower audio, on', () => document.querySelector('#slow').click());
-    await flip(page, 'slower audio, off', () => document.querySelector('#slow').click());
     if (w > 1000) {
       await flip(page, 'opening another group moves nothing but the group', () => document.querySelectorAll('#nav button')[3].click(), '.kit');
     } else {
@@ -130,6 +128,7 @@ const shifts = page => page.evaluate(() => new Promise(done => {
       await touch(page, 'a group');
     }
     await flip(page, 'a phrase playing moves nothing', () => document.querySelector('.group.on li .play').click());
+    await flip(page, 'nor does playing it slowly', () => document.querySelector('.group.on li .slowly').click());
     await page.evaluate(() => document.querySelector('.group.on li .play').click());
     await flip(page, 'starring a phrase moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours');
     await flip(page, 'taking the star off moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours');

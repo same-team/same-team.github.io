@@ -40,6 +40,8 @@
     ui = codes.indexOf(mine) < 0 ? 'en' : mine;
   }
   if (!learn || learn === ui) learn = ui === 'uk' ? 'en' : 'uk';
+  // With two languages, choosing one settles the other, so only one is asked for.
+  if (codes.length === 2) root.classList.add('pair');
   root.dataset.ui = ui;
   root.dataset.learn = learn;
   root.lang = ui;
@@ -129,6 +131,9 @@
   .js:not(.chosen) .who { grid-template-columns: 1fr 1fr; gap: .75rem 1rem; }
   .js:not(.chosen) .who .foot { grid-column: 1 / -1; }
   @media (max-width: 29.99rem) { .js:not(.chosen) .who > div:nth-of-type(n+3) { grid-column: 1 / -1; } }
+  /* Two languages: the other one needs no asking, and the reader's own takes the row. */
+  .pair .who .other { display: none; }
+  .js.pair:not(.chosen) .who > div:first-of-type { grid-column: 1 / -1; }
   /* The small print follows the choices, and on a small screen it gives way: it is all in About. */
   .fine { margin-top: .75rem; }
   .js.chosen .fine, .js.fit1:not(.chosen) .fine { display: none; }
@@ -138,12 +143,7 @@
 
   .tools { display: none; font-size: var(--t1); flex-wrap: wrap; gap: 0 1.25rem; }
   .tools button { color: var(--soft); }
-  /* On and off are both set in the same place and one shows, so the label is as wide either way. */
-  #slow { display: inline-grid; }
-  #slow span { grid-area: 1 / 1; }
-  #slow[aria-pressed="true"] .off, #slow[aria-pressed="false"] .on { visibility: hidden; }
   .js .tools { display: flex; }
-  .js:not(.chosen) #slow, .js.editing #slow { display: none; }
   /* Whose work the groups follow, said on the page itself and not only in About. */
   .by { display: none; margin-top: .35rem; font-size: var(--t1); line-height: 1.35; color: var(--soft); }
   .credited .by { display: block; }
@@ -155,8 +155,10 @@
   .ours h2 { font-size: var(--t1); line-height: 1.3; font-weight: 400; color: var(--soft); min-height: 2.75rem; padding: .3rem 5.75rem .3rem 0; display: flex; flex-direction: column; justify-content: center; }
   .ours ul { margin: 0; border: 0; }
   .ours li { display: block; border-top: 0; padding: 0; }
-  .ours .pin, .ours .play { position: absolute; top: .25rem; right: .75rem; margin: 0; }
+  /* In this small box play keeps to the corner, beside the star, and there is no slower one. */
+  .ours .pin, .ours .say { position: absolute; top: .25rem; right: .75rem; margin: 0; }
   .ours .pin { right: 3.6rem; }
+  .ours .slowly { display: none; }
   .js .ours li .tr { display: none; }
   .ours li .ph.tgt { font-size: var(--t2); }
   .ours li .ph.nat { font-size: var(--t1); }
@@ -205,7 +207,7 @@
   @media (prefers-reduced-motion: no-preference) { .ch { transition: color .12s; } }
 
   /* No voice on this device for the language being learned: nothing to play. */
-  .novoice .play, .novoice #p-hear { display: none; }
+  .novoice .say, .novoice #p-hear { display: none; }
 
   .pin { flex: none; width: 2.75rem; height: 2.75rem; margin-right: -.5rem; display: grid; place-items: center; color: var(--soft); }
   .pin svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
@@ -216,7 +218,10 @@
     border: 1.5px solid var(--act); color: var(--act); display: grid; place-items: center;
   }
   .play svg { width: .9rem; height: .9rem; fill: currentColor; }
-  .play.playing, .btn.playing { background: var(--act); color: var(--bg); }
+  .play.playing, .btn.playing, .slowly.playing { background: var(--act); color: var(--bg); }
+  /* Play leads the row, next to the words. Under it, the same phrase said slowly. */
+  .say { flex: none; display: flex; flex-direction: column; align-items: center; gap: .2rem; }
+  .slowly { min-width: 2.75rem; min-height: 1.6rem; padding: 0 .3rem; border-radius: 1rem; font-size: var(--t1); line-height: 1.6rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 
   /* With scripts the page is one screen: nothing scrolls unless the window is too small to hold it. */
   .js body { height: 100vh; height: 100dvh; overflow: hidden; }
@@ -311,15 +316,15 @@
   html:not(.js) .about { display: block; position: static; width: auto; max-width: none; max-height: none; margin: 2.5rem 0 0; padding: 0; color: var(--soft); }
 
   @media (hover: hover) {
-    .play:hover:not(.playing), .seg button:hover:not([aria-pressed="true"]), .btn:hover:not(.main):not(.playing):not(:disabled), .nav button:hover { background: var(--panel); }
+    .play:hover:not(.playing), .slowly:hover:not(.playing), .seg button:hover:not([aria-pressed="true"]), .btn:hover:not(.main):not(.playing):not(:disabled), .nav button:hover { background: var(--panel); }
     .pin:hover { color: var(--act); }
     .as button:hover, .tools button:hover, .back:hover, .next button:hover { text-decoration-thickness: 2px; }
     .btn.main:hover { filter: brightness(1.08); }
   }
-  .play:active, .pin:active { transform: scale(.94); }
+  .play:active, .pin:active, .slowly:active { transform: scale(.94); }
   .btn:active:not(:disabled), .seg button:active, .nav button:active { transform: scale(.985); }
   @media (prefers-reduced-motion: no-preference) {
-    .play, .btn, .seg button, .nav button, .pin { transition: background .15s, color .15s, transform .1s; }
+    .play, .slowly, .btn, .seg button, .nav button, .pin { transition: background .15s, color .15s, transform .1s; }
     /* The one authored moment: the answer arriving. It starts visible, so nothing waits on it. */
     .card li { animation: arrive .32s cubic-bezier(.16, 1, .3, 1); }
     .toast { animation: arrive .2s cubic-bezier(.16, 1, .3, 1); }
@@ -396,6 +401,7 @@
     .js.chosen.in:not(.editing) main, .js.editing main { grid-template-columns: minmax(0, 1fr); }
     .js.chosen.in:not(.editing) .side, .js.editing .body { display: none; }
     .js.editing .who { grid-template-columns: repeat(4, 1fr); }
+    .js.pair.editing .who { grid-template-columns: repeat(3, 1fr); }
     .who .foot { grid-column: 1 / -1; }
     .js.chosen .view { margin-top: .5rem; }
     .js .tools { margin-top: .35rem; }
@@ -413,6 +419,7 @@
     .js.chosen main { max-width: none; padding-top: .5rem; padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); }
     .js.chosen.in .tools { display: none; }
     .js.editing .who { grid-template-columns: repeat(4, 1fr); }
+    .js.pair.editing .who { grid-template-columns: repeat(3, 1fr); }
     .js.editing header, .js.editing .lead { display: none; }
   }
   /* Widest: menu and group side by side, and the phrases large enough to read together. */
@@ -443,7 +450,9 @@
   .js.fit1 .p-ask, .js.fit1 .ours:not(.empty) h2 { display: none; }
   .js.fit1 .ours { padding: .35rem .75rem; }
   .js.fit1 .ours li { display: flex; gap: .5rem; }
-  .js.fit1 .ours .pin, .js.fit1 .ours .play { position: static; }
+  .js.fit1 .ours .pin, .js.fit1 .ours .say { position: static; }
+  .js.fit1 .ours .pin { order: 1; }
+  .js.fit1 .ours .say { order: 2; }
   .js.fit1 .ours .pin { margin-right: -.5rem; }
   .js.fit1 .group li { padding: .45rem 0; }
   .js.fit1 .tr { margin: .1rem 0 .2rem; }
@@ -478,7 +487,7 @@
     .js .side, .js .body { overflow: visible !important; margin: 0; padding: 0; }
     .js .kit, .js .group, .js .part { display: block !important; }
     .js .group { margin-top: 1.5rem; }
-    .who, .as, .by, .play, .pin, .tools, .toast, .about, .none, .view, .practice, .nav, .back, .next { display: none !important; }
+    .who, .as, .by, .say, .pin, .tools, .toast, .about, .none, .view, .practice, .nav, .back, .next { display: none !important; }
     .ours { background: none; padding: 0; }
     .ours.empty { display: none; }
     .js.chosen .lead { display: block !important; }
@@ -502,7 +511,7 @@
       <label class="label" for="ui"><span class="t" data-l="uk" lang="uk">Моя мова</span><span class="t" data-l="en" lang="en">My language</span></label>
       <select id="ui"><option value="uk" lang="uk">Українська</option><option value="en" lang="en">English</option></select>
     </div>
-    <div>
+    <div class="other">
       <label class="label" for="learn"><span class="t" data-l="uk" lang="uk">Мова коханої людини</span><span class="t" data-l="en" lang="en">My partner’s language</span></label>
       <select id="learn"><option value="uk" lang="uk">Українська</option><option value="en" lang="en">English</option></select>
     </div>
@@ -536,7 +545,7 @@
 
   <p class="as"><span id="as"></span><button type="button" id="change"><span class="t" data-l="uk" lang="uk">Змінити</span><span class="t" data-l="en" lang="en">Change</span></button></p>
 
-  <p class="tools"><button type="button" id="slow" aria-pressed="false"><span class="off"></span><span class="on"></span></button><button type="button" id="about-open"><span class="t" data-l="uk" lang="uk">Про цей набір</span><span class="t" data-l="en" lang="en">About this kit</span></button></p>
+  <p class="tools"><button type="button" id="about-open"><span class="t" data-l="uk" lang="uk">Про цей набір</span><span class="t" data-l="en" lang="en">About this kit</span></button></p>
   <p class="by"><span class="t" data-l="uk" lang="uk">Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.</span><span class="t" data-l="en" lang="en">The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.</span></p>
   </div>
 
@@ -701,7 +710,7 @@
     <form method="dialog" class="acts"><button type="button" class="btn" id="about-prev"></button><span id="about-at"></span><button type="button" class="btn" id="about-next"></button><button class="btn main"><span class="t" data-l="uk" lang="uk">Закрити</span><span class="t" data-l="en" lang="en">Close</span></button></form>
 </dialog>
 
-<script type="application/json" id="packs">{"uk": {"name": "Українська", "title": "Одна команда", "audio": {"kind": "clips", "review": "machine draft", "reviewed": {}}, "ui": {"lead": "Слова для примирення. Кожен вчить їх мовою іншого, на той час, коли важко думати.", "credit": "Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.", "draft": "Деякі переклади тут — чернетки, які ще не перевірив носій мови.", "help_check": "Допоможіть перевірити.", "i_am": "Я", "me_f": "жінка", "me_m": "чоловік", "speaking_to": "звертаюся до", "you_f": "жінки", "you_m": "чоловіка", "hint": "Деякі слова змінюються залежно від того, хто говорить і до кого.", "start": "Показати фрази", "done": "Готово", "change": "Змінити", "none_yet": "Поки нічого. Натисніть зірочку біля фрази, щоб зберегти її тут.", "phrases": "Фрази", "practice": "Тренування", "about": "Про цей набір", "all_groups": "Усі групи", "say_it": "Скажіть це вголос, а потім перевірте.", "hear_first": "Спершу послухати", "show_answer": "Показати відповідь", "again": "Ще раз", "got_it": "Знаю", "all_done": "На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.", "practice_all": "Повторити всі ще раз", "more_new": "Вивчити ще нові фрази", "close": "Закрити", "play": "Відтворити: ", "pin": "Наша фраза: ", "slow": "Повільніше аудіо: ", "on": "увімкнено", "off": "вимкнено", "view": "Фрази або тренування", "groups": "Групи", "noaudio": "Запис не відтворився. Перевірте з’єднання і спробуйте ще раз.", "due": "на сьогодні", "back": "Назад", "next": "Далі", "who_legend": "Хто говорить?", "i_speak": "Моя мова", "i_learn": "Мова коханої людини", "about_title": "Про цей набір", "as_mm": "Чоловік звертається до чоловіка.", "as_mf": "Чоловік звертається до жінки.", "as_fm": "Жінка звертається до чоловіка.", "as_ff": "Жінка звертається до жінки."}}, "en": {"name": "English", "title": "Same Team", "audio": {"kind": "device", "locale": "en-US"}, "ui": {"lead": "Words for making peace. Each of you learns them in the other’s language, for when it is hard to think.", "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.", "draft": "Some of the translations here are drafts that no native speaker has checked yet.", "help_check": "Help check them.", "i_am": "I am", "me_f": "a woman", "me_m": "a man", "speaking_to": "speaking to", "you_f": "a woman", "you_m": "a man", "hint": "Some words change with who is speaking and who is listening.", "start": "Show the phrases", "done": "Done", "change": "Change", "none_yet": "None yet. Tap the star beside a phrase to keep it here.", "phrases": "Phrases", "practice": "Practice", "about": "About this kit", "all_groups": "All groups", "say_it": "Say it out loud, then check.", "hear_first": "Hear it first", "show_answer": "Show answer", "again": "Again", "got_it": "Got it", "all_done": "That is all for today. Each phrase comes back after a longer gap than the last.", "practice_all": "Practice all of them again", "more_new": "Learn more new phrases", "close": "Close", "play": "Play: ", "pin": "Our phrase: ", "slow": "Slower audio: ", "on": "on", "off": "off", "view": "Phrases or practice", "groups": "Groups", "noaudio": "That clip did not play. Check your connection and try again.", "due": "to practice today", "back": "Back", "next": "Next", "who_legend": "Who is speaking?", "i_speak": "My language", "i_learn": "My partner’s language", "about_title": "About this kit", "as_mm": "A man speaking to a man.", "as_mf": "A man speaking to a woman.", "as_fm": "A woman speaking to a man.", "as_ff": "A woman speaking to a woman."}}}</script>
+<script type="application/json" id="packs">{"uk": {"name": "Українська", "title": "Одна команда", "audio": {"kind": "clips", "review": "machine draft", "reviewed": {}}, "ui": {"lead": "Слова для примирення. Кожен вчить їх мовою іншого, на той час, коли важко думати.", "credit": "Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.", "draft": "Деякі переклади тут — чернетки, які ще не перевірив носій мови.", "help_check": "Допоможіть перевірити.", "i_am": "Я", "me_f": "жінка", "me_m": "чоловік", "speaking_to": "звертаюся до", "you_f": "жінки", "you_m": "чоловіка", "hint": "Деякі слова змінюються залежно від того, хто говорить і до кого.", "start": "Показати фрази", "done": "Готово", "change": "Змінити", "none_yet": "Поки нічого. Натисніть зірочку біля фрази, щоб зберегти її тут.", "phrases": "Фрази", "practice": "Тренування", "about": "Про цей набір", "all_groups": "Усі групи", "say_it": "Скажіть це вголос, а потім перевірте.", "hear_first": "Спершу послухати", "show_answer": "Показати відповідь", "again": "Ще раз", "got_it": "Знаю", "all_done": "На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.", "practice_all": "Повторити всі ще раз", "more_new": "Вивчити ще нові фрази", "close": "Закрити", "play": "Відтворити: ", "play_slow": "Відтворити повільно: ", "pin": "Наша фраза: ", "view": "Фрази або тренування", "groups": "Групи", "noaudio": "Запис не відтворився. Перевірте з’єднання і спробуйте ще раз.", "due": "на сьогодні", "back": "Назад", "next": "Далі", "who_legend": "Хто говорить?", "i_speak": "Моя мова", "i_learn": "Мова коханої людини", "about_title": "Про цей набір", "as_mm": "Чоловік звертається до чоловіка.", "as_mf": "Чоловік звертається до жінки.", "as_fm": "Жінка звертається до чоловіка.", "as_ff": "Жінка звертається до жінки."}}, "en": {"name": "English", "title": "Same Team", "audio": {"kind": "device", "locale": "en-US"}, "ui": {"lead": "Words for making peace. Each of you learns them in the other’s language, for when it is hard to think.", "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.", "draft": "Some of the translations here are drafts that no native speaker has checked yet.", "help_check": "Help check them.", "i_am": "I am", "me_f": "a woman", "me_m": "a man", "speaking_to": "speaking to", "you_f": "a woman", "you_m": "a man", "hint": "Some words change with who is speaking and who is listening.", "start": "Show the phrases", "done": "Done", "change": "Change", "none_yet": "None yet. Tap the star beside a phrase to keep it here.", "phrases": "Phrases", "practice": "Practice", "about": "About this kit", "all_groups": "All groups", "say_it": "Say it out loud, then check.", "hear_first": "Hear it first", "show_answer": "Show answer", "again": "Again", "got_it": "Got it", "all_done": "That is all for today. Each phrase comes back after a longer gap than the last.", "practice_all": "Practice all of them again", "more_new": "Learn more new phrases", "close": "Close", "play": "Play: ", "play_slow": "Play slowly: ", "pin": "Our phrase: ", "view": "Phrases or practice", "groups": "Groups", "noaudio": "That clip did not play. Check your connection and try again.", "due": "to practice today", "back": "Back", "next": "Next", "who_legend": "Who is speaking?", "i_speak": "My language", "i_learn": "My partner’s language", "about_title": "About this kit", "as_mm": "A man speaking to a man.", "as_mf": "A man speaking to a woman.", "as_fm": "A woman speaking to a man.", "as_ff": "A woman speaking to a woman."}}}</script>
 <script>
 (function () {
   var root = document.documentElement;
@@ -746,8 +755,6 @@
   // word from an earlier one (that it was cut short, that it ended) can be told from word about
   // this one, and is ignored.
   var playing = null;
-  var slow = $('slow'), slowed = !!store.get('slow');
-  function isSlow() { return slowed; }
 
   // The device voice for the language being learned, if it has one.
   function deviceVoice(locale) {
@@ -862,7 +869,7 @@
     stop();
   });
 
-  function play(li, b) {
+  function play(li, b, slowly) {
     // Pressing a phrase that is playing starts it again: it is how a line gets repeated.
     stop();
     var audio = P[root.dataset.learn].audio, said = target(li), mine = { button: b };
@@ -870,7 +877,7 @@
       // The voice follows the speaker.
       var voice = root.dataset.me === 'm' ? 'male' : 'female';
       player.src = 'audio/' + root.dataset.learn + '/' + voice + '/' + said.dataset.clip + '.mp3';
-      player.playbackRate = isSlow() ? 0.75 : 1;
+      player.playbackRate = slowly ? 0.75 : 1;
       lead = leads[voice];
       light(said);
       followClip();
@@ -885,7 +892,7 @@
       var u = new SpeechSynthesisUtterance(said.textContent), v = deviceVoice(audio.locale);
       u.lang = audio.locale;
       if (v) u.voice = v;
-      u.rate = isSlow() ? 0.7 : 0.95;
+      u.rate = slowly ? 0.7 : 0.95;
       u.onend = function () { if (playing === mine) stop(); };
       u.onerror = function (e) {
         if (playing !== mine) return;
@@ -912,6 +919,7 @@
     if (pin) pin.title = t('pin').replace(/[:\s]+$/, '');
     if (pin) pin.setAttribute('aria-label', t('pin') + target(li).textContent);
     if (b) b.setAttribute('aria-label', t('play') + target(li).textContent);
+    if (b) b.nextSibling.setAttribute('aria-label', t('play_slow') + target(li).textContent);
   }
 
   // Give a row its star and its play button.
@@ -925,12 +933,19 @@
     pin.addEventListener('click', function () { setOurs(keyOf(li) === ourKey ? null : keyOf(li)); });
     li.appendChild(pin);
 
-    var b = document.createElement('button');
-    b.type = 'button';
+    // Play sits beside the words it says, with a slower play under it.
+    var say = document.createElement('span'), b = document.createElement('button'), slower = document.createElement('button');
+    say.className = 'say';
+    b.type = slower.type = 'button';
     b.className = 'play';
     b.innerHTML = icon;
     b.addEventListener('click', function () { play(li, b); });
-    li.appendChild(b);
+    slower.className = 'slowly';
+    slower.textContent = '0.75×';
+    slower.addEventListener('click', function () { play(li, slower, true); });
+    say.appendChild(b);
+    say.appendChild(slower);
+    li.insertBefore(say, li.firstChild);
     // Pressing the phrase itself plays it too, unless the press was to select its text.
     li.addEventListener('click', function (e) {
       var on = e.target.closest && e.target.closest('.ph');
@@ -962,13 +977,6 @@
     });
     if (!quiet) { store.set('ours', ourKey); fit(); }
   }
-
-  slow.addEventListener('click', function () {
-    slowed = !slowed;
-    player.playbackRate = isSlow() ? 0.75 : 1;
-    store.set('slow', isSlow() ? '1' : '');
-    describe();
-  });
 
   // The groups: a menu, and one group showing at a time so the page never has to scroll.
   var groups = all('.group'), nav = $('nav');
@@ -1132,9 +1140,6 @@
   function describe() {
     var me = root.dataset.me, you = root.dataset.you;
     $('as').textContent = me && you ? t('as_' + me + you) : '';
-    slow.setAttribute('aria-pressed', String(slowed));
-    slow.querySelector('.off').textContent = t('slow') + t('off');
-    slow.querySelector('.on').textContent = t('slow') + t('on');
     $('view').setAttribute('aria-label', t('view'));
     $('practice').setAttribute('aria-label', t('practice'));
     nav.setAttribute('aria-label', t('groups'));

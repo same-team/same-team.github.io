@@ -41,8 +41,6 @@
   // word from an earlier one (that it was cut short, that it ended) can be told from word about
   // this one, and is ignored.
   var playing = null;
-  var slow = $('slow'), slowed = !!store.get('slow');
-  function isSlow() { return slowed; }
 
   // The device voice for the language being learned, if it has one.
   function deviceVoice(locale) {
@@ -157,7 +155,7 @@
     stop();
   });
 
-  function play(li, b) {
+  function play(li, b, slowly) {
     // Pressing a phrase that is playing starts it again: it is how a line gets repeated.
     stop();
     var audio = P[root.dataset.learn].audio, said = target(li), mine = { button: b };
@@ -165,7 +163,7 @@
       // The voice follows the speaker.
       var voice = root.dataset.me === 'm' ? 'male' : 'female';
       player.src = 'audio/' + root.dataset.learn + '/' + voice + '/' + said.dataset.clip + '.mp3';
-      player.playbackRate = isSlow() ? 0.75 : 1;
+      player.playbackRate = slowly ? 0.75 : 1;
       lead = leads[voice];
       light(said);
       followClip();
@@ -180,7 +178,7 @@
       var u = new SpeechSynthesisUtterance(said.textContent), v = deviceVoice(audio.locale);
       u.lang = audio.locale;
       if (v) u.voice = v;
-      u.rate = isSlow() ? 0.7 : 0.95;
+      u.rate = slowly ? 0.7 : 0.95;
       u.onend = function () { if (playing === mine) stop(); };
       u.onerror = function (e) {
         if (playing !== mine) return;
@@ -207,6 +205,7 @@
     if (pin) pin.title = t('pin').replace(/[:\s]+$/, '');
     if (pin) pin.setAttribute('aria-label', t('pin') + target(li).textContent);
     if (b) b.setAttribute('aria-label', t('play') + target(li).textContent);
+    if (b) b.nextSibling.setAttribute('aria-label', t('play_slow') + target(li).textContent);
   }
 
   // Give a row its star and its play button.
@@ -220,12 +219,19 @@
     pin.addEventListener('click', function () { setOurs(keyOf(li) === ourKey ? null : keyOf(li)); });
     li.appendChild(pin);
 
-    var b = document.createElement('button');
-    b.type = 'button';
+    // Play sits beside the words it says, with a slower play under it.
+    var say = document.createElement('span'), b = document.createElement('button'), slower = document.createElement('button');
+    say.className = 'say';
+    b.type = slower.type = 'button';
     b.className = 'play';
     b.innerHTML = icon;
     b.addEventListener('click', function () { play(li, b); });
-    li.appendChild(b);
+    slower.className = 'slowly';
+    slower.textContent = '0.75×';
+    slower.addEventListener('click', function () { play(li, slower, true); });
+    say.appendChild(b);
+    say.appendChild(slower);
+    li.insertBefore(say, li.firstChild);
     // Pressing the phrase itself plays it too, unless the press was to select its text.
     li.addEventListener('click', function (e) {
       var on = e.target.closest && e.target.closest('.ph');
@@ -257,13 +263,6 @@
     });
     if (!quiet) { store.set('ours', ourKey); fit(); }
   }
-
-  slow.addEventListener('click', function () {
-    slowed = !slowed;
-    player.playbackRate = isSlow() ? 0.75 : 1;
-    store.set('slow', isSlow() ? '1' : '');
-    describe();
-  });
 
   // The groups: a menu, and one group showing at a time so the page never has to scroll.
   var groups = all('.group'), nav = $('nav');
@@ -427,9 +426,6 @@
   function describe() {
     var me = root.dataset.me, you = root.dataset.you;
     $('as').textContent = me && you ? t('as_' + me + you) : '';
-    slow.setAttribute('aria-pressed', String(slowed));
-    slow.querySelector('.off').textContent = t('slow') + t('off');
-    slow.querySelector('.on').textContent = t('slow') + t('on');
     $('view').setAttribute('aria-label', t('view'));
     $('practice').setAttribute('aria-label', t('practice'));
     nav.setAttribute('aria-label', t('groups'));

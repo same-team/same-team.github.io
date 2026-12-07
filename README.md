@@ -24,7 +24,7 @@ When people are flooded or stressed, recall drops, and many bilingual speakers f
 </p>
 
 - **Phrases in ten groups.** Six kinds of repair, tender words for every day, and three steps for coming back together. [Read every phrase](PHRASES.md).
-- **Audio for every phrase**, with the letters lighting up as they are said, and a slower speed.
+- **Audio for every phrase**, with the letters lighting up as they are said, and a slower play beside each one.
 - **The form that fits.** Ukrainian verbs change with the gender of the speaker or the listener. Say who is speaking and to whom, and the page shows the right one.
 - **Our phrase.** Star one phrase as yours. It stays at the top, for the moment when nothing else will come.
 - **Practice.** See the meaning, say the phrase out loud, then check. New phrases come five at a time, and each comes back after a longer gap.
