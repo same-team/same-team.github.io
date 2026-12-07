@@ -28,7 +28,7 @@ const state = page => page.evaluate(() => ({
   expect('going forward opens the group again', s.in && s.group === 'sorry', s);
   await page.evaluate(() => document.querySelector('#back').click()); await sleep(100); s = await state(page);
   expect('"All groups" returns to the menu', !s.in, s);
-  await page.evaluate(() => document.querySelectorAll('#nav button')[6].click());
+  await page.evaluate(() => document.querySelector('#atone').button.click());
   await page.evaluate(() => document.querySelector('.group.on [data-go]').click());
   await page.goBack(); await sleep(100); await page.goForward(); await sleep(100); s = await state(page);
   expect('after "Next", back and forward return to the step that was open', s.in && s.group === 'attune', s);

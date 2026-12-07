@@ -106,6 +106,23 @@ I like being with you.
 *Dyákuyu, shcho ty ye.*  
 Thank you for being in my life.
 
+### Ніжні слова<br>Tender words
+
+На кожен день, а не лише після важкої розмови.  
+For every day, not only after a hard moment.
+
+**Ти дуже гарний. / Ти дуже гарна.**  
+*Ty dúzhe hárnyi. / Ty dúzhe hárna.*  
+You’re so handsome. / You’re so beautiful.
+
+**Ти моє сонечко.**  
+*Ty moyé sónechko.*  
+You’re my sunshine.
+
+**Мені з тобою пощастило.**  
+*Mení z tobóyu poshchastýlo.*  
+I’m so lucky to have you.
+
 ## Повернення одне до одного<br>Coming back together
 
 Коли напруга спадає, можна повернутися ось так.  
