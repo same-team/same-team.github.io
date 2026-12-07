@@ -28,7 +28,9 @@
   button { font: inherit; font-size: 1rem; color: var(--act); background: none; border: 1.5px solid var(--act); border-radius: 9px; min-height: 2.75rem; padding: 0 .9rem; cursor: pointer; }
   .row button { flex: 1 1 8rem; line-height: 1.25; padding: .4rem .9rem; }
   .bar button { flex: none; }
-  button[aria-pressed="true"], button.main { background: var(--act); color: var(--bg); font-weight: 600; }
+  /* An answer that is chosen changes colour, never weight: a heavier label is a wider one. */
+  button[aria-pressed="true"], button.main { background: var(--act); color: var(--bg); }
+  button.main { font-weight: 600; }
   button.play::before { content: "▶ "; }
   .voice { margin-top: .75rem; }
   .voice p { font-size: 1rem; color: var(--soft); }

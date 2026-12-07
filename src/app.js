@@ -363,12 +363,16 @@
   }
   function fit(from) {
     var phrases = root.classList.contains('chosen') && !root.classList.contains('editing') && root.dataset.view !== 'practice';
+    // Trying a layout is not a change the reader made, so nothing fades or slides while it is tried.
+    root.classList.add('measuring');
     for (var i = from || 0; i < levels.length; i++) {
       level = i;
       root.classList.remove('roomy', 'cosy', 'fit1', 'fit2', 'fit3');
       levels[i].forEach(function (name) { root.classList.add(name); });
-      if (phrases ? holdsAll() : holds()) return;
+      if (phrases ? holdsAll() : holds()) break;
     }
+    void root.offsetWidth;
+    root.classList.remove('measuring');
   }
   var waiting = 0;
   window.addEventListener('resize', function () {
@@ -380,7 +384,8 @@
   function describe() {
     var me = root.dataset.me, you = root.dataset.you;
     $('as').textContent = me && you ? t('as_' + me + you) : '';
-    slow.textContent = t('slow') + t(isSlow() ? 'on' : 'off');
+    slow.querySelector('.off').textContent = t('slow') + t('off');
+    slow.querySelector('.on').textContent = t('slow') + t('on');
     $('view').setAttribute('aria-label', t('view'));
     $('practice').setAttribute('aria-label', t('practice'));
     nav.setAttribute('aria-label', t('groups'));
@@ -404,7 +409,7 @@
     var ready = !!(root.dataset.me && root.dataset.you);
     if (ready && saved) root.classList.add('chosen');
     $('done').disabled = !ready;
-    document.querySelector('.hint').hidden = ready;
+    document.querySelector('.hint').classList.toggle('met', ready);
     describe();
     if (root.dataset.view === 'practice') deal(); else fit();
   }

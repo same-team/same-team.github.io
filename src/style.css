@@ -60,6 +60,9 @@
   .seg button[aria-pressed="true"] { background: var(--act); color: var(--bg); }
   .who .foot { font-size: var(--t1); color: var(--soft); display: grid; gap: .6rem; margin-top: .25rem; }
   .js.chosen .first, .js:not(.chosen) .later { display: none; }
+  /* Once both are chosen the hint has no more to say, but it keeps its place, so the button under it stays put. */
+  .hint.met { visibility: hidden; }
+  .js.chosen .hint { display: none; }
   .btn:disabled { opacity: .4; cursor: default; }
   .as { font-size: var(--t1); color: var(--soft); }
   .js.chosen:not(.editing) .as { display: block; }
@@ -79,6 +82,10 @@
 
   .tools { display: none; font-size: var(--t1); flex-wrap: wrap; gap: 0 1.25rem; }
   .tools button { color: var(--soft); }
+  /* On and off are both set in the same place and one shows, so the label is as wide either way. */
+  #slow { display: inline-grid; }
+  #slow span { grid-area: 1 / 1; }
+  #slow[aria-pressed="true"] .off, #slow[aria-pressed="false"] .on { visibility: hidden; }
   .js .tools { display: flex; }
   .js:not(.chosen) #slow, .js.editing #slow { display: none; }
 
@@ -166,8 +173,10 @@
   .js.chosen .nav { display: grid; }
   .nav button { text-align: left; min-height: 2.75rem; padding: .45rem .75rem; border: 1px solid var(--edge); border-radius: 9px; font-size: var(--t1); line-height: 1.3; }
   .nav button { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+  /* The group that is open is marked by colour. Weight and size never change with a state:
+     a heavier word is a wider one, and everything beside it would move. */
   .nav .tgt { font-weight: 600; }
-  .nav [aria-current="true"] .tgt { font-weight: 700; }
+  .nav [aria-current="true"] .tgt { color: var(--act); }
   .nav .nat { color: var(--soft); }
   .nav .label { grid-column: 1 / -1; font-size: var(--t1); line-height: 1.3; color: var(--soft); padding-top: .3rem; }
 
@@ -177,7 +186,8 @@
   .view { grid-template-columns: 2fr 3fr; }
   .view button { font-weight: 600; white-space: nowrap; padding: 0 .4rem; }
   .side { position: relative; }
-  .due { position: relative; display: inline-block; min-width: 1.5rem; margin-left: .4rem; padding: 0 .4rem; border-radius: 1rem; background: var(--panel); color: var(--ink); font-size: var(--t1); font-variant-numeric: tabular-nums; }
+  /* The count sits beside the word without taking room, so the word does not move when it appears. */
+  .due { position: absolute; display: inline-block; min-width: 1.5rem; margin-left: .4rem; padding: 0 .4rem; border-radius: 1rem; background: var(--panel); color: var(--ink); font-size: var(--t1); font-variant-numeric: tabular-nums; }
   .js.chosen[data-view="practice"] .practice { display: block; }
   .js[data-view="practice"] .kit, .js[data-view="practice"] .nav { display: none; }
   .practice { max-width: 38rem; margin: 0 auto; }
@@ -252,6 +262,8 @@
     .card li { animation: arrive .32s cubic-bezier(.16, 1, .3, 1); }
     .toast { animation: arrive .2s cubic-bezier(.16, 1, .3, 1); }
   }
+
+  .measuring *, .measuring *::before, .measuring *::after { transition: none !important; }
 
   @keyframes arrive { from { opacity: 0; translate: 0 -.35rem; } }
 

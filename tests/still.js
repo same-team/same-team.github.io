@@ -1,0 +1,151 @@
+// Nothing moves under the reader. Pointing at a control, pressing it, focusing it or switching it
+// on changes colour at most: never the weight or size of type, and never where anything sits.
+//   - loading the page causes no layout shift
+//   - hover, press and focus on every control leave every box and every font as they were
+//   - switching something on (a group, the star, slower audio, a phrase playing, a practice
+//     answer, an About page) moves nothing outside the part whose content it changes
+// Usage: node still.js          SHOW=1 lists every moved element
+const { launch, open, sleep } = require('./lib');
+
+const me = { ui: 'en', learn: 'uk', me: 'm', you: 'f' };
+let failures = 0;
+function expect(what, moved) {
+  if (moved.length) failures++;
+  console.log((moved.length ? '  FAIL ' : '  ok   ') + what + (moved.length ? '  (' + moved.length + ' moved, first: ' + moved[0] + ')' : ''));
+  if (process.env.SHOW) moved.slice(1, 12).forEach(m => console.log('         ' + m));
+}
+
+// Runs in the page: where every visible element sits and how its type is set. The check turns
+// off the small scale a pressed button takes for a moment: it is drawn over the layout and moves nothing.
+function snapshot() {
+  const out = {}, name = el => {
+    const parts = [];
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      parts.unshift(e.id ? '#' + e.id : e.tagName.toLowerCase() + (e.classList[0] ? '.' + e.classList[0] : '') + ':' + [...e.parentElement.children].indexOf(e));
+      if (e.id) break;
+    }
+    return parts.join('>');
+  };
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.closest('script, select option') || el.classList.contains('ch') || !el.getClientRects().length) continue;
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    out[name(el)] = { box: [r.left, r.top, r.width, r.height].map(n => n.toFixed(1)).join(' '), type: [s.fontWeight, s.fontSize, s.letterSpacing, s.fontStyle, s.lineHeight, s.borderTopWidth, s.paddingLeft].join(' '), el };
+  }
+  return out;
+}
+// What differs between the held snapshot and now, leaving out anything inside `except`.
+function differ(except) {
+  const was = window.__held, now = window.__snap(), out = [];
+  for (const key in was) {
+    if (!now[key] || (except && was[key].el.closest(except))) continue;
+    if (was[key].box !== now[key].box) out.push(key + ' box ' + was[key].box + ' -> ' + now[key].box);
+    else if (was[key].type !== now[key].type) out.push(key + ' type ' + was[key].type + ' -> ' + now[key].type);
+  }
+  return out;
+}
+
+async function ready(page) {
+  if (!page.still) await page.addStyleTag({ content: '* { transform: none !important; transition: none !important; animation: none !important; }' });
+  page.still = true;
+  await page.evaluate('window.__snap = ' + snapshot.toString() + '; window.__diff = ' + differ.toString());
+}
+const hold = page => page.evaluate(() => { window.__held = window.__snap(); });
+const diff = (page, except) => page.evaluate(e => window.__diff(e), except || null);
+
+// Hover, press and focus on every visible control.
+async function touch(page, name) {
+  await ready(page);
+  await page.mouse.move(1, 1);
+  await sleep(250);
+  const spots = await page.evaluate(() => [...document.querySelectorAll('button, a, select, li[data-id] .ph.tgt')]
+    .filter(el => { const r = el.getBoundingClientRect(); return r.width && r.height && !el.disabled && (!document.querySelector('dialog[open]') || el.closest('dialog')); })
+    .map((el, i) => { el.dataset.spot = i; const r = el.getBoundingClientRect(); return { i, x: r.left + r.width / 2, y: r.top + r.height / 2, what: (el.id ? '#' + el.id : el.className || el.tagName) }; }));
+  const moved = [];
+  for (const spot of spots) {
+    await hold(page);
+    await page.mouse.move(spot.x, spot.y); await sleep(220);
+    (await diff(page)).forEach(m => moved.push('hover ' + spot.what + ': ' + m));
+    await page.mouse.down(); await sleep(160);
+    (await diff(page)).forEach(m => moved.push('press ' + spot.what + ': ' + m));
+    await page.mouse.move(1, 1); await page.mouse.up(); await sleep(60);
+    await page.evaluate(i => { const el = document.querySelector('[data-spot="' + i + '"]'); if (el.focus) el.focus(); }, spot.i); await sleep(60);
+    (await diff(page)).forEach(m => moved.push('focus ' + spot.what + ': ' + m));
+    await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  }
+  expect(`${name}: hover, press and focus on ${spots.length} controls`, moved);
+}
+// One switch: do it, and see that nothing outside `except` moved.
+async function flip(page, name, action, except) {
+  await ready(page);
+  await page.mouse.move(1, 1);
+  await sleep(250);
+  await hold(page);
+  await page.evaluate(action);
+  await sleep(350);
+  expect(name, await diff(page, except));
+}
+const shifts = page => page.evaluate(() => new Promise(done => {
+  let total = 0;
+  new PerformanceObserver(list => list.getEntries().forEach(e => { total += e.value; })).observe({ type: 'layout-shift', buffered: true });
+  setTimeout(() => done(total ? ['layout shift of ' + total.toFixed(4)] : []), 600);
+}));
+
+(async () => {
+  const browser = await launch();
+  let page;
+  for (const [w, h] of [[390, 844], [1440, 900]]) {
+    console.log(`${w}x${h}`);
+    page = await open(browser, { w, h });
+    expect('a first visit loads without a shift', await shifts(page));
+    await touch(page, 'the first screen');
+    await flip(page, 'choosing who is speaking moves nothing', () => document.querySelector('[data-set=me][data-value=f]').click(), '.seg');
+    await flip(page, 'nor does choosing who is listening', () => document.querySelector('[data-set=you][data-value=m]').click(), '.seg');
+    await page.done();
+
+    page = await open(browser, { w, h, ls: { ...me, group: 'calm', ours: 'same-team', practice: JSON.stringify({ 'uk:thank-you': [1, 1, 1] }) } });
+    const fading = () => page.evaluate(() => document.getAnimations().map(a => (a.transitionProperty || a.animationName) + ' on ' + (a.effect.target.id || a.effect.target.className || a.effect.target.tagName)));
+    expect('a return visit loads with nothing fading: the page is drawn once', await fading());
+    expect('and without a shift', await shifts(page));
+    await page.evaluate(() => new Promise(r => { window.dispatchEvent(new Event('resize')); requestAnimationFrame(() => requestAnimationFrame(r)); }));
+    expect('fitting the window again fades nothing either', await fading());
+    await touch(page, 'the menu');
+    await flip(page, 'slower audio, on', () => document.querySelector('#slow').click());
+    await flip(page, 'slower audio, off', () => document.querySelector('#slow').click());
+    if (w > 1000) {
+      await flip(page, 'opening another group moves nothing but the group', () => document.querySelectorAll('#nav button')[3].click(), '.kit');
+    } else {
+      await page.evaluate(() => document.querySelectorAll('#nav button')[3].click());
+      await touch(page, 'a group');
+    }
+    await flip(page, 'a phrase playing moves nothing', () => document.querySelector('.group.on li .play').click());
+    await page.evaluate(() => document.querySelector('.group.on li .play').click());
+    await flip(page, 'starring a phrase moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours');
+    await flip(page, 'taking the star off moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours');
+    if (w < 1000) await page.evaluate(() => document.querySelector('#back').click());
+    await flip(page, 'going to Practice leaves the controls where they were', () => document.querySelector('button[data-view=practice]').click(), '.body, .ours, header, .as');
+    await touch(page, 'a practice card');
+    await flip(page, 'showing the answer leaves the card and its buttons where they were', () => document.querySelector('#p-show').click(), '.card > *, .acts > *');
+    await touch(page, 'a practice answer');
+    await flip(page, 'the next card leaves the card and its buttons where they were', () => document.querySelector('#p-good').click(), '.card > *, .acts > *, .prog');
+    await flip(page, 'back to Phrases leaves the controls where they were', () => document.querySelector('button[data-view=list]').click(), '.body, .ours, header, .as');
+    await page.evaluate(() => document.querySelector('#change').click());
+    await touch(page, 'choosing again');
+    await page.evaluate(() => document.querySelector('#done').click());
+    await page.evaluate(() => document.querySelector('#about-open').click());
+    await touch(page, 'About');
+    if (w < 1000) for (let i = 1; i < 8; i++) await flip(page, 'About, page ' + (i + 1) + ': the buttons stay put', () => document.querySelector('#about-next').click(), '.pages');
+    await page.done();
+
+    page = await open(browser, { w, h, ls: me });
+    await page.evaluate(() => { document.querySelector('button[data-view=practice]').click(); document.querySelector('#p-show').click(); });
+    await flip(page, 'the count of phrases waiting appears without moving the label beside it', () => document.querySelector('#p-good').click(), '.body, #due');
+    await page.done();
+  }
+  page = await open(browser, { w: 390, h: 844, file: 'review.html', ls: { 'review-lang': 'uk' } });
+  console.log('The review sheet');
+  await flip(page, 'answering moves nothing', () => document.querySelector('.card .row button').click());
+  await page.done();
+  await browser.close();
+  console.log(failures ? `still: ${failures} failures` : 'still: nothing moves');
+  process.exit(failures ? 1 : 0);
+})();

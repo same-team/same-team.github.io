@@ -29,6 +29,8 @@ For Ukrainian there are two more things:
 
 A new phrase needs a line in every pack, and for Ukrainian its stress entries and clips. Open an issue first, so the wording can be agreed before the work is done.
 
+A phrase's id is what a reader's star and practice are saved under. When a phrase is taken out and another takes its place, add the pair to `"replaced"` in `src/kit.json` (`"old-id": "new-id"`): a star on the old one moves to the new one.
+
 ## Add a language
 
 Everything a language needs is in one file.
@@ -75,6 +77,7 @@ The page is `src/page.html`, `src/style.css`, `src/boot.js` and `src/app.js`; th
 - **Each language on its own line.** Two languages never share a line: not in a heading, a label, a note or a menu item. Product names that cannot be translated go on a line of their own.
 - **One screen.** With scripts on, the page does not scroll. A menu lists the groups and one shows at a time. Only a window too small to hold a screen falls back to scrolling.
 - **Nothing in the page names a language.** There is the reader's own language and the one being learned. Text comes from the packs.
+- **Nothing moves under the reader.** Pointing at a control, pressing it, focusing it or switching it on changes colour at most. Weight, size and spacing never depend on a state, because a heavier word is a wider one and everything beside it moves. A label that changes keeps the room of its longest form.
 - **It works without scripts and in print**, as one long list.
 - **Five type sizes**, `--t1` to `--t5`, and no sizes in between.
 - **Nothing leaves the browser.** No analytics, no accounts, no network requests other than the page's own files.
