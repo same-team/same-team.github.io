@@ -2,12 +2,12 @@
   "code": "uk",
   "name": "Українська",
   "review": "machine draft",
-  "reviewed": [],
+  "reviewed": {},
   "translit": "uk",
   "audio": {
     "kind": "clips",
     "review": "machine draft",
-    "reviewed": []
+    "reviewed": {}
   },
   "title": "Одна команда",
   "our_phrase": "Наша фраза",

@@ -73,7 +73,8 @@
     $('count').textContent = pack.ui.count.replace('{n}', done).replace('{total}', total);
   }
   // Two choices and, for the second, room to say what is wrong.
-  function ask(box, store, key, yes, no, hint) {
+  // An answer remembers the words it was about, so it can be dropped if they change.
+  function ask(box, store, key, about, yes, no, hint) {
     var row = el('div', 'row'), note = el('textarea'), buttons = [el('button', '', yes), el('button', '', no)];
     note.placeholder = hint;
     note.setAttribute('aria-label', hint);
@@ -86,10 +87,10 @@
     }
     buttons.forEach(function (b, i) {
       b.type = 'button';
-      b.addEventListener('click', function () { store[key] = i ? { ok: false, note: note.value } : { ok: true }; show(); save(); if (i) note.focus(); });
+      b.addEventListener('click', function () { store[key] = i ? { ok: false, note: note.value, about: about } : { ok: true, about: about }; show(); save(); if (i) note.focus(); });
       row.appendChild(b);
     });
-    note.addEventListener('input', function () { store[key] = { ok: false, note: note.value }; save(); });
+    note.addEventListener('input', function () { store[key] = { ok: false, note: note.value, about: about }; save(); });
     box.appendChild(row);
     box.appendChild(note);
     show();
@@ -105,6 +106,18 @@
     try { answers = JSON.parse(localStorage.getItem('review:' + code)) || {}; } catch (e) { answers = {}; }
     answers.text = answers.text || {};
     answers.audio = answers.audio || {};
+    // Answers about a phrase that has gone, or whose words have changed since, are let go.
+    var now = { text: {}, audio: {} };
+    pack.groups.forEach(function (g) { g.phrases.forEach(function (p) { p.forms.forEach(function (f) {
+      now.text[f.key] = f.text;
+      f.clips.forEach(function (c) { now.audio[c.key] = f.text; });
+    }); }); });
+    ['text', 'audio'].forEach(function (kind) {
+      Object.keys(answers[kind]).forEach(function (key) {
+        var a = answers[kind][key];
+        if (!(key in now[kind]) || (a.about && a.about !== now[kind][key])) delete answers[kind][key];
+      });
+    });
     sheet.textContent = '';
     pack.groups.forEach(function (g) {
       sheet.appendChild(el('h2', '', g.title));
@@ -115,7 +128,7 @@
           if (f.who) form.appendChild(el('p', 'who', ui[f.who]));
           form.appendChild(el('p', 'said', f.text));
           if (p.means) { var m = el('p', 'means', p.means); m.lang = 'en'; form.appendChild(m); }
-          ask(text, answers.text, f.key, ui.natural, ui.change, ui.change_hint);
+          ask(text, answers.text, f.key, f.text, ui.natural, ui.change, ui.change_hint);
           form.appendChild(text);
           f.clips.forEach(function (c) {
             var voice = el('div', 'voice'), top = el('div', 'row'), play = el('button', 'play', ui[c.voice]);
@@ -123,7 +136,7 @@
             play.addEventListener('click', function () { player.src = 'audio/' + code + '/' + c.key + '.mp3'; player.play(); });
             top.appendChild(play);
             voice.appendChild(top);
-            ask(voice, answers.audio, c.key, ui.audio_ok, ui.audio_bad, ui.audio_hint);
+            ask(voice, answers.audio, c.key, f.text, ui.audio_ok, ui.audio_bad, ui.audio_hint);
             form.appendChild(voice);
           });
           card.appendChild(form);

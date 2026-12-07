@@ -149,6 +149,13 @@ for code in codes:
     if spare:
         fail('lang/%s.json has phrases no group in src/kit.json uses: %s' % (code, ', '.join(spare)))
 
+# A phrase that was taken out names the one that took its place, so a reader's star can follow it.
+for old, new in kit.get('replaced', {}).items():
+    if old in used:
+        fail('src/kit.json: "replaced" names "%s", which is still a phrase' % old)
+    if new not in used:
+        fail('src/kit.json: "replaced" sends "%s" to "%s", which is not a phrase' % (old, new))
+
 
 def leaves(node, prefix=''):
     if isinstance(node, dict):
@@ -271,6 +278,7 @@ def page():
     fills = {
         'kit': kit_html(),
         'codes': json.dumps(codes),
+        'replaced': json.dumps(kit.get('replaced', {})),
         'url': kit['url'],
         'packs': json.dumps(for_script, ensure_ascii=False).replace('</', '<\\/'),
         'lang-css': ', '.join('.js[data-ui="%s"] .t[data-l="%s"]' % (c, c) for c in codes) + ' { display: revert; }',
@@ -323,13 +331,19 @@ def review():
 
 def checked(pack, code):
     """How much of a pack a native speaker has checked: (phrases done, of, clips done, of)."""
-    forms = ['%s:%s' % (pid, g) if g else pid for pid, v in pack['phrases'].items() for g in (('m', 'f') if isinstance(v, dict) else ('',))]
-    wanted = sorted(clips(pack['phrases'], pack.get('stress', {}))) if pack['audio']['kind'] == 'clips' else []
-    for name, have, known in (('reviewed', pack.get('reviewed', []), forms), ('audio.reviewed', pack['audio'].get('reviewed', []), wanted)):
+    forms = {'%s:%s' % (pid, g) if g else pid: v[g] if g else v for pid, v in pack['phrases'].items() for g in (('m', 'f') if isinstance(v, dict) else ('',))}
+    wanted = clips(pack['phrases'], pack.get('stress', {})) if pack['audio']['kind'] == 'clips' else {}
+    # A review is of particular words: each entry keeps the text it approved, and stops counting when the text moves on.
+    for name, have, known in (('reviewed', pack.get('reviewed', {}), forms), ('audio.reviewed', pack['audio'].get('reviewed', {}), wanted)):
+        if not isinstance(have, dict):
+            fail('lang/%s.json: "%s" is a map from each reviewed item to the text that was reviewed' % (code, name))
         extra = sorted(set(have) - set(known))
         if extra:
             fail('lang/%s.json: "%s" lists what the pack does not have: %s' % (code, name, ', '.join(extra)))
-    return len(set(pack.get('reviewed', []))), len(forms), len(set(pack['audio'].get('reviewed', []))), len(wanted)
+        moved = sorted(key for key in have if have[key] != known[key])
+        if moved:
+            fail('lang/%s.json: changed since a native speaker reviewed it; remove from "%s" so it is reviewed again: %s' % (code, name, ', '.join(moved)))
+    return len(pack.get('reviewed', {})), len(forms), len(pack['audio'].get('reviewed', {})), len(wanted)
 
 
 def phrases_md():

@@ -69,6 +69,28 @@ const state = page => page.evaluate(() => ({
   s = await page.evaluate(() => document.documentElement.classList.contains('chosen'));
   expect('a return visit goes straight to the phrases', s);
   await page.done();
+  page = await open(browser, { w: 390, h: 844 });
+  await page.evaluate(() => { document.querySelector('[data-set=me][data-value=f]').click(); document.querySelector('[data-set=you][data-value=m]').click(); });
+  await page.reload();
+  s = await page.evaluate(() => document.documentElement.classList.contains('chosen'));
+  expect('choosing without pressing the button, then reloading, is still a first visit', !s);
+  await page.done();
+
+  console.log('Practice and the browser\'s history');
+  page = await open(browser, { w: 390, h: 844, ls: me });
+  await page.evaluate(() => document.querySelectorAll('#nav button')[1].click());
+  await page.evaluate(() => document.querySelector('[data-view=practice]').click()); await sleep(100);
+  await page.goForward(); await sleep(100);
+  s = await page.evaluate(() => ({ view: document.documentElement.dataset.view, in: document.documentElement.classList.contains('in'), group: (document.querySelector('.group.on') || {}).id, pressed: document.querySelector('button[data-view=list]').getAttribute('aria-pressed') }));
+  expect('going forward to a group from Practice shows the phrases again', s.view === 'list' && s.in && s.group === 'sorry' && s.pressed === 'true', s);
+  await page.done();
+
+  console.log('A phrase that was replaced');
+  page = await open(browser, { w: 390, h: 844, ls: { ...me, ours: 'i-appreciate-you', practice: JSON.stringify({ 'uk:i-appreciate-you': [1, 1, 1], 'uk:thank-you': [1, 1, 1] }) } });
+  s = await page.evaluate(() => ({ row: (document.querySelector('#ours li') || { dataset: {} }).dataset.id, ours: localStorage.getItem('ours'), practice: Object.keys(JSON.parse(localStorage.getItem('practice'))) }));
+  expect('a star on it moves to the phrase that took its place', s.row === 'good-with-you' && s.ours === 'good-with-you', s);
+  expect('its practice record is dropped, and the others are kept', s.practice.join() === 'uk:thank-you', s.practice);
+  await page.done();
 
   console.log('An address opens its group');
   page = await open(browser, { w: 1440, h: 900, ls: me });
@@ -154,6 +176,14 @@ const state = page => page.evaluate(() => ({
   await page.click('.group.on li:nth-child(1) .play'); await sleep(300);
   s = await page.evaluate(() => document.querySelectorAll('.play.playing').length);
   expect('pressing a phrase that is playing starts it again', s === 1, s);
+  await sleep(2500);
+  s = await page.evaluate(async () => {
+    const b = document.querySelector('.group.on li:nth-child(3) .play');
+    b.click(); b.click();
+    await new Promise(r => setTimeout(r, 600));
+    return { playing: document.querySelectorAll('.play.playing').length, toast: !document.querySelector('#toast').hidden };
+  });
+  expect('two presses before the clip starts still play it', s.playing === 1 && !s.toast, s);
   await sleep(2500);
   s = await page.evaluate(async () => {
     document.querySelector('.group.on li:nth-child(1) .ph.tgt').dataset.clip = 'no-such-clip';

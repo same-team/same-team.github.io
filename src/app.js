@@ -37,7 +37,9 @@
   // Audio: recorded clips where a language has them, the device's own voice where it does not.
   var player = new Audio();
   var tts = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-  var current = null, live = null;
+  // Each press of play is an attempt with a number. Word from an earlier attempt (that it was
+  // cut short, that it ended) is not about the one playing now, and is ignored.
+  var current = null, live = null, attempt = 0;
   var slow = $('slow');
   function isSlow() { return slow.getAttribute('aria-pressed') === 'true'; }
 
@@ -131,6 +133,7 @@
   }
 
   function stop() {
+    attempt++;
     unlight();
     player.pause();
     live = null;
@@ -155,7 +158,7 @@
   function play(li, b) {
     // Pressing a phrase that is playing starts it again: it is how a line gets repeated.
     stop();
-    var audio = P[root.dataset.learn].audio, said = target(li);
+    var audio = P[root.dataset.learn].audio, said = target(li), mine = attempt;
     if (audio.kind === 'clips') {
       // The voice follows the speaker.
       var voice = root.dataset.me === 'm' ? 'male' : 'female';
@@ -165,7 +168,7 @@
       followClip();
       // A clip that cannot start says so. Being cut short by the next phrase is not a failure.
       player.play().catch(function (e) {
-        if (current !== b) return;
+        if (mine !== attempt) return;
         if (!e || e.name !== 'AbortError') tell(t('noaudio'));
         stop();
       });
@@ -321,7 +324,8 @@
       return;
     }
     var g = e.state && $(e.state.group);
-    if (g) pick(g, true, true); else if (root.classList.contains('in')) leave();
+    // A step in the history that opens a group belongs to Phrases, whichever view is showing.
+    if (g) { view('list'); pick(g, true, true); } else if (root.classList.contains('in')) leave();
   });
   all('[data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -406,8 +410,10 @@
   }
   all('[data-set]').forEach(function (b) {
     b.addEventListener('click', function () {
-      set(b.dataset.set, b.dataset.value, root.classList.contains('chosen'));
-      store.set(b.dataset.set, b.dataset.value);
+      // The choices are kept once the reader has gone in. Until then a reload starts over.
+      var entered = root.classList.contains('chosen');
+      set(b.dataset.set, b.dataset.value, entered);
+      if (entered) store.set(b.dataset.set, b.dataset.value);
     });
   });
 
@@ -444,6 +450,8 @@
   $('done').addEventListener('click', function () {
     root.classList.add('chosen');
     root.classList.remove('editing');
+    store.set('me', root.dataset.me);
+    store.set('you', root.dataset.you);
     if (root.dataset.view === 'practice') show(); else fit();
     $('change').focus();
   });
@@ -475,6 +483,15 @@
   function today() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); }
   var memory = {};
   try { memory = JSON.parse(store.get('practice')) || {}; } catch (e) {}
+  // A record for a phrase the kit no longer has is dropped: the words that took its place are new.
+  (function () {
+    var live = {}, stale = false;
+    cards.forEach(function (card) { live[card.key] = true; });
+    Object.keys(memory).forEach(function (id) {
+      if (!live[id.slice(id.indexOf(':') + 1)] || !P[id.split(':')[0]]) { delete memory[id]; stale = true; }
+    });
+    if (stale) store.set('practice', JSON.stringify(memory));
+  })();
   var queue = [], total = 0, missed = {}, heard = {};
 
   // Progress belongs to the language being learned.
@@ -583,11 +600,14 @@
   $('p-more').addEventListener('click', function () { deal(false, true); $('p-show').focus(); });
   $('p-all').addEventListener('click', function () { deal(true); $('p-show').focus(); });
 
+  function view(name) {
+    root.dataset.view = name;
+    all('button[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === name)); });
+  }
   all('button[data-view]').forEach(function (b) {
     b.addEventListener('click', function () {
       stop();
-      root.dataset.view = b.dataset.view;
-      all('button[data-view]').forEach(function (other) { other.setAttribute('aria-pressed', String(other === b)); });
+      view(b.dataset.view);
       // Where the menu and a group do not fit together, Phrases opens on the menu. The step
       // that opening the group added to the history goes too, so back is never a dead press.
       if (root.classList.contains('in')) unstep();
@@ -599,6 +619,10 @@
   if (store.get('slow')) slow.setAttribute('aria-pressed', 'true');
   set('me', store.get('me'), true);
   set('you', store.get('you'), true);
-  setOurs(store.get('ours'), true);
+  // A star on a phrase that was replaced moves to the phrase that took its place.
+  var starred = store.get('ours'), replaced = {{replaced}};
+  if (replaced[starred]) starred = replaced[starred];
+  setOurs(starred, true);
+  if (ourKey !== store.get('ours')) store.set('ours', ourKey);
   speak();
 })();

@@ -5,6 +5,11 @@
     "en",
     "es"
   ],
+  "replaced": {
+    "sorry-it-came-to-this": "my-part",
+    "come-back-later": "give-me-twenty",
+    "i-appreciate-you": "good-with-you"
+  },
   "groups": [
     {
       "id": "feel",
