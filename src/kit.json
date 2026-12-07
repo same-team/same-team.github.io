@@ -35,15 +35,14 @@
       "phrases": [
         "i-need-a-moment",
         "too-much-right-now",
-        "need-to-breathe",
-        "give-me-twenty"
+        "need-to-breathe"
       ]
     },
     {
       "id": "stop",
       "phrases": [
         "lets-stop",
-        "come-back-later",
+        "give-me-twenty",
         "same-team"
       ]
     },

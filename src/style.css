@@ -150,8 +150,6 @@
     border: 1.5px solid var(--act); color: var(--act); display: grid; place-items: center;
   }
   .play svg { width: .9rem; height: .9rem; fill: currentColor; }
-  .play .stop, .play.playing .go { display: none; }
-  .play.playing .stop { display: block; }
   .play.playing, .btn.playing { background: var(--act); color: var(--bg); }
 
   /* With scripts the page is one screen: nothing scrolls unless the window is too small to hold it. */

@@ -91,7 +91,7 @@ const state = page => page.evaluate(() => ({
     return out;
   });
   expect('the first run has five cards', s.first.length === 5, s.first.length);
-  expect('the starred phrase is one of them', s.first.includes('We’re on the same team.'), s.first);
+  expect('the starred phrase is the first card', s.first[0] === 'We’re on the same team.', s.first);
   expect('coming back the same day adds no new cards', s.sameDay && s.offersMore, s);
   expect('"Learn more" gives five more, and all ten are remembered', s.more === 5 && s.saved === 10, s);
   expect('no script errors', !page.errors.length, page.errors);
@@ -150,6 +150,18 @@ const state = page => page.evaluate(() => ({
   expect('pressing the phrase plays it, and every letter is lit by the end', most === whole && whole > 0, [most, whole]);
   s = await lit();
   expect('the text is whole again once it stops', s[1] === 0, s);
+  await page.click('.group.on li:nth-child(1) .play'); await sleep(500);
+  await page.click('.group.on li:nth-child(1) .play'); await sleep(300);
+  s = await page.evaluate(() => document.querySelectorAll('.play.playing').length);
+  expect('pressing a phrase that is playing starts it again', s === 1, s);
+  await sleep(2500);
+  s = await page.evaluate(async () => {
+    document.querySelector('.group.on li:nth-child(1) .ph.tgt').dataset.clip = 'no-such-clip';
+    document.querySelector('.group.on li:nth-child(1) .play').click();
+    await new Promise(r => setTimeout(r, 800));
+    return { shown: !document.querySelector('#toast').hidden, playing: document.querySelectorAll('.play.playing').length };
+  });
+  expect('a clip that cannot load says so, and the button is released', s.shown && s.playing === 0, s);
   expect('no script errors', !page.errors.length, page.errors);
   await page.done();
   await browser.close();

@@ -88,11 +88,6 @@ Esto es demasiado para mí ahora.
 I need to catch my breath.  
 Necesito respirar.
 
-**Дай мені двадцять хвилин, я повернуся.**  
-*Day mení dvádtsyat khvylýn, ya povernúsya.*  
-Give me twenty minutes. I’ll come back.  
-Dame veinte minutos y vuelvo.
-
 ### Зупинімось<br>Let’s pause<br>Hagamos una pausa
 
 Зупинитися, поки не стало гірше. До цього можна повернутися згодом.  
@@ -104,10 +99,10 @@ Paren antes de que empeore. Pueden volver al tema más tarde.
 Let’s stop for a minute.  
 Paremos un momento.
 
-**Повернімось до цього згодом.**  
-*Povernímos do tsóho zghódom.*  
-Let’s come back to this later.  
-Volvamos a esto más tarde.
+**Дай мені двадцять хвилин, я повернуся.**  
+*Day mení dvádtsyat khvylýn, ya povernúsya.*  
+Give me twenty minutes. I’ll come back.  
+Dame veinte minutos y vuelvo.
 
 **Ми одна команда.**  
 *My odná kománda.*  

@@ -153,9 +153,8 @@
   });
 
   function play(li, b) {
-    var wasPlaying = current === b;
+    // Pressing a phrase that is playing starts it again: it is how a line gets repeated.
     stop();
-    if (wasPlaying) return;
     var audio = P[root.dataset.learn].audio, said = target(li);
     if (audio.kind === 'clips') {
       // The voice follows the speaker.
@@ -164,7 +163,12 @@
       player.playbackRate = isSlow() ? 0.75 : 1;
       light(said);
       followClip();
-      player.play().catch(stop);
+      // A clip that cannot start says so. Being cut short by the next phrase is not a failure.
+      player.play().catch(function (e) {
+        if (current !== b) return;
+        if (!e || e.name !== 'AbortError') tell(t('noaudio'));
+        stop();
+      });
     } else {
       if (!voiced()) return;
       var u = new SpeechSynthesisUtterance(said.textContent), v = deviceVoice(audio.locale);
@@ -186,8 +190,7 @@
     b.classList.add('playing');
   }
 
-  var icon = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>' +
-             '<svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
+  var icon = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
   var star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
   var ours = $('ours');
   var ourKey = null;
@@ -514,6 +517,8 @@
       queue[i] = queue[j];
       queue[j] = swap;
     }
+    // The phrase the couple chose as theirs comes first.
+    queue.sort(function (a, b) { return (b.key === ourKey) - (a.key === ourKey); });
     total = queue.length;
     missed = {};
     heard = {};

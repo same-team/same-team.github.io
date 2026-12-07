@@ -207,8 +207,6 @@
     border: 1.5px solid var(--act); color: var(--act); display: grid; place-items: center;
   }
   .play svg { width: .9rem; height: .9rem; fill: currentColor; }
-  .play .stop, .play.playing .go { display: none; }
-  .play.playing .stop { display: block; }
   .play.playing, .btn.playing { background: var(--act); color: var(--bg); }
 
   /* With scripts the page is one screen: nothing scrolls unless the window is too small to hold it. */
@@ -563,7 +561,6 @@
         <li data-id="i-need-a-moment"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-need-a-moment" data-pace="23241232242231223242230">Мені потрібна хвилинка.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="232412322422312223242230">Mení potríbna khvylýnka.</p><p class="x ph" data-l="en" lang="en">I need a moment.</p><p class="x ph" data-l="es" lang="es">Necesito un momento.</p></div></li>
         <li data-id="too-much-right-now"><div><p class="x ph" data-l="uk" lang="uk" data-clip="too-much-right-now" data-pace="232412423213203241232324230">Мені зараз усього забагато.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23241242321323241232324230">Mení záraz usohó zabaháto.</p><p class="x ph" data-l="en" lang="en">This is too much for me right now.</p><p class="x ph" data-l="es" lang="es">Esto es demasiado para mí ahora.</p></div></li>
         <li data-id="need-to-breathe"><div><p class="x ph" data-l="uk" lang="uk" data-clip="need-to-breathe" data-pace="232412242312423223230">Мені треба видихнути.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2324122423124232223230">Mení tréba výdykhnuty.</p><p class="x ph" data-l="en" lang="en">I need to catch my breath.</p><p class="x ph" data-l="es" lang="es">Necesito respirar.</p></div></li>
-        <li data-id="give-me-twenty"><div><p class="x ph" data-l="uk" lang="uk" data-clip="give-me-twenty" data-pace="23212324122422320122324251312323224230">Дай мені двадцять хвилин, я повернуся.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="233123241224222232122232425123123232242230">Day mení dvádtsyat khvylýn, ya povernúsya.</p><p class="x ph" data-l="en" lang="en">Give me twenty minutes. I’ll come back.</p><p class="x ph" data-l="es" lang="es">Dame veinte minutos y vuelvo.</p></div></li>
       </ul>
     </section>
     <section class="group" id="stop">
@@ -571,7 +568,7 @@
       <p class="note"><span class="t" data-l="uk" lang="uk">Зупинитися, поки не стало гірше. До цього можна повернутися згодом.</span><span class="t" data-l="en" lang="en">Call a stop before it gets worse. You can come back to it later.</span><span class="t" data-l="es" lang="es">Paren antes de que empeore. Pueden volver al tema más tarde.</span></p>
       <ul>
         <li data-id="lets-stop"><div><p class="x ph" data-l="uk" lang="uk" data-clip="lets-stop" data-pace="23232423201231223242230">Зупинімось на хвилинку.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23232423212312223242230">Zupynímos na khvylýnku.</p><p class="x ph" data-l="en" lang="en">Let’s stop for a minute.</p><p class="x ph" data-l="es" lang="es">Paremos un momento.</p></div></li>
-        <li data-id="come-back-later"><div><p class="x ph" data-l="uk" lang="uk" data-clip="come-back-later" data-pace="2323224232012312042312242320">Повернімось до цього згодом.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2323224232123122423122242320">Povernímos do tsóho zghódom.</p><p class="x ph" data-l="en" lang="en">Let’s come back to this later.</p><p class="x ph" data-l="es" lang="es">Volvamos a esto más tarde.</p></div></li>
+        <li data-id="give-me-twenty"><div><p class="x ph" data-l="uk" lang="uk" data-clip="give-me-twenty" data-pace="23212324122422320122324251312323224230">Дай мені двадцять хвилин, я повернуся.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="233123241224222232122232425123123232242230">Day mení dvádtsyat khvylýn, ya povernúsya.</p><p class="x ph" data-l="en" lang="en">Give me twenty minutes. I’ll come back.</p><p class="x ph" data-l="es" lang="es">Dame veinte minutos y vuelvo.</p></div></li>
         <li data-id="same-team"><div><p class="x ph" data-l="uk" lang="uk" data-clip="same-team" data-pace="2313224123242230">Ми одна команда.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2313224123242230">My odná kománda.</p><p class="x ph" data-l="en" lang="en">We’re on the same team.</p><p class="x ph" data-l="es" lang="es">Estamos en el mismo equipo.</p></div></li>
       </ul>
     </section>
@@ -635,7 +632,7 @@
       </div>
       <div class="p-done" id="p-done" hidden>
         <p><span class="t" data-l="uk" lang="uk">На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.</span><span class="t" data-l="en" lang="en">That is all for today. Each phrase comes back after a longer gap than the last.</span><span class="t" data-l="es" lang="es">Eso es todo por hoy. Cada frase vuelve tras una pausa más larga que la anterior.</span></p>
-        <button type="button" class="btn main" id="p-more" hidden><span class="t" data-l="uk" lang="uk">Вивчити ще нові фрази</span><span class="t" data-l="en" lang="en">Learn more new phrases</span><span class="t" data-l="es" lang="es">Aprender más frases nuevas</span></button>
+        <button type="button" class="btn" id="p-more" hidden><span class="t" data-l="uk" lang="uk">Вивчити ще нові фрази</span><span class="t" data-l="en" lang="en">Learn more new phrases</span><span class="t" data-l="es" lang="es">Aprender más frases nuevas</span></button>
         <button type="button" class="btn" id="p-all"><span class="t" data-l="uk" lang="uk">Повторити всі ще раз</span><span class="t" data-l="en" lang="en">Practice all of them again</span><span class="t" data-l="es" lang="es">Practicar todas de nuevo</span></button>
       </div>
     </div>
@@ -834,9 +831,8 @@
   });
 
   function play(li, b) {
-    var wasPlaying = current === b;
+    // Pressing a phrase that is playing starts it again: it is how a line gets repeated.
     stop();
-    if (wasPlaying) return;
     var audio = P[root.dataset.learn].audio, said = target(li);
     if (audio.kind === 'clips') {
       // The voice follows the speaker.
@@ -845,7 +841,12 @@
       player.playbackRate = isSlow() ? 0.75 : 1;
       light(said);
       followClip();
-      player.play().catch(stop);
+      // A clip that cannot start says so. Being cut short by the next phrase is not a failure.
+      player.play().catch(function (e) {
+        if (current !== b) return;
+        if (!e || e.name !== 'AbortError') tell(t('noaudio'));
+        stop();
+      });
     } else {
       if (!voiced()) return;
       var u = new SpeechSynthesisUtterance(said.textContent), v = deviceVoice(audio.locale);
@@ -867,8 +868,7 @@
     b.classList.add('playing');
   }
 
-  var icon = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>' +
-             '<svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
+  var icon = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
   var star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
   var ours = $('ours');
   var ourKey = null;
@@ -1195,6 +1195,8 @@
       queue[i] = queue[j];
       queue[j] = swap;
     }
+    // The phrase the couple chose as theirs comes first.
+    queue.sort(function (a, b) { return (b.key === ourKey) - (a.key === ourKey); });
     total = queue.length;
     missed = {};
     heard = {};
