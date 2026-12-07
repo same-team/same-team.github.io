@@ -11,7 +11,7 @@ Words for making peace, for couples who speak different languages.
   <img src="docs/images/page-light.png" alt="The Same Team page on a wide screen. A menu of nine groups sits beside the group “Sorry”, which shows three Ukrainian phrases, each with a transliteration, its English meaning and a play button. The second phrase is playing, and its first letters have changed colour.">
 </picture>
 
-Same Team is a language tool: a short list of phrases for making peace that a couple agrees on ahead of time, so that when it is hard to think, both already know what to say. Each partner sees the phrases in the language they are learning, with the meaning in their own. It comes in Ukrainian, English and Spanish, and works between any two of them.
+Same Team is a language tool: a short list of phrases for making peace that a couple agrees on ahead of time, so that when it is hard to think, both already know what to say. Each partner sees the phrases in the language they are learning, with the meaning in their own. It comes in Ukrainian and English, and works in both directions.
 
 When people are flooded or stressed, recall drops, and many bilingual speakers fall back to their first language. Having the words ready in that language means no one has to translate their feelings in a hard moment.
 
@@ -41,7 +41,7 @@ Open **[same-team.github.io](https://same-team.github.io/)** on your phone or co
 
 ## Status
 
-The English is the source. The Ukrainian and Spanish text was drafted by a machine, and the Ukrainian audio is generated. Neither has been checked by a native speaker yet, and the page says so.
+The English is the source. The Ukrainian text was drafted by a machine, and the Ukrainian audio is generated. Neither has been checked by a native speaker yet, and the page says so.
 
 <!-- languages:start -->
 
@@ -49,7 +49,6 @@ The English is the source. The Ukrainian and Spanish text was drafted by a machi
 |---|---|---|
 | Українська | machine draft, not yet reviewed | generated clips, not yet reviewed |
 | English | the source text | device voice |
-| Español | machine draft, not yet reviewed | device voice |
 
 <!-- languages:end -->
 
@@ -68,7 +67,7 @@ cd tests && npm install && npm test   # needs Node and Chrome
 
 The six groups follow the categories of Dr. John Gottman's Repair Checklist (I Feel, Sorry, Get to Yes, I Need to Calm Down, Stop Action, I Appreciate), some under plainer names. The three steps for coming back together follow atone, attune and attach, from his Trust Revival Method, which was developed for rebuilding trust after a betrayal; here they are used for everyday repair. The phrases are this kit's own. Same Team is not affiliated with or endorsed by The Gottman Institute.
 
-The Ukrainian clips were made with [HolosTTS](https://github.com/patriotyk/HolosTTS) and two voices from the [HolosTTS Ukrainian CC0 Voices](https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0) pack, which its documentation says is derived from recordings donated to Mozilla Common Voice. English and Spanish are read by your device's own voice.
+The Ukrainian clips were made with [HolosTTS](https://github.com/patriotyk/HolosTTS) and two voices from the [HolosTTS Ukrainian CC0 Voices](https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0) pack, which its documentation says is derived from recordings donated to Mozilla Common Voice. English is read by your device's own voice.
 
 ## License
 

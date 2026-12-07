@@ -99,7 +99,7 @@ const state = page => page.evaluate(() => ({
     q('#p-show').click(); q('#p-good').click(); q('#p-show').click();
     q('#change').click(); q('[data-set=me][data-value=f]').click(); q('#done').click();
     out.kept = q('#p-count').textContent; out.face = !q('#p-good').hidden && !!q('#p-row li');
-    q('#change').click(); q('#learn').value = 'es'; q('#learn').dispatchEvent(new Event('change')); q('#done').click();
+    q('#change').click(); q('#learn').value = 'en'; q('#learn').dispatchEvent(new Event('change')); q('#done').click();
     out.dealt = q('#p-count').textContent;
     return out;
   });
@@ -161,7 +161,7 @@ const state = page => page.evaluate(() => ({
   }
 
   console.log('Without scripts, and in print: each language on its own line');
-  for (const how of [{ nojs: true }, { print: true, ls: me }, { print: true, ls: { ...me, ui: 'uk', learn: 'es' } }]) {
+  for (const how of [{ nojs: true }, { print: true, ls: me }, { print: true, ls: { ...me, ui: 'uk', learn: 'en' } }]) {
     page = await open(browser, { w: 800, h: 1000, ...how });
     await page.setJavaScriptEnabled(true);
     s = await page.evaluate(new Function('return (' + mixedLines.toString() + ')()'));

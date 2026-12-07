@@ -61,7 +61,7 @@ The build stops when a pack is missing a key, a line mixes two scripts, a placeh
 
 - **Layout.** A menu lists the groups and one group shows at a time. On a phone the menu and the group take turns; on a wider screen the controls, the menu and the group sit side by side. The page measures itself and picks the roomiest layout that fits the window. Only the smallest windows fall back to scrolling: a few long phrases on a 320 px wide phone, and the smallest phones turned sideways. In print it is one long list in the two chosen languages; without JavaScript it lists every language.
 - **Practice.** A phrase you knew comes back after a longer gap each time (one day, then two, four, eight, sixteen). One you missed comes back a few cards later, and one you needed to hear first comes back after the same gap as before. Progress is kept in the browser.
-- **Audio.** Ukrainian plays from the clips in `audio/uk/`, in a male or a female voice to match the speaker. English and Spanish are read by the device's own voice; where the device has none for the language, the play buttons are hidden.
+- **Audio.** Ukrainian plays from the clips in `audio/uk/`, in a male or a female voice to match the speaker. English is read by the device's own voice; where the device has none for the language, the play buttons are hidden.
 - **Highlighting.** While a phrase plays, its letters change colour as they are said. The clips carry no timings, so the pace is estimated from each clip's length and given the rhythm of speech: a stressed vowel lasts longest, then a vowel, then a consonant. It is a model, not a measurement.
 
 ## Audio
@@ -89,7 +89,7 @@ python3 tools/build.py --check
 cd tests && npm install && npm test
 ```
 
-`npm test` opens the built page in a local Chrome at seventeen window sizes, for every pair of languages, and checks those rules. It makes no sound. `npm run shots` writes screenshots of the main states to `tests/out/` for a before and after. If your change alters how the page looks, run `npm run readme-images` to retake the README's pictures. If Chrome is not in a usual place, set `CHROME=/path/to/chrome`.
+`npm test` opens the built page in a local Chrome at eighteen window sizes, in both directions, and checks those rules. It makes no sound. `npm run shots` writes screenshots of the main states to `tests/out/` for a before and after. If your change alters how the page looks, run `npm run readme-images` to retake the README's pictures. If Chrome is not in a usual place, set `CHROME=/path/to/chrome`.
 
 ## Licence
 
