@@ -310,11 +310,16 @@
     .about { max-width: 60rem; }
     .js .about .pg { visibility: visible; }
     .js .about .pages { display: block; columns: 2; column-gap: 2.5rem; }
-    .about .pages p { break-inside: avoid; }
+    .about .pages p, .about .pg { break-inside: avoid; }
     .about .pg:first-child p:first-child { margin-top: 0; }
     .about .pages { margin-top: .75rem; }
     .about .acts { grid-template-columns: 1fr; }
     .about #about-prev, .about #about-next, .about #about-at { display: none; }
+  }
+  /* Wider still, and it is all in three columns, so it fits where letters run wide. */
+  @media (min-width: 84rem) and (min-height: 44rem) {
+    .about { max-width: 78rem; }
+    .js .about .pages { columns: 3; }
   }
   html:not(.js) .about { display: block; position: static; width: auto; max-width: none; max-height: none; margin: 2.5rem 0 0; padding: 0; color: var(--soft); }
 
@@ -693,7 +698,7 @@
         <p><span class="t" data-l="uk" lang="uk">Коли людину переповнюють емоції або стрес, слова згадуються гірше, і багато двомовних людей переходять на рідну мову. Якщо слова вже є цією мовою, нікому не доведеться перекладати свої почуття у важку мить.</span><span class="t" data-l="en" lang="en">When people are flooded or stressed, recall often drops, and many bilingual speakers fall back to their first language. Having the words already in that language means no one has to translate their feelings in a hard moment.</span></p>
       </div>
       <div class="pg">
-        <p><span class="t" data-l="uk" lang="uk">Шість груп відповідають розділам переліку фраз примирення д-ра Джона Ґоттмана. Три кроки повернення одне до одного (визнати, почути, зблизитися) взято з його роботи про відновлення довіри. Фрази в цьому наборі власні. Ніжні слова додано в цьому наборі окремо. Набір не пов’язаний з Інститутом Ґоттмана і не схвалений ним, і це не терапія.</span><span class="t" data-l="en" lang="en">The six groups follow the categories of the Repair Checklist by Dr. John Gottman, under plainer names. The three steps for coming back together follow atone, attune and attach, from his work on rebuilding trust. The phrases are this kit’s own. The tender words are this kit’s own addition. It is not affiliated with or endorsed by The Gottman Institute, and it is not therapy.</span></p>
+        <p><span class="t" data-l="uk" lang="uk">Шість груп відповідають розділам переліку фраз примирення д-ра Джона Ґоттмана. Три кроки повернення одне до одного (визнати, почути, зблизитися) взято з його роботи про відновлення довіри. Фрази в цьому наборі власні, як і група ніжних слів. Набір не пов’язаний з Інститутом Ґоттмана і не схвалений ним, і це не терапія.</span><span class="t" data-l="en" lang="en">The six groups follow the categories of the Repair Checklist by Dr. John Gottman, under plainer names. The three steps for coming back together follow atone, attune and attach, from his work on rebuilding trust. The phrases, and the group of tender words, are this kit’s own. It is not affiliated with or endorsed by The Gottman Institute, and it is not therapy.</span></p>
       </div>
       <div class="pg">
         <p><span class="t" data-l="uk" lang="uk">Набір працює в обох напрямках між українською та англійською. Українські фрази озвучено згенерованими записами; англійську читає голос вашого пристрою, якщо він є. Український текст — машинна чернетка, яку ще не перевірив носій мови.</span><span class="t" data-l="en" lang="en">The kit works in both directions between Ukrainian and English. Ukrainian plays from generated clips; English is read by your device’s own voice, where it has one. The Ukrainian text is a machine draft that no native speaker has checked yet.</span></p>
@@ -703,7 +708,10 @@
         <p class="links" lang="en"><a href="https://github.com/patriotyk/HolosTTS">HolosTTS</a><a href="https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0">HolosTTS Ukrainian CC0 Voices</a></p>
       </div>
       <div class="pg">
-        <p><span class="t" data-l="uk" lang="uk">Тренування показує значення і просить сказати фразу, перш ніж ви її побачите. Нові фрази з’являються по п’ять, починаючи з тієї, яку ви позначили зірочкою. Далі кожна фраза повертається після дедалі довшої перерви (один день, потім два, чотири, вісім, шістнадцять). Фраза, яку ви не згадали, повертається через кілька карток, а та, яку спершу довелося послухати, повертається після такої самої перерви, як минулого разу. Ваш поступ зберігається в цьому браузері й нікуди не надсилається.</span><span class="t" data-l="en" lang="en">Practice shows the meaning and asks you to say the phrase before you see it. New phrases come five at a time, starting with the one you starred. After that each phrase comes back after a longer gap (one day, then two, four, eight, sixteen). A phrase you miss comes back a few cards later, and one you needed to hear first comes back after the same gap as before instead of a longer one. Your progress stays in this browser and is not sent anywhere.</span></p>
+        <p><span class="t" data-l="uk" lang="uk">Тренування показує значення і просить сказати фразу, перш ніж ви її побачите. Нові фрази з’являються по п’ять, починаючи з тієї, яку ви позначили зірочкою. Ваш поступ зберігається в цьому браузері й нікуди не надсилається.</span><span class="t" data-l="en" lang="en">Practice shows the meaning and asks you to say the phrase before you see it. New phrases come five at a time, starting with the one you starred. Your progress stays in this browser and is not sent anywhere.</span></p>
+      </div>
+      <div class="pg">
+        <p><span class="t" data-l="uk" lang="uk">Кожна фраза повертається після дедалі довшої перерви (один день, потім два, чотири, вісім, шістнадцять). Фраза, яку ви не згадали, повертається через кілька карток, а та, яку спершу довелося послухати, повертається після такої самої перерви, як минулого разу.</span><span class="t" data-l="en" lang="en">Each phrase comes back after a longer gap (one day, then two, four, eight, sixteen). A phrase you miss comes back a few cards later, and one you needed to hear first comes back after the same gap as before instead of a longer one.</span></p>
       </div>
       <div class="pg">
         <p><span class="t" data-l="uk" lang="uk">Можна вільно поширювати й адаптувати на умовах ліцензії:</span><span class="t" data-l="en" lang="en">Free to share and adapt under this license:</span></p>

@@ -249,11 +249,16 @@
     .about { max-width: 60rem; }
     .js .about .pg { visibility: visible; }
     .js .about .pages { display: block; columns: 2; column-gap: 2.5rem; }
-    .about .pages p { break-inside: avoid; }
+    .about .pages p, .about .pg { break-inside: avoid; }
     .about .pg:first-child p:first-child { margin-top: 0; }
     .about .pages { margin-top: .75rem; }
     .about .acts { grid-template-columns: 1fr; }
     .about #about-prev, .about #about-next, .about #about-at { display: none; }
+  }
+  /* Wider still, and it is all in three columns, so it fits where letters run wide. */
+  @media (min-width: 84rem) and (min-height: 44rem) {
+    .about { max-width: 78rem; }
+    .js .about .pages { columns: 3; }
   }
   html:not(.js) .about { display: block; position: static; width: auto; max-width: none; max-height: none; margin: 2.5rem 0 0; padding: 0; color: var(--soft); }
 

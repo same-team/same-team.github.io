@@ -144,7 +144,7 @@ const shifts = page => page.evaluate(() => new Promise(done => {
     await page.evaluate(() => document.querySelector('#done').click());
     await page.evaluate(() => document.querySelector('#about-open').click());
     await touch(page, 'About');
-    if (w < 1000) for (let i = 1; i < 8; i++) await flip(page, 'About, page ' + (i + 1) + ': the buttons stay put', () => document.querySelector('#about-next').click(), '.pages');
+    if (w < 1000) for (let i = 1; i < 9; i++) await flip(page, 'About, page ' + (i + 1) + ': the buttons stay put', () => document.querySelector('#about-next').click(), '.pages');
     await page.done();
 
     page = await open(browser, { w, h, ls: me });

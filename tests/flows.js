@@ -150,7 +150,7 @@ const state = page => page.evaluate(() => ({
       const q = sel => document.querySelector(sel), box = q('#about'), over = [];
       q('#about-open').click();
       for (let i = 0; i < box.querySelectorAll('.pg').length; i++) {
-        if (box.scrollHeight > box.clientHeight + 1) over.push(i + 1);
+        if (box.scrollHeight > box.clientHeight + 1) over.push((i + 1) + ': ' + (box.scrollHeight - box.clientHeight) + 'px');
         if (q('#about-next').disabled || !q('#about-next').offsetParent) break;
         q('#about-next').click();
       }
