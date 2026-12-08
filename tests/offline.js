@@ -23,9 +23,13 @@ function expect(what, ok, got) {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const home = 'http://127.0.0.1:' + server.address().port + '/';
   const clips = [];
-  for (const voice of fs.readdirSync(path.join(ROOT, 'audio/uk'))) {
-    const dir = path.join(ROOT, 'audio/uk', voice);
-    if (fs.statSync(dir).isDirectory()) fs.readdirSync(dir).filter(f => f.endsWith('.mp3')).forEach(f => clips.push('audio/uk/' + voice + '/' + f));
+  // Every clip of every language that has clips.
+  for (const code of fs.readdirSync(path.join(ROOT, 'audio'))) {
+    if (!fs.statSync(path.join(ROOT, 'audio', code)).isDirectory()) continue;
+    for (const voice of fs.readdirSync(path.join(ROOT, 'audio', code))) {
+      const dir = path.join(ROOT, 'audio', code, voice);
+      if (fs.statSync(dir).isDirectory()) fs.readdirSync(dir).filter(f => f.endsWith('.mp3')).forEach(f => clips.push('audio/' + code + '/' + voice + '/' + f));
+    }
   }
 
   const browser = await launch({ playback: true });

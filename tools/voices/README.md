@@ -18,3 +18,15 @@ python tools/generate_audio.py --voices /path/to/voices.npz --male "Чолові
 ```
 
 When a voice changes, remake every clip of that voice and replace its row here.
+
+## English
+
+The English clips are made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), in its own voices, named in `VOICES` in `tools/generate_audio.py`: `af_heart` for the female voice, and for the male a blend of `am_liam` and `am_fenrir`, seven parts to three, with the stop consonants the model rushes given twice the time (`STOPS` in the same file). The three voice files are in `kokoro/`, copied unchanged from the model's repository (revision `f3ff357`) with its licence, and the generator uses them; any other voice is fetched by name the first time it is used.
+
+| File | SHA-256 |
+|---|---|
+| `af_heart.pt` | `0ab5709b8ffab19bfd849cd11d98f75b60af7733253ad0d67b12382a102cb4ff` |
+| `am_liam.pt` | `c82550757ddb31308b97f30040dda8c2d609a9e2de6135848d0a948368138518` |
+| `am_fenrir.pt` | `98e507eca1db08230ae3b6232d59c10aec9630022d19accac4f5d12fcec3c37a` |
+
+Each begins with the eight characters the model's own list of voices gives for it.

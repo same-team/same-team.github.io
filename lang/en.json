@@ -3,8 +3,11 @@
   "name": "English",
   "review": "source",
   "audio": {
-    "kind": "device",
-    "locale": "en-US"
+    "kind": "clips",
+    "review": "machine draft",
+    "reviewed": {},
+    "lead": {"female": 0.18, "male": 0.18},
+    "tail": 0.4
   },
   "title": "Same Team",
   "our_phrase": "Our phrase",
@@ -60,8 +63,8 @@
     "use": "Read the phrases together when things are calm. Star one as yours and practice it until it comes without thinking. In a hard moment, say it. If one of you needs a break, say when you will come back. Once it has been opened, the kit works without a connection.",
     "flooding": "When people are flooded or stressed, recall often drops, and many bilingual speakers fall back to their first language. Having the words already in that language means no one has to translate their feelings in a hard moment.",
     "gottman": "The six groups follow the categories of the Repair Checklist by Dr. John Gottman, under plainer names. The three steps for coming back together follow atone, attune and attach, from his work on rebuilding trust. The phrases, and the group of tender words, are this kit’s own. It is not affiliated with or endorsed by The Gottman Institute, and it is not therapy.",
-    "languages": "The kit works in both directions between Ukrainian and English. Ukrainian plays from generated clips; English is read by your device’s own voice, where it has one. The Ukrainian text is a machine draft that no native speaker has checked yet.",
-    "audio": "The Ukrainian audio is machine-generated with HolosTTS. Both voices are from a CC0 voice pack that its documentation says is derived from Mozilla Common Voice recordings. A native speaker has not checked the audio yet.",
+    "languages": "The kit works in both directions between Ukrainian and English. Both languages play from generated clips, in a voice that matches the speaker. The Ukrainian text is a machine draft that no native speaker has checked yet.",
+    "audio": "All the audio is machine-generated. The Ukrainian is made with HolosTTS, in two voices from a CC0 voice pack that its documentation says is derived from Mozilla Common Voice recordings; a native speaker has not checked it yet. The English is made with Kokoro, in its own voices.",
     "practice": "Practice shows the meaning and asks you to say the phrase before you see it. New phrases come five at a time, starting with the one you starred. Your progress stays in this browser and is not sent anywhere.",
     "practice_more": "Each phrase comes back after a longer gap (one day, then two, four, eight, sixteen). A phrase you miss comes back a few cards later, and one you needed to hear first comes back after the same gap as before instead of a longer one.",
     "license": "Free to share and adapt under this license:"

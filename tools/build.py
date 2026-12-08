@@ -409,6 +409,10 @@ def readme():
         if audio['kind'] == 'clips':
             if audio.get('review') not in ('machine draft', 'reviewed'):
                 fail('lang/%s.json: "audio" needs "review": "machine draft" or "reviewed"' % code)
+            lead, number = audio.get('lead'), lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v < 2
+            if not (isinstance(lead, dict) and number(lead.get('female')) and number(lead.get('male')) and number(audio.get('tail'))):
+                fail('lang/%s.json: "audio" needs "lead": {"female": seconds, "male": seconds} and "tail": seconds, '
+                     'the silence before and after the words of a clip; tools/generate_audio.py prints them' % code)
             sound = 'generated clips, ' + ('reviewed by a native speaker' if audio['review'] == 'reviewed'
                                            else 'a native speaker has checked %d of %d' % (heard, clip_count) if heard else 'not yet reviewed')
         else:

@@ -1,38 +1,70 @@
-"""Generate the kit's Ukrainian audio clips with HolosTTS (MIT) and CC0 voices.
+"""Generate the kit's audio clips: Ukrainian with HolosTTS (MIT), English with Kokoro (Apache-2.0).
 
-Reads the Ukrainian pack, ../lang/uk.json, and writes audio/uk/<voice>/<id>.mp3 for a
-female and a male voice. Needs an Apple-silicon Mac, ffmpeg, and a Python environment with:
+Reads a language pack, ../lang/<code>.json, and writes audio/<code>/<voice>/<id>.mp3 for a
+female and a male voice. Needs ffmpeg, and for each language its own Python environment.
+
+    python tools/generate_audio.py              Ukrainian: only the clips that are out of date
+    python tools/generate_audio.py --lang en    English: the same
+    python tools/generate_audio.py --all        every clip of the language
+
+audio/<code>/clips.json records the text each clip was made from. A clip is out of date when
+its file is missing or the pack's text or stress for it has changed; the build reports
+those, and this script remakes them and updates the record.
+
+Every clip is finished the same way whatever the language: the same silence added before and
+after, the same loudness, the same file format. At the end the script prints the silence it
+measured before and after the words of each voice. The page lights the words by those times,
+which are "lead" and "tail" under "audio" in the language pack: when a voice changes, copy
+the new numbers there.
+
+Gendered phrases: where the words agree with the speaker, the male voice says the masculine
+form and the female voice the feminine one. Where they agree with the listener, each voice
+records both forms (<id>-m.mp3, <id>-f.mp3).
+
+When a voice changes, remake every clip of that voice, so the clips stay in one voice.
+
+
+Ukrainian (--lang uk, the default). An Apple-silicon Mac, and:
 
     pip install holos-tts-mlx soundfile \
         git+https://github.com/patriotyk/ukrainian-word-stress.git \
         git+https://github.com/patriotyk/ipa-uk.git
 
-Both voices on the site are named in VOICES below and kept in tools/voices/voices.npz, so
-any clip can be remade in the same voice. They are from the pack at
+Both voices are named in VOICES below and kept in tools/voices/voices.npz, so any clip can
+be remade in the same voice. They are from the pack at
 https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0 (per its documentation, CC0-1.0
 voices cloned from Mozilla Common Voice recordings). HolosTTS's own preset voices are not
 used: its author says they were taken without their owners' consent.
 
-    python tools/generate_audio.py          only the clips that are out of date
-    python tools/generate_audio.py --all    every clip
-
 To try another voice, pass the whole pack with --voices and name the voice with --female or
 --male. A voice made with tools/make_voice.py can stand in for the male one (--male-voices,
---male, --male-speed, --male-filter). When a voice changes, remake every clip of that voice,
-so the clips stay in one voice, and replace its row in tools/voices/voices.npz.
-
-audio/uk/clips.json records the text each clip was made from. A clip is out of date when
-its file is missing or the pack's text or stress for it has changed; the build reports
-those, and this script remakes them and updates the record.
-
-Gendered phrases: where the verb agrees with the speaker, the male voice says
-the masculine form and the female voice the feminine one. Where it agrees with
-the listener, each voice records both forms (<id>-m.mp3, <id>-f.mp3).
+--male, --male-speed, --male-filter); replace its row in tools/voices/voices.npz if it stays.
 
 Stress is not left to the stress marker, which gets some words wrong: every word of
 more than one syllable is pinned in the pack's "stress" list, with + after the stressed
 vowel. The page's transliteration takes its accents from the same list. Stress can depend
 on the neighbouring words (цього́, but до цьо́го), so the list holds the form these phrases use.
+
+
+English (--lang en). HolosTTS speaks Ukrainian only, so English has its own model:
+
+    pip install "kokoro>=0.9.2" soundfile
+
+The clips on the site were made with kokoro 0.9.4. Giving single sounds more time (STOPS)
+passes the package a pace for each sound where it documents one pace for the phrase; a later
+version may not take it. If the script fails there, or "didn't" loses its d's again, look
+there first.
+
+The voices are Kokoro's own, named in VOICES below and kept in tools/voices/kokoro, so any
+clip can be remade in the same voice. The package fetches the model itself, and any other
+voice by name, from https://huggingface.co/hexgrad/Kokoro-82M the first time it is used.
+The male voice is a blend of two of them by weight ("am_liam*0.7+am_fenrir*0.3"): of the
+model's male voices and their blends it sounds the last consonant of a phrase most clearly,
+which most of them all but drop. It is also given more time for the stop consonants the
+model rushes (STOPS below), which it otherwise swallows: "didn't" lost both its d's.
+Its documentation says the model was trained on permissively licensed and public-domain
+audio and on audio generated by other speech models, with no cloned voices. To try another
+voice, name it with --female or --male.
 """
 import argparse
 import json
@@ -44,19 +76,26 @@ from unicodedata import normalize
 
 import numpy as np
 import soundfile as sf
-from holos_mlx import HolosTTS
-from ipa_uk import ipa
-from ukrainian_word_stress import Stressifier
 
 from stress import clips
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOICES = {
-    "female": "Жіноче сопрано · доросле · тепле",
-    "male": "Чоловічий баритон · молодий · дзвінкий",
+    "uk": {"female": "Жіноче сопрано · доросле · тепле", "male": "Чоловічий баритон · молодий · дзвінкий"},
+    "en": {"female": "af_heart", "male": "am_liam*0.7+am_fenrir*0.3"},
 }
 # Each voice at the pace that suits it: a learner's pace, a little under the voice's own.
-SPEED = {"female": 0.92, "male": 1.05}
+SPEED = {
+    "uk": {"female": 0.92, "male": 1.05},
+    "en": {"female": 1.0, "male": 1.0},
+}
+# HolosTTS does not say a phrase the same way twice, so it says each a few times and the
+# steadiest take is kept. Kokoro's takes are the same length and differ only in fine detail.
+TAKES = {"uk": 3, "en": 1}
+# Kokoro gives some stop consonants (d, t, b, p, g, k) a fortieth of a second, and in the male
+# voice they are then hardly heard ("didn't" loses both its d's). A voice named here says those
+# rushed stops at this share of its pace: 0.5 gives each twice the time.
+STOPS = {"en": {"male": 0.5}}
 
 PAD_BEFORE, PAD_AFTER, PEAK = 0.12, 0.25, 0.7
 # Every clip is brought to the same loudness, so no phrase and neither voice is louder than another.
@@ -80,55 +119,143 @@ def loudness(path):
                             capture_output=True, text=True).stderr
     return float(re.search(r'"input_i"\s*:\s*"(-?[\d.]+)"', report).group(1))
 
+
+def silence(path, rate=16000):
+    """Seconds of quiet before the first sound of a finished clip and after its last."""
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", str(rate), "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, dtype=np.float32)
+    hop, win = int(0.005 * rate), int(0.025 * rate)
+    level = np.array([np.sqrt(np.mean(x[i * hop:i * hop + win] ** 2)) for i in range((len(x) - win) // hop)])
+    heard = np.where(level > 0.06 * level.max())[0]
+    return heard[0] * 0.005, len(x) / rate - (heard[-1] * 0.005 + 0.025)
+
+
+def ukrainian(a):
+    """HolosTTS: text with pinned stress to phonemes, phonemes to sound."""
+    from holos_mlx import HolosTTS
+    from ipa_uk import ipa
+    from ukrainian_word_stress import Stressifier
+
+    pack = np.load(a.voices, allow_pickle=False)
+    vectors = dict(zip(map(str, pack["names"]), pack["values"]))
+    if a.male_voices:
+        own = np.load(a.male_voices, allow_pickle=False)
+        vectors.update(zip(map(str, own["names"]), own["values"]))
+    model = HolosTTS(cache_dir=a.model_cache)
+    stressify = Stressifier()
+
+    def say(pinned, voice, speed, stops=None):
+        phonemes = ipa(stressify(normalize("NFKC", pinned.replace("+", chr(0x301)))))
+        return np.asarray(model.generate(phonemes, voice=vectors[voice], speed=speed)).squeeze(), phonemes
+    return say, model.sample_rate
+
+
+def english(a):
+    """Kokoro: it turns the text into phonemes itself."""
+    from kokoro import KPipeline
+
+    pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
+    rate = 24000
+
+    def trimmed(audio):
+        # Kokoro leaves a third of a second of dead silence before the words and more after.
+        # Keep a little, as HolosTTS does, so play answers as quickly in both languages.
+        hop, win = int(0.005 * rate), int(0.02 * rate)
+        level = np.array([np.sqrt(np.mean(audio[i:i + win] ** 2)) for i in range(0, len(audio) - win, hop)])
+        heard = np.where(level > 0.003 * level.max())[0]
+        start = max(0, heard[0] * hop - int(0.05 * rate))
+        return audio[start:min(len(audio), heard[-1] * hop + win + int(0.10 * rate))]
+
+    blends = {}
+
+    def one(name):
+        # The kit's own voices are kept beside this script; any other is fetched by name.
+        kept = os.path.join(ROOT, "tools", "voices", "kokoro", name + ".pt")
+        return pipeline.load_single_voice(kept if os.path.exists(kept) else name)
+
+    def style(name):
+        """A voice by name, or a blend of voices by weight: "am_liam*0.7+am_fenrir*0.3"."""
+        if name not in blends:
+            parts = [(part.split("*") + ["1"])[:2] for part in name.split("+")]
+            total = sum(float(weight) for _, weight in parts)
+            blends[name] = sum(one(voice.strip()) * (float(weight) / total) for voice, weight in parts)
+        return blends[name]
+
+    def spoken(text, voice, speed, stops):
+        parts = list(pipeline(text, voice=voice, speed=speed))
+        if len(parts) != 1:
+            raise SystemExit("\"%s\" was said in %d stretches; this script expects one" % (text, len(parts)))
+        part = parts[0]
+        if not stops:
+            return part
+        # Say it once to learn the time each sound is given, then again with the rushed stops slowed.
+        import torch
+        pace = torch.full((len(part.phonemes) + 2,), float(speed))
+        for i, sound in enumerate(part.phonemes):
+            if sound in "dtbpɡk" and int(part.pred_dur[i + 1]) <= 1:
+                pace[i + 1] = speed * stops
+        return next(iter(pipeline(text, voice=voice, speed=lambda count: pace)))
+
+    def say(pinned, voice, speed, stops=None):
+        # A typographic apostrophe is not in every word list; a plain one is. Each phrase is
+        # short enough to be said in one stretch.
+        part = spoken(pinned.replace("\u2019", "'"), style(voice), speed, stops)
+        return trimmed(np.asarray(part.audio).squeeze()), part.phonemes
+    return say, rate
+
+
+ENGINES = {"uk": ukrainian, "en": english}
+
 p = argparse.ArgumentParser()
+p.add_argument("--lang", default="uk", choices=sorted(ENGINES))
+p.add_argument("--female", default=None, help="the female voice, by the name its model knows it by")
+p.add_argument("--male", default=None)
 p.add_argument("--voices", default=os.path.join(ROOT, "tools", "voices", "voices.npz"),
-               help="a voice file; the kit's own two voices unless another is given")
-p.add_argument("--female", default=VOICES["female"])
-p.add_argument("--male", default=VOICES["male"])
-p.add_argument("--male-voices", help="a separate voice file for the male voice, as tools/make_voice.py writes")
+               help="Ukrainian: a voice file; the kit's own two voices unless another is given")
+p.add_argument("--male-voices", help="Ukrainian: a separate voice file for the male voice, as tools/make_voice.py writes")
 p.add_argument("--male-speed", type=float, default=None)
 p.add_argument("--male-filter", default="", help="an ffmpeg filter for the male voice's clips, such as a presence boost")
-p.add_argument("--takes", type=int, default=3, help="how many times to say each phrase; the steadiest take is kept")
+p.add_argument("--male-stops", type=float, default=None, help="English: the share of its pace at which the male voice says a rushed stop")
+p.add_argument("--female-stops", type=float, default=None)
+p.add_argument("--takes", type=int, default=None, help="how many times to say each phrase; the steadiest take is kept")
 p.add_argument("--all", action="store_true", help="remake every clip, not only the ones out of date")
 p.add_argument("--speed", type=float, default=None, help="one pace for both voices, in place of each voice's own")
 p.add_argument("--model-cache", default=None)
-p.add_argument("--out", default=os.path.join(ROOT, "audio", "uk"))
+p.add_argument("--out", default=None, help="where to write; audio/<lang> unless given")
 a = p.parse_args()
+out = a.out or os.path.join(ROOT, "audio", a.lang)
+names = {"female": a.female or VOICES[a.lang]["female"], "male": a.male or VOICES[a.lang]["male"]}
+how_many = max(1, a.takes or TAKES[a.lang])
 
-pack = np.load(a.voices, allow_pickle=False)
-vectors = dict(zip(map(str, pack["names"]), pack["values"]))
-if a.male_voices:
-    own = np.load(a.male_voices, allow_pickle=False)
-    vectors.update(zip(map(str, own["names"]), own["values"]))
-model = HolosTTS(cache_dir=a.model_cache)
-stressify = Stressifier()
-
-
-with open(os.path.join(ROOT, "lang", "uk.json"), encoding="utf-8") as f:
+with open(os.path.join(ROOT, "lang", a.lang + ".json"), encoding="utf-8") as f:
     pack = json.load(f)
-wanted = clips(pack["phrases"], pack["stress"])
-record_path = os.path.join(a.out, "clips.json")
+wanted = clips(pack["phrases"], pack.get("stress", {}))
+record_path = os.path.join(out, "clips.json")
 record = {}
 if os.path.exists(record_path):
     with open(record_path, encoding="utf-8") as f:
         record = json.load(f)
 
+say, sr = None, None
 made = 0
-for gender, name in (("female", a.female), ("male", a.male)):
-    os.makedirs(os.path.join(a.out, gender), exist_ok=True)
+for gender in ("female", "male"):
+    os.makedirs(os.path.join(out, gender), exist_ok=True)
     for key, pinned in wanted.items():
         if not key.startswith(gender + "/"):
             continue
-        dest = os.path.join(a.out, key + ".mp3")
+        dest = os.path.join(out, key + ".mp3")
         if not a.all and record.get(key) == pinned and os.path.exists(dest):
             continue
-        text = normalize("NFKC", pinned.replace("+", chr(0x301)))
-        phonemes = ipa(stressify(text))
-        sr = model.sample_rate
-        speed = a.speed or (a.male_speed if gender == "male" and a.male_speed else SPEED[gender])
-        # The model does not say a phrase the same way twice. Of a few takes, the ones far from
-        # the usual length are set aside (a swallowed or dragged word), and the steadiest is kept.
-        takes = [np.asarray(model.generate(phonemes, voice=vectors[name], speed=speed)).squeeze() for _ in range(max(1, a.takes))]
+        if say is None:  # the model is loaded only when there is something to say
+            say, sr = ENGINES[a.lang](a)
+        speed = a.speed or (a.male_speed if gender == "male" and a.male_speed else SPEED[a.lang][gender])
+        # Of a few takes, the ones far from the usual length are set aside (a swallowed or
+        # dragged word), and the steadiest is kept.
+        stops = getattr(a, gender + "_stops") or STOPS.get(a.lang, {}).get(gender)
+        takes = [say(pinned, names[gender], speed, stops) for _ in range(how_many)]
+        phonemes = takes[0][1]
+        takes = [take for take, _ in takes]
         usual = np.median([len(take) for take in takes])
         audio = max((take for take in takes if abs(len(take) - usual) <= 0.12 * usual), key=lambda take: steadiness(take, sr))
         audio = audio / np.abs(audio).max() * PEAK
@@ -147,7 +274,7 @@ for gender, name in (("female", a.female), ("male", a.male)):
             )
         record[key] = pinned
         made += 1
-        print(f"{key:36s} {len(audio) / model.sample_rate:4.1f}s  {phonemes}")
+        print(f"{key:36s} {len(audio) / sr:4.1f}s  {phonemes}")
 
 # Forget clips the pack no longer asks for, and keep the record in a stable order.
 record = {key: record[key] for key in sorted(wanted) if key in record}
@@ -155,3 +282,14 @@ with open(record_path, "w", encoding="utf-8") as f:
     json.dump(record, f, ensure_ascii=False, indent=2)
     f.write("\n")
 print(f"made {made} of {len(wanted)} clips")
+
+# The silence around the words, for "lead" and "tail" in the pack.
+quiet = {gender: [silence(os.path.join(out, key + ".mp3")) for key in wanted
+                  if key.startswith(gender + "/") and os.path.exists(os.path.join(out, key + ".mp3"))]
+         for gender in ("female", "male")}
+if all(quiet.values()):
+    lead = {gender: round(float(np.median([before for before, _ in times])), 2) for gender, times in quiet.items()}
+    tail = round(float(np.median([after for times in quiet.values() for _, after in times])), 2)
+    told = pack["audio"].get("lead"), pack["audio"].get("tail")
+    print(f'silence measured: "lead": {json.dumps(lead)}, "tail": {tail}' +
+          ("" if told == (lead, tail) else f'   (lang/{a.lang}.json has {json.dumps(told[0])}, {told[1]})'))

@@ -119,10 +119,10 @@
     if (lit) lit.el.textContent = lit.text;
     lit = null;
   }
-  // A clip is silent for a moment before the words and for longer after them. These are measured
-  // from the clips: the padding tools/generate_audio.py adds, plus the voice's own.
-  // Measured per voice, since one voice may start later than another.
-  var leads = { female: 0.21, male: 0.25 }, lead = 0.21, tail = 0.44;
+  // A clip is silent for a moment before the words and for longer after them. The times are
+  // measured from the clips by tools/generate_audio.py and kept in each language pack, per
+  // voice, since one voice may start later than another.
+  var lead = 0.2, tail = 0.43;
   function followClip() {
     if (player.duration) shine((player.currentTime - lead) / (player.duration - lead - tail));
     tick = requestAnimationFrame(followClip);
@@ -178,7 +178,8 @@
       var voice = root.dataset.me === 'm' ? 'male' : 'female';
       player.src = 'audio/' + root.dataset.learn + '/' + voice + '/' + said.dataset.clip + '.mp3';
       player.playbackRate = slowed ? 0.75 : 1;
-      lead = leads[voice];
+      lead = audio.lead[voice];
+      tail = audio.tail;
       light(said);
       followClip();
       // A clip that cannot start says so. Being cut short by the next phrase is not a failure.

@@ -152,8 +152,9 @@ const state = page => page.evaluate(() => ({
   await page.done();
 
   console.log('About: every page fits without scrolling, in every language');
-  for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1440, 900]]) for (const ui of kit.languages) {
-    page = await open(browser, { w, h, ls: { ...me, ui, learn: kit.languages.find(c => c !== ui) } });
+  // Again with wider letters, as on a system whose fonts run wider than this one's (not on CI, which is one).
+  for (const wide of process.env.CI ? [false] : [false, true]) for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1440, 900]]) for (const ui of kit.languages) {
+    page = await open(browser, { w, h, wide, ls: { ...me, ui, learn: kit.languages.find(c => c !== ui) } });
     s = await page.evaluate(() => {
       const q = sel => document.querySelector(sel), box = q('#about'), over = [];
       q('#about-open').click();
@@ -164,7 +165,7 @@ const state = page => page.evaluate(() => ({
       }
       return over;
     });
-    expect(`${w}x${h} ${ui}`, !s.length, s);
+    expect(`${w}x${h} ${ui}${wide ? ' (wider letters)' : ''}`, !s.length, s);
     await page.done();
   }
 
