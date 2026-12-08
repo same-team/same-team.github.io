@@ -52,6 +52,7 @@ Everything a language needs is in one file.
 | `src/sw.js`, `manifest.webmanifest` | What keeps the page and its clips on a device for use with no connection, and what lets it be added to a home screen. The build writes `sw.js` with the list of files and a version that changes when any of them does. |
 | `src/review.html`, `tools/apply_review.py` | The review sheet a native speaker fills in, and the tool that records what they return. |
 | `tools/generate_audio.py` | Remakes the Ukrainian clips that are out of date. `audio/uk/clips.json` records the text each clip was made from. |
+| `tools/voices/` | The two voices the clips are made with, and the licence they came under. |
 | `tests/` | Browser checks of the built page, and the README's screenshots. They need Node and Chrome. |
 
 Edit the sources, then run `python3 tools/build.py`. `python3 tools/build.py --check` changes nothing and fails if anything is out of date, including a clip whose phrase has changed since it was made.
@@ -67,7 +68,7 @@ The build stops when a pack is missing a key, a line mixes two scripts, a placeh
 
 ## Audio
 
-The Ukrainian clips are machine-generated with [HolosTTS](https://github.com/patriotyk/HolosTTS) (MIT) and two voices from the [HolosTTS Ukrainian CC0 Voices](https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0) pack. HolosTTS's built-in voices are deliberately not used, because its author says they were taken without their owners' consent.
+The Ukrainian clips are machine-generated with [HolosTTS](https://github.com/patriotyk/HolosTTS) (MIT) and two voices from the [HolosTTS Ukrainian CC0 Voices](https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0) pack. The two voices are kept in `tools/voices/`, so a clip can be remade in the same voice. HolosTTS's built-in voices are deliberately not used, because its author says they were taken without their owners' consent.
 
 To remake clips, run `tools/generate_audio.py`; the script's header lists what it needs. It remakes only the clips whose text or stress has changed. The stress of every Ukrainian word is pinned in the `"stress"` list in `lang/uk.json`, and the clips and the transliteration's accents both come from that list.
 

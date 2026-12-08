@@ -7,18 +7,19 @@ female and a male voice. Needs an Apple-silicon Mac, ffmpeg, and a Python enviro
         git+https://github.com/patriotyk/ukrainian-word-stress.git \
         git+https://github.com/patriotyk/ipa-uk.git
 
-and voices.npz from https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0
-(per its documentation, CC0-1.0 voices cloned from Mozilla Common Voice
-recordings). HolosTTS's own preset voices are not used: its author says they
-were taken without their owners' consent.
+Both voices on the site are named in VOICES below and kept in tools/voices/voices.npz, so
+any clip can be remade in the same voice. They are from the pack at
+https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0 (per its documentation, CC0-1.0
+voices cloned from Mozilla Common Voice recordings). HolosTTS's own preset voices are not
+used: its author says they were taken without their owners' consent.
 
-Both voices on the site are from that pack, named in VOICES below, so anyone with the pack
-can remake any clip in the same voice. A voice made with tools/make_voice.py can stand in
-for the male one (--male-voices, --male, --male-speed, --male-filter); remake every male
-clip when the voice changes, so the clips stay in one voice.
+    python tools/generate_audio.py          only the clips that are out of date
+    python tools/generate_audio.py --all    every clip
 
-    python tools/generate_audio.py --voices /path/to/voices.npz          only the clips that are out of date
-    python tools/generate_audio.py --voices /path/to/voices.npz --all    every clip
+To try another voice, pass the whole pack with --voices and name the voice with --female or
+--male. A voice made with tools/make_voice.py can stand in for the male one (--male-voices,
+--male, --male-speed, --male-filter). When a voice changes, remake every clip of that voice,
+so the clips stay in one voice, and replace its row in tools/voices/voices.npz.
 
 audio/uk/clips.json records the text each clip was made from. A clip is out of date when
 its file is missing or the pack's text or stress for it has changed; the build reports
@@ -80,7 +81,8 @@ def loudness(path):
     return float(re.search(r'"input_i"\s*:\s*"(-?[\d.]+)"', report).group(1))
 
 p = argparse.ArgumentParser()
-p.add_argument("--voices", required=True, help="path to the CC0 voices.npz")
+p.add_argument("--voices", default=os.path.join(ROOT, "tools", "voices", "voices.npz"),
+               help="a voice file; the kit's own two voices unless another is given")
 p.add_argument("--female", default=VOICES["female"])
 p.add_argument("--male", default=VOICES["male"])
 p.add_argument("--male-voices", help="a separate voice file for the male voice, as tools/make_voice.py writes")
