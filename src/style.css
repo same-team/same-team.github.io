@@ -360,7 +360,7 @@
     .js.chosen:not(.editing) .as, .js.chosen:not(.editing) .tools { order: 2; flex: none; }
     .js.chosen:not(.editing) .as { margin-top: .5rem; }
     .js.chosen main { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
-    .js.chosen.in .tools, .js.fit2.chosen.in .group .note { display: none; }
+    .js.chosen.in .tools, .js.lean.chosen.in .group .note { display: none; }
     .toast { bottom: calc(5rem + env(safe-area-inset-bottom)); }
     .js.chosen .view {
       position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; margin: 0;
@@ -504,6 +504,14 @@
   @media screen and (max-width: 43.99rem) {
     .js.chosen:not(.editing) main { padding-top: 0; }
     .js.chosen:not(.editing) .body { margin-top: 0; }
+    /* Lean: before a phone's menu gives up its second language (fit2), it gives up the small
+       things: the kit's other name, the starred phrase's meaning on the menu, some air, and a
+       group's note. */
+    .js.lean.chosen .sub { display: none; }
+    .js.lean:not(.in):not([data-view="practice"]) .ours .ph.nat { display: none; }
+    .js.lean:not(.fit3) .nav { gap: .2rem; }
+    .js.lean:not(.fit3) .nav .label { margin-top: 0; padding-top: .3rem; }
+    .js.lean.chosen:not(.editing) .as { margin-top: .25rem; }
     .js.chosen:not(.editing) .ours {
       --seat: 2.75rem; --pad: .5rem;
       order: -1; flex: none; position: sticky; top: 0; z-index: 1;

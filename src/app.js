@@ -396,7 +396,9 @@
   // Fitting: try the roomiest layout first, then step down until nothing has to scroll.
   // The groups are judged together, so the layout does not change from one group to the
   // next. Where the menu has a screen of its own, it is judged on its own.
-  var levels = [['roomy'], ['cosy'], ['fit1'], ['fit1', 'fit2'], ['fit1', 'fit2', 'fit3']], level = 0;
+  // (lean is a phone's step between fit1 and fit2: it gives up the small things first, so that
+  // the menu keeps both languages for as long as it can.)
+  var levels = [['roomy'], ['cosy'], ['fit1'], ['fit1', 'lean'], ['fit1', 'lean', 'fit2'], ['fit1', 'lean', 'fit2', 'fit3']], level = 0;
   var taking = window.matchMedia('(max-width: 43.99rem), (max-width: 71.99rem) and (max-height: 51.99rem)');
   var boxes = [document.querySelector('main'), document.querySelector('.side'), document.querySelector('.body')];
   function holds() {
@@ -416,17 +418,20 @@
     // Trying a layout is not a change the reader made, so nothing fades or slides while it is tried.
     root.classList.add('measuring');
     seat();
-    // A fresh fit is judged without the credit, which is only ever given the room that is left.
-    if (!from) root.classList.remove('credited');
+    // The credit keeps its place while the layout only loses air (roomy to fit1). From lean on,
+    // where the layout starts to lose words, it is the first to go, and comes back only if
+    // there is room left once a layout is chosen. Within one run of cards it can go but not
+    // come back, so it does not flicker.
+    var credit = screen.entered && !screen.editing, lean = 3;
+    if (!from) root.classList.toggle('credited', credit);
     for (var i = from || 0; i < levels.length; i++) {
       level = i;
-      root.classList.remove('roomy', 'cosy', 'fit1', 'fit2', 'fit3');
+      root.classList.remove('roomy', 'cosy', 'fit1', 'lean', 'fit2', 'fit3');
       levels[i].forEach(function (name) { root.classList.add(name); });
+      if (!from && i === lean) root.classList.remove('credited');
       if (phrases ? holdsAll() : holds()) break;
     }
-    // The credit shows wherever there is room for it once the layout is chosen. Like the layout,
-    // within one run of cards it can go but not come back, so it does not flicker.
-    if (!from) root.classList.toggle('credited', screen.entered && !screen.editing);
+    if (!from && level >= lean) root.classList.toggle('credited', credit);
     if (root.classList.contains('credited') && !(phrases ? holdsAll() : holds())) root.classList.remove('credited');
     void root.offsetWidth;
     root.classList.remove('measuring');
