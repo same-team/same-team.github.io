@@ -68,7 +68,7 @@ cd tests && npm install && npm test   # needs Node and Chrome
 
 The six groups follow the categories of Dr. John Gottman's Repair Checklist (I Feel, Sorry, Get to Yes, I Need to Calm Down, Stop Action, I Appreciate), some under plainer names. The three steps for coming back together follow atone, attune and attach, from his Trust Revival Method, which was developed for rebuilding trust after a betrayal; here they are used for everyday repair. The phrases are this kit's own. Same Team is not affiliated with or endorsed by The Gottman Institute.
 
-The Ukrainian clips were made with [HolosTTS](https://github.com/patriotyk/HolosTTS). The female voice is from the [HolosTTS Ukrainian CC0 Voices](https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0) pack, which its documentation says is derived from recordings donated to Mozilla Common Voice. The male voice is modelled on a contributor's own recording, with his consent; its pace and melody are a native speaker's, from the same pack. English is read by your device's own voice.
+The Ukrainian clips were made with [HolosTTS](https://github.com/patriotyk/HolosTTS) and two voices from the [HolosTTS Ukrainian CC0 Voices](https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0) pack, which its documentation says is derived from recordings donated to Mozilla Common Voice. English is read by your device's own voice.
 
 ## License
 

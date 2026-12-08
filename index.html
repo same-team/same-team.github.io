@@ -850,7 +850,7 @@
         <p><span class="t" data-l="uk" lang="uk">Набір працює в обох напрямках між українською та англійською. Українські фрази озвучено згенерованими записами; англійську читає голос вашого пристрою, якщо він є. Український текст — машинна чернетка, яку ще не перевірив носій мови.</span><span class="t" data-l="en" lang="en">The kit works in both directions between Ukrainian and English. Ukrainian plays from generated clips; English is read by your device’s own voice, where it has one. The Ukrainian text is a machine draft that no native speaker has checked yet.</span></p>
       </div>
       <div class="pg">
-        <p><span class="t" data-l="uk" lang="uk">Українське аудіо згенероване машиною. Жіночий голос узято з набору, який, згідно з його документацією, створено із записів, переданих у суспільне надбання. Чоловічий створено з голосу учасника проєкту, за його згодою. Носій мови аудіо ще не перевіряв. Джерела:</span><span class="t" data-l="en" lang="en">The Ukrainian audio is machine-generated with HolosTTS. The female voice is from a CC0 voice pack that its documentation says is derived from Mozilla Common Voice recordings. The male voice is modelled on a contributor’s own, with his consent. A native speaker has not checked the audio yet.</span></p>
+        <p><span class="t" data-l="uk" lang="uk">Українське аудіо згенероване машиною. Обидва голоси взято з набору, який, згідно з його документацією, створено із записів, переданих у суспільне надбання. Носій мови аудіо ще не перевіряв. Джерела:</span><span class="t" data-l="en" lang="en">The Ukrainian audio is machine-generated with HolosTTS. Both voices are from a CC0 voice pack that its documentation says is derived from Mozilla Common Voice recordings. A native speaker has not checked the audio yet.</span></p>
         <p class="links" lang="en"><a href="https://github.com/patriotyk/HolosTTS">HolosTTS</a><a href="https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0">HolosTTS Ukrainian CC0 Voices</a></p>
       </div>
       <div class="pg">
@@ -993,7 +993,7 @@
   // A clip is silent for a moment before the words and for longer after them. These are measured
   // from the clips: the padding tools/generate_audio.py adds, plus the voice's own.
   // Measured per voice, since one voice may start later than another.
-  var leads = { female: 0.21, male: 0.21 }, lead = 0.21, tail = 0.44;
+  var leads = { female: 0.21, male: 0.25 }, lead = 0.21, tail = 0.44;
   function followClip() {
     if (player.duration) shine((player.currentTime - lead) / (player.duration - lead - tail));
     tick = requestAnimationFrame(followClip);

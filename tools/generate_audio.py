@@ -12,15 +12,10 @@ and voices.npz from https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0
 recordings). HolosTTS's own preset voices are not used: its author says they
 were taken without their owners' consent.
 
-The female voice is from that pack. The male voice on the site is a contributor's own, made
-with tools/make_voice.py from his recording and kept outside this repository, with the manner
-of the pack's "Чоловічий баритон · зрілий · теплий". Its clips are made with:
-
-    --male-voices his-voice.npz --male "My voice" --male-speed 1.0 \
-        --male-filter "equalizer=f=3200:t=q:w=0.9:g=3"
-
-Without that file a remade male clip would be in a different voice from the rest: remake the
-male clips only with it, or remake all of them in one pack voice.
+Both voices on the site are from that pack, named in VOICES below, so anyone with the pack
+can remake any clip in the same voice. A voice made with tools/make_voice.py can stand in
+for the male one (--male-voices, --male, --male-speed, --male-filter); remake every male
+clip when the voice changes, so the clips stay in one voice.
 
     python tools/generate_audio.py --voices /path/to/voices.npz          only the clips that are out of date
     python tools/generate_audio.py --voices /path/to/voices.npz --all    every clip
