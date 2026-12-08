@@ -20,7 +20,7 @@ function chrome() {
 // The checks never make a sound: the browser is muted, and unless a check is about playback
 // itself, playing and speaking do nothing at all.
 async function launch({ playback = false } = {}) {
-  const browser = await puppeteer.launch({ executablePath: chrome(), headless: 'new', args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
+  const browser = await puppeteer.launch({ executablePath: chrome(), headless: 'new', args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'].concat(process.env.CI ? ['--no-sandbox'] : []) });
   browser.silent = !playback;
   return browser;
 }
