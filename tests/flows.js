@@ -192,8 +192,10 @@ const state = page => page.evaluate(() => ({
   const lit = () => page.evaluate(() => { const p = [...document.querySelectorAll('.group.on li:nth-child(2) .ph.tgt')].find(e => getComputedStyle(e).display !== 'none'); return [p.querySelectorAll('.ch.said').length, p.querySelectorAll('.ch').length, p.textContent.length]; });
   await page.click('.group.on li:nth-child(2) .ph.tgt');
   let most = 0, whole = 0;
-  for (let i = 0; i < 16; i++) { await sleep(150); const [said, , length] = await lit(); most = Math.max(most, said); whole = length; }
-  expect('pressing the phrase plays it, and every letter is lit by the end', most === whole && whole > 0, [most, whole]);
+  let latin = 0;
+  for (let i = 0; i < 16; i++) { await sleep(150); const [said, words] = await lit(); most = Math.max(most, said); whole = Math.max(whole, words); latin = Math.max(latin, await page.evaluate(() => document.querySelectorAll('.tr .ch').length)); }
+  expect('pressing the phrase plays it, and every word is lit by the end', most === whole && whole > 1, [most, whole]);
+  expect('only the phrase lights, not its transliteration', latin === 0, latin);
   s = await lit();
   expect('the text is whole again once it stops', s[1] === 0, s);
   await page.click('.group.on li:nth-child(1) .play'); await sleep(500);

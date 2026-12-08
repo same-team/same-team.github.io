@@ -203,7 +203,7 @@
   /* The transliteration gets air on both sides, so the three lines read as three. */
   .tr { font-size: var(--t1); line-height: 1.35; color: var(--soft); font-style: italic; letter-spacing: .01em; margin: .25rem 0 .4rem; }
 
-  /* While a phrase plays, its letters take the accent colour as they are said. */
+  /* While a phrase plays, its words take the accent colour as they are said. */
   .ch.said { color: var(--act); }
   @media (prefers-reduced-motion: no-preference) { .ch { transition: color .12s; } }
 
@@ -802,48 +802,48 @@
     speechSynthesis.addEventListener('voiceschanged', function () { checkVoice(); fit(); });
   }
 
-  // While a phrase plays, its letters light up as they are said, in the phrase and in its
-  // transliteration. The clips carry no timings, so the pace is worked out from the clip's
-  // length. Where the build gives a line its rhythm (data-pace: a digit for each letter), a
-  // stressed vowel lasts longest, then a vowel, then a consonant. Otherwise each letter takes
-  // one beat, a space half, and a comma a little longer.
-  var lit = [], tick = 0, beats = [0, .3, .6, 1, 1.9, 1.2];
+  // While a phrase plays, its words light up as they are said: whole words, in the phrase itself
+  // and not in its transliteration, so there is one thing to watch. The clips carry no timings,
+  // so the pace is worked out from the clip's length. Where the build gives a line its rhythm
+  // (data-pace: a digit for each letter), a stressed vowel lasts longest, then a vowel, then a
+  // consonant. Otherwise each letter takes one beat, a space half, and a comma a little longer.
+  // A word lights when its first letter is due.
+  var lit = null, tick = 0, beats = [0, .3, .6, 1, 1.9, 1.2];
   function light(said) {
-    var tr = said.nextElementSibling;
-    [said, tr && tr.classList.contains('tr') ? tr : null].forEach(function (el) {
-      if (!el || !el.isConnected) return;
-      var text = el.textContent, body = text.replace(/[\s.,;:!?…]+$/, '').length, at = 0, spans = [], starts = [];
-      var pace = (el.dataset.pace || '').length === text.length ? el.dataset.pace : '';
-      el.textContent = '';
-      for (var i = 0; i < text.length; i++) {
-        var span = document.createElement('span'), ch = text.charAt(i);
-        span.className = 'ch';
-        span.textContent = ch;
-        el.appendChild(span);
-        spans.push(span);
-        starts.push(at);
-        if (i < body) at += pace ? beats[pace.charAt(i)] : /[.,;:!?…]/.test(ch) ? 1.5 : /\s/.test(ch) ? .5 : 1;
-      }
-      lit.push({ el: el, text: text, spans: spans, starts: starts, total: at });
-    });
+    if (!said.isConnected) return;
+    var text = said.textContent, body = text.replace(/[\s.,;:!?…]+$/, '').length, at = 0, letters = [], words = [];
+    var pace = (said.dataset.pace || '').length === text.length ? said.dataset.pace : '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      letters.push(at);
+      if (i < body) at += pace ? beats[pace.charAt(i)] : /[.,;:!?…]/.test(ch) ? 1.5 : /\s/.test(ch) ? .5 : 1;
+    }
+    said.textContent = '';
+    var each = /\s*\S+\s*/g, found;
+    while ((found = each.exec(text))) {
+      var span = document.createElement('span');
+      span.className = 'ch';
+      span.textContent = found[0];
+      said.appendChild(span);
+      words.push({ span: span, start: letters[found.index] });
+    }
+    lit = { el: said, text: text, words: words, letters: letters, total: at };
   }
-  // Light every letter that starts before this point, given as a share of the whole phrase.
+  // Light every word that starts before this point, given as a share of the whole phrase.
   function shine(share) {
-    lit.forEach(function (l) {
-      for (var i = 0; i < l.spans.length; i++) l.spans[i].classList.toggle('said', l.starts[i] < share * l.total);
-    });
+    if (lit) lit.words.forEach(function (word) { word.span.classList.toggle('said', share > 0 && word.start <= share * lit.total); });
   }
   // The share of the phrase that has been said once the voice reaches a given letter.
   function shareAt(index) {
-    var l = lit[0], i = Math.floor(index);
-    if (!l) return 0;
-    var a = i < l.starts.length ? l.starts[i] : l.total, b = i + 1 < l.starts.length ? l.starts[i + 1] : l.total;
-    return (a + (b - a) * (index - i)) / l.total;
+    var i = Math.floor(index);
+    if (!lit) return 0;
+    var a = i < lit.letters.length ? lit.letters[i] : lit.total, b = i + 1 < lit.letters.length ? lit.letters[i + 1] : lit.total;
+    return (a + (b - a) * (index - i)) / lit.total;
   }
   function unlight() {
     cancelAnimationFrame(tick);
-    lit.forEach(function (l) { l.el.textContent = l.text; });
-    lit = [];
+    if (lit) lit.el.textContent = lit.text;
+    lit = null;
   }
   // A clip is silent for a moment before the words and for longer after them. These are measured
   // from the clips: the padding tools/generate_audio.py adds, plus the voice's own.

@@ -70,7 +70,7 @@ function expect(what, ok, got) {
   await page.evaluate(() => { document.querySelectorAll('#nav button')[1].click(); document.querySelector('.group.on li .play').click(); });
   await sleep(900);
   s = await page.evaluate(() => ({ playing: document.querySelectorAll('.play.playing').length, toast: !document.querySelector('#toast').hidden, lit: document.querySelectorAll('.ch.said').length }));
-  expect('a phrase plays, and its letters light', s.playing === 1 && !s.toast && s.lit > 0, s);
+  expect('a phrase plays, and its words light', s.playing === 1 && !s.toast && s.lit > 0, s);
   await page.goto(home + 'review.html', { waitUntil: 'load' }).catch(() => {});
   s = await page.evaluate(() => ({ cards: document.querySelectorAll('.card').length, home: (document.querySelector('#home') || {}).textContent }));
   expect('the review sheet opens too, with a way back', s.cards > 0 && !!s.home, s);

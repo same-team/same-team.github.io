@@ -142,7 +142,7 @@
   /* The transliteration gets air on both sides, so the three lines read as three. */
   .tr { font-size: var(--t1); line-height: 1.35; color: var(--soft); font-style: italic; letter-spacing: .01em; margin: .25rem 0 .4rem; }
 
-  /* While a phrase plays, its letters take the accent colour as they are said. */
+  /* While a phrase plays, its words take the accent colour as they are said. */
   .ch.said { color: var(--act); }
   @media (prefers-reduced-motion: no-preference) { .ch { transition: color .12s; } }
 
