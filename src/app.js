@@ -416,6 +416,8 @@
     // Trying a layout is not a change the reader made, so nothing fades or slides while it is tried.
     root.classList.add('measuring');
     seat();
+    // A fresh fit is judged without the credit, which is only ever given the room that is left.
+    if (!from) root.classList.remove('credited');
     for (var i = from || 0; i < levels.length; i++) {
       level = i;
       root.classList.remove('roomy', 'cosy', 'fit1', 'fit2', 'fit3');
@@ -428,6 +430,19 @@
     if (root.classList.contains('credited') && !(phrases ? holdsAll() : holds())) root.classList.remove('credited');
     void root.offsetWidth;
     root.classList.remove('measuring');
+    tint();
+  }
+  // The browser's own bar takes the colour of whatever is at the top of the page: the starred
+  // phrase's bar where it runs across the top, the page itself where it does not.
+  function tint() {
+    var bar = ours.parentNode, at = bar.getBoundingClientRect();
+    var top = bar.offsetParent !== null && at.top < 1 && at.left < 1 && at.height > 0;
+    var colour = getComputedStyle(root).getPropertyValue(top ? '--panel' : '--bg').trim();
+    all('meta[name="theme-color"]').forEach(function (m) { if (!m.media || window.matchMedia(m.media).matches) m.content = colour; });
+  }
+  if (window.matchMedia) {
+    var scheme = window.matchMedia('(prefers-color-scheme: dark)');
+    if (scheme.addEventListener) scheme.addEventListener('change', tint);
   }
   // In its bar on a phone the starred phrase has two lines to itself. It is set as large as fits
   // them, and a phrase of one line leaves the other to its meaning. This is settled before a

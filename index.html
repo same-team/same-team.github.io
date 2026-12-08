@@ -446,6 +446,9 @@
     .js.chosen:not(.editing) .as { margin-top: auto; padding-top: 1.25rem; }
     .js.chosen .view { margin-top: 1.25rem; }
     .js.chosen .ours { margin-top: 1.25rem; }
+    /* With room to spare the starred phrase is set as large as a phrase in a list. */
+    .roomy .ours li .ph.tgt, .cosy .ours li .ph.tgt { font-size: var(--t3); line-height: 1.25; }
+    .roomy .ours li .ph.nat, .cosy .ours li .ph.nat { margin-top: .15rem; }
     .js .tools { margin-top: .6rem; }
     .nav { margin-bottom: 1.25rem; }
     .card { min-height: 17rem; padding: 1.5rem 1.75rem 1.4rem; }
@@ -563,9 +566,9 @@
     .js.chosen:not(.editing) main { padding-top: 0; }
     .js.chosen:not(.editing) .body { margin-top: 0; }
     .js.chosen:not(.editing) .ours {
-      --seat: 2.75rem;
+      --seat: 2.75rem; --pad: .5rem;
       order: -1; flex: none; position: sticky; top: 0; z-index: 1;
-      margin: 0 -1.25rem .35rem; padding: calc(.5rem + env(safe-area-inset-top)) 1.25rem .5rem;
+      margin: 0 -1.25rem .35rem; padding: calc(var(--pad) + env(safe-area-inset-top)) 1.25rem var(--pad);
       border-radius: 0; border-bottom: 1px solid var(--line); background: var(--panel); outline: 0;
     }
     .js.chosen:not(.editing) .ours h2 { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
@@ -579,7 +582,7 @@
     .js.chosen:not(.editing) .ours li .ph.nat { font-size: var(--t1); line-height: 1.4; }
     .js.fit3.chosen:not(.editing) .ours li .ph.tgt { font-size: var(--t2); }
     /* On the smallest phones the bar and the foot give back what they can. */
-    .js.fit3.chosen:not(.editing) .ours { margin-bottom: .2rem; padding-top: calc(.3rem + env(safe-area-inset-top)); padding-bottom: .3rem; }
+    .js.fit3.chosen:not(.editing) .ours { --pad: .3rem; margin-bottom: .2rem; }
     .js.fit3.chosen:not(.editing) .as { margin-top: .25rem; }
     /* Nothing starred: the same bar, saying what it is for, with a star where play will be. */
     .js.chosen:not(.editing) .ours .none { display: flex; align-items: center; gap: .75rem; min-height: var(--seat); }
@@ -588,12 +591,16 @@
 
     /* Inside a group and in practice: two lines, no more and no fewer. The script sets the
        phrase as large as fits them (.small), and a phrase of one line leaves the other to its
-       meaning (.two takes the meaning away). Only a window too narrow for the longest phrase
-       at the smallest size lets the bar grow (.tall). */
+       meaning (.two takes the meaning away). A phrase that needs three lines even at the
+       smallest size (.tall) is given the bar's own top and bottom space as well, which is
+       exactly a third line: the bar still does not grow. Only a window too narrow for a screen
+       can need a fourth, and there the bar grows sooner than cut a phrase short. */
     .js.chosen.in:not(.editing) .ours, .js.chosen[data-view="practice"]:not(.editing) .ours { --seat: calc(2.6 * var(--t2)); }
     .js.chosen.in:not(.editing) .ours li .ph.tgt, .js.chosen[data-view="practice"]:not(.editing) .ours li .ph.tgt { font-size: var(--t2); max-height: 2.6em; overflow: hidden; }
     .js.chosen.in:not(.editing) .ours.small li .ph.tgt, .js.chosen[data-view="practice"]:not(.editing) .ours.small li .ph.tgt { font-size: var(--t1); }
-    .js.chosen.in:not(.editing) .ours.tall li .ph.tgt, .js.chosen[data-view="practice"]:not(.editing) .ours.tall li .ph.tgt { max-height: none; }
+    .js.chosen.in:not(.editing) .ours.tall li .ph.tgt, .js.chosen[data-view="practice"]:not(.editing) .ours.tall li .ph.tgt { max-height: none; line-height: calc((var(--seat) + 2 * var(--pad)) / 3); }
+    .js.chosen.in:not(.editing) .ours.tall li > div, .js.chosen[data-view="practice"]:not(.editing) .ours.tall li > div { margin-block: calc(-1 * var(--pad)); min-height: calc(var(--seat) + 2 * var(--pad)); }
+    .js.chosen.in:not(.editing) .ours.tall li .ph.tgt::before, .js.chosen[data-view="practice"]:not(.editing) .ours.tall li .ph.tgt::before { display: none; }
     .js.chosen.in:not(.editing) .ours li .ph.nat, .js.chosen[data-view="practice"]:not(.editing) .ours li .ph.nat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .js.chosen.in:not(.editing) .ours.two li .ph.nat, .js.chosen[data-view="practice"]:not(.editing) .ours.two li .ph.nat { display: none; }
   }
@@ -1272,6 +1279,8 @@
     // Trying a layout is not a change the reader made, so nothing fades or slides while it is tried.
     root.classList.add('measuring');
     seat();
+    // A fresh fit is judged without the credit, which is only ever given the room that is left.
+    if (!from) root.classList.remove('credited');
     for (var i = from || 0; i < levels.length; i++) {
       level = i;
       root.classList.remove('roomy', 'cosy', 'fit1', 'fit2', 'fit3');
@@ -1284,6 +1293,19 @@
     if (root.classList.contains('credited') && !(phrases ? holdsAll() : holds())) root.classList.remove('credited');
     void root.offsetWidth;
     root.classList.remove('measuring');
+    tint();
+  }
+  // The browser's own bar takes the colour of whatever is at the top of the page: the starred
+  // phrase's bar where it runs across the top, the page itself where it does not.
+  function tint() {
+    var bar = ours.parentNode, at = bar.getBoundingClientRect();
+    var top = bar.offsetParent !== null && at.top < 1 && at.left < 1 && at.height > 0;
+    var colour = getComputedStyle(root).getPropertyValue(top ? '--panel' : '--bg').trim();
+    all('meta[name="theme-color"]').forEach(function (m) { if (!m.media || window.matchMedia(m.media).matches) m.content = colour; });
+  }
+  if (window.matchMedia) {
+    var scheme = window.matchMedia('(prefers-color-scheme: dark)');
+    if (scheme.addEventListener) scheme.addEventListener('change', tint);
   }
   // In its bar on a phone the starred phrase has two lines to itself. It is set as large as fits
   // them, and a phrase of one line leaves the other to its meaning. This is settled before a

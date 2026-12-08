@@ -116,6 +116,14 @@ const state = page => page.evaluate(() => ({
   expect('its practice record is dropped, and the others are kept', s.practice.join() === 'uk:thank-you', s.practice);
   await page.done();
 
+  console.log('The browser\'s own bar takes the colour of the top of the page');
+  for (const [name, o, want] of [['a phone, once in: the starred phrase\'s bar', { w: 390, h: 844, ls: me }, '--panel'], ['a phone, first visit: the page', { w: 390, h: 844 }, '--bg'], ['a wide screen: the page', { w: 1440, h: 900, ls: me }, '--bg'], ['a phone in the dark: the bar', { w: 390, h: 844, ls: me, dark: true }, '--panel']]) {
+    page = await open(browser, o);
+    s = await page.evaluate(want => { const m = [...document.querySelectorAll('meta[name="theme-color"]')].find(m => matchMedia(m.media).matches); return [m.content, getComputedStyle(document.documentElement).getPropertyValue(want).trim()]; }, want);
+    expect(name, s[0] === s[1] && /^#/.test(s[0]), s);
+    await page.done();
+  }
+
   console.log('An address opens its group');
   page = await open(browser, { w: 1440, h: 900, ls: me });
   await page.goto(page.url().split('#')[0] + '#attune'); await page.reload(); s = await state(page);

@@ -90,7 +90,7 @@ python3 tools/build.py --check
 cd tests && npm install && npm test
 ```
 
-`npm test` opens the built page in a local Chrome at eighteen window sizes, in both directions, and checks those rules, then checks that nothing moves when a control is touched and that the page works with no connection. It makes no sound. `npm run shots` writes screenshots of the main states to `tests/out/` for a before and after. If your change alters how the page looks, run `npm run readme-images` to retake the README's pictures. If Chrome is not in a usual place, set `CHROME=/path/to/chrome`.
+`npm test` opens the built page in a local Chrome at twenty window sizes, in both directions, and checks those rules, then checks that nothing moves when a control is touched, that the starred phrase's bar on a phone keeps its height and shows every phrase whole, and that the page works with no connection. The size sweep runs a second time with wider letters, as another system's fonts would set them. It makes no sound. `npm run shots` writes screenshots of the main states to `tests/out/` for a before and after. If your change alters how the page looks, run `npm run readme-images` to retake the README's pictures. If Chrome is not in a usual place, set `CHROME=/path/to/chrome`.
 
 ## Licence
 

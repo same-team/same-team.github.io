@@ -17,10 +17,12 @@ function chrome() {
   return found;
 }
 
-// The checks never make a sound: the browser is muted, and unless a check is about playback
-// itself, playing and speaking do nothing at all.
+// The checks never make a sound: the browser is muted and given no audio output at all (a clip
+// then plays against the browser's own clock, so a check of playback does not depend on what
+// this machine's speakers are doing), and unless a check is about playback itself, playing and
+// speaking do nothing at all.
 async function launch({ playback = false } = {}) {
-  const browser = await puppeteer.launch({ executablePath: chrome(), headless: 'new', args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'].concat(process.env.CI ? ['--no-sandbox'] : []) });
+  const browser = await puppeteer.launch({ executablePath: chrome(), headless: 'new', args: ['--mute-audio', '--disable-audio-output', '--autoplay-policy=no-user-gesture-required'].concat(process.env.CI ? ['--no-sandbox'] : []) });
   browser.silent = !playback;
   return browser;
 }
@@ -41,11 +43,12 @@ async function open(browser, { w, h, dpr = 1, ls = {}, dark = false, nojs = fals
     HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
     if (window.speechSynthesis) speechSynthesis.speak = function () {};
   });
-  if (wide) await page.evaluateOnNewDocument(() => {
+  // WIDE sets how much wider (the default is about what Linux adds to this system's letters).
+  if (wide) await page.evaluateOnNewDocument(by => {
     const style = document.createElement('style');
-    style.textContent = 'body, button, select { letter-spacing: .06em !important; }';
+    style.textContent = 'body, button, select { letter-spacing: ' + by + ' !important; }';
     new MutationObserver((_, seen) => { if (document.head) { document.head.appendChild(style); seen.disconnect(); } }).observe(document, { childList: true, subtree: true });
-  });
+  }, process.env.WIDE || '.06em');
   await page.evaluateOnNewDocument(saved => {
     if (sessionStorage.getItem('seeded')) return;
     for (const k in saved) localStorage.setItem(k, saved[k]);
