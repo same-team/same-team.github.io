@@ -30,6 +30,8 @@
   /* Without scripts every language shows, each on its own line. */
   html:not(.js) .t, html:not(.js) .x { display: block; }
   html:not(.js) .sub { display: none; }
+  /* Starring needs scripts, so without them the box for the starred phrase is left out. */
+  html:not(.js) .ours { display: none; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font: 1.125rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -472,6 +474,9 @@
   .js.fit3 .back { min-height: 2.5rem; }
 
   @media print {
+    /* Paper is light, whatever the screen is set to. */
+    :root { --bg: #fff; --panel: #fff; --ink: #2b1d19; --soft: #6d574f; --line: #e7d3c8; --edge: #96857d; --act: #96462a; color-scheme: light; }
+    .group ul { width: auto; min-width: 0; }
     .js body { height: auto; overflow: visible; }
     .js main, .js.chosen main { display: block; height: auto; max-width: none; padding: 0; }
     .js .side, .js .body { overflow: visible !important; margin: 0; padding: 0; }
