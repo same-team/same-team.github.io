@@ -213,13 +213,18 @@ const state = page => page.evaluate(() => ({
     const row = document.querySelector('.group.on li:nth-child(2)'), rates = [];
     const real = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () { rates.push(this.playbackRate); return real.call(this); };
+    const hiddenAtFirst = getComputedStyle(row.querySelector('.slowly')).visibility === 'hidden';
+    row.querySelector('.play').click(); await new Promise(r => setTimeout(r, 200));
+    const shownOnce = getComputedStyle(row.querySelector('.slowly')).visibility === 'visible' && document.querySelectorAll('li.heard').length === 1;
+    rates.length = 0;
     row.querySelector('.slowly').click(); await new Promise(r => setTimeout(r, 300));
     const lit = row.querySelectorAll('.slowly.playing').length;
     row.querySelector('.play').click(); await new Promise(r => setTimeout(r, 300));
     HTMLMediaElement.prototype.play = real;
-    return { rates, lit, first: row.firstElementChild.className };
+    return { rates, lit, first: row.firstElementChild.className, hiddenAtFirst, shownOnce };
   });
   expect('play leads the row, and the slower play under it says the phrase at three quarters of the pace', s.first === 'say' && s.lit === 1 && s.rates.join() === '0.75,1', s);
+  expect('the slower play shows only on the phrase that was just played', s.hiddenAtFirst && s.shownOnce, s);
   await sleep(2500);
   s = await page.evaluate(async () => {
     document.querySelector('.group.on li:nth-child(1) .ph.tgt').dataset.clip = 'no-such-clip';

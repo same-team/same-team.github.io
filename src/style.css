@@ -163,6 +163,12 @@
   .play.playing, .btn.playing, .slowly.playing { background: var(--act); color: var(--bg); }
   /* Play leads the row, next to the words. Under it, the same phrase said slowly. */
   .say { flex: none; display: flex; flex-direction: column; align-items: center; gap: .2rem; }
+  /* The slower play keeps its place under every play button but shows only where it is of use:
+     on the phrase that was just played, and on the one under the pointer or the keyboard. Three
+     rows that each carry two buttons read as a form; three play buttons read as phrases. */
+  .slowly { visibility: hidden; }
+  li.heard .slowly, li:focus-within .slowly { visibility: visible; }
+  @media (hover: hover) { li:hover .slowly { visibility: visible; } }
   .slowly { min-width: 2.75rem; min-height: 1.6rem; padding: 0 .3rem; border-radius: 1rem; font-size: var(--t1); line-height: 1.6rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 
   /* With scripts the page is one screen: nothing scrolls unless the window is too small to hold it. */

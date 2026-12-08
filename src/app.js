@@ -191,6 +191,9 @@
     }
     playing = mine;
     b.classList.add('playing');
+    // The phrase that was last played is the one that offers a slower play.
+    all('li.heard').forEach(function (other) { other.classList.remove('heard'); });
+    if (li.isConnected) li.classList.add('heard');
   }
 
   var icon = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
