@@ -5,7 +5,7 @@
 //   - the phrase in it is never cut short
 // A window too narrow for a screen may let the bar grow; it still never cuts the phrase.
 // Usage: node ours.js
-const { kit, launch, open } = require('./lib');
+const { kit, launch, open, sleep } = require('./lib');
 
 const sizes = [[320, 568], [360, 640], [375, 553], [375, 667], [390, 664], [390, 844], [430, 932]];
 const tooSmall = (w, h) => w < 352 || h < 384;
@@ -80,6 +80,43 @@ function expect(what, ok, got) {
     await page.done();
   }
   await browser.close();
+
+  // Pressing play in the bar: the words light as they are said, and the bar is the same bar
+  // while they do. (The longest phrase, which is the one most likely to wrap another way once
+  // its words are set one by one; and a language with recorded clips, whose end can be waited for.)
+  const sounding = await launch({ playback: true });
+  const clips = code => require('../lang/' + code + '.json').audio.kind === 'clips';
+  for (const [w, h] of [[360, 640], [390, 844]]) for (const [ui, learn] of pairs.filter(pair => clips(pair[1]))) {
+    const page = await open(sounding, { w, h, ls: { ui, learn, me: 'm', you: 'f', ours: 'twenty-and-back' } });
+    const where = `${w}x${h} ${ui}>${learn}`;
+    await page.evaluate(() => document.querySelectorAll('#nav button')[0].click());
+    await sleep(150);
+    const look = () => page.evaluate(() => {
+      const bar = document.querySelector('.ours'), said = [...bar.querySelectorAll('.ph.tgt')].find(e => getComputedStyle(e).display !== 'none');
+      return { height: Math.round(bar.getBoundingClientRect().height * 10) / 10, cut: said.scrollHeight > said.clientHeight + 1 || said.scrollWidth > said.clientWidth + 1,
+        words: said.querySelectorAll('.ch').length, lit: said.querySelectorAll('.ch.said').length, playing: bar.querySelectorAll('.play.playing').length, text: said.textContent };
+    });
+    const before = await look();
+    await page.click('.ours .play');
+    let most = 0, words = 0, steady = true, whole = true;
+    for (let i = 0; i < 60; i++) {
+      await sleep(150);
+      const now = await look();
+      if (i > 3 && !now.playing) break;
+      most = Math.max(most, now.lit); words = Math.max(words, now.words);
+      if (now.height !== before.height) steady = false;
+      if (now.cut) whole = false;
+      if (i === 4 && w === 390 && ui === 'en' && process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+    }
+    const after = await look();
+    expect(`${where}: play in the bar lights every word`, words > 1 && most === words, [most, words]);
+    expect(`${where}: the bar keeps its height while it plays`, steady, before.height);
+    expect(`${where}: and the phrase is whole while it plays`, whole);
+    expect(`${where}: afterwards the text is as it was`, after.words === 0 && after.text === before.text && after.playing === 0, after);
+    expect(`${where}: no script errors`, !page.errors.length, page.errors);
+    await page.done();
+  }
+  await sounding.close();
   console.log(failures ? `ours: ${failures} failures` : `ours: the bar keeps its height and shows every phrase whole (${checked} stars given)`);
   process.exit(failures ? 1 : 0);
 })();
