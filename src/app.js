@@ -107,8 +107,8 @@
   }
   // A clip is silent for a moment before the words and for longer after them. These are measured
   // from the clips: the padding tools/generate_audio.py adds, plus the voice's own.
-  // The male voice starts a little later than the female one.
-  var leads = { female: 0.2, male: 0.26 }, lead = 0.2, tail = 0.44;
+  // Measured per voice, since one voice may start later than another.
+  var leads = { female: 0.21, male: 0.21 }, lead = 0.21, tail = 0.44;
   function followClip() {
     if (player.duration) shine((player.currentTime - lead) / (player.duration - lead - tail));
     tick = requestAnimationFrame(followClip);
