@@ -11,7 +11,9 @@
     --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4.5v15l13-7.5z'/%3E%3C/svg%3E"); }
   :root { --bg: #faefe9; --panel: #f3e0d6; --ink: #2b1d19; --soft: #6d574f; --line: #e7d3c8; --edge: #96857d; --act: #96462a; color-scheme: light dark; }
   @media (prefers-color-scheme: dark) { :root { --bg: #1d1513; --panel: #2a1e1a; --ink: #f6ebe5; --soft: #bfa99f; --line: #44352f; --edge: #71635d; --act: #f2aa88; } }
-  * { box-sizing: border-box; }
+  /* Under a finger: a double tap is two taps and never a zoom, and text keeps its size. */
+  * { box-sizing: border-box; touch-action: manipulation; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 1.125rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 40rem; margin: 0 auto; padding: 1.25rem 1.25rem 7rem; }
   h1 { font-size: 1.625rem; line-height: 1.2; margin: 0; }

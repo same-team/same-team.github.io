@@ -7,6 +7,14 @@
     set: function (k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
   };
 
+  // A ring round the focused control helps someone using keys and only puzzles someone using a
+  // finger. The page is marked while keys are in use, and the styles draw the ring only then.
+  // Focus still moves for a touch, so a screen reader follows; it just moves without a ring
+  // and without scrolling anything into view.
+  document.addEventListener('keydown', function (e) { if (!e.metaKey && !e.ctrlKey && !e.altKey) root.classList.add('keys'); }, true);
+  document.addEventListener('pointerdown', function () { root.classList.remove('keys'); }, true);
+  function still() { return { preventScroll: !root.classList.contains('keys') }; }
+
   // The language packs: for each language its name, how it is spoken aloud, and the
   // interface words that are set from here. The rest of the text is in the markup.
   var P = JSON.parse($('packs').textContent);
@@ -240,14 +248,26 @@
     b.innerHTML = icon;
     b.addEventListener('click', function () { play(li, b); });
     li.insertBefore(b, li.firstChild);
-    // Pressing the phrase itself plays it too, unless the press was to select its text.
+    // A press anywhere on a row plays it, as a row in an app would: the round button is the
+    // control, and the row is the room around it. Not a press on the star, and not one made
+    // to select the words. The practice card holds more than a row does, so there only a
+    // press on the phrase itself plays.
     li.addEventListener('click', function (e) {
-      var on = e.target.closest && e.target.closest('.ph');
-      if (on && on.classList.contains('tgt') && !String(getSelection()) && !root.classList.contains('novoice')) play(li, b);
+      if (!e.target.closest || e.target.closest('button') || String(getSelection()) || root.classList.contains('novoice')) return;
+      var on = e.target.closest('.ph');
+      if (li.closest('.card') && !(on && on.classList.contains('tgt'))) return;
+      play(li, b);
     });
     label(li);
     return li;
   }
+
+  // The starred phrase's bar is one thing to press: its margins play the phrase too.
+  ours.parentNode.addEventListener('click', function (e) {
+    var li = ours.firstElementChild;
+    if (!li || !e.target.closest || e.target.closest('li, button') || String(getSelection()) || root.classList.contains('novoice')) return;
+    play(li, li.querySelector('.play'));
+  });
 
   var rows = all('.kit li[data-id]');
   var cards = rows.map(function (li) {
@@ -284,7 +304,7 @@
     var b = g.button = document.createElement('button');
     b.type = 'button';
     [].forEach.call(g.querySelectorAll('h2 .x'), function (name) { b.appendChild(name.cloneNode(true)); });
-    b.addEventListener('click', function () { pick(g, true); $('back').focus(); });
+    b.addEventListener('click', function () { pick(g, true); $('back').focus(still()); });
     nav.appendChild(b);
   });
   // In each part of the menu, the last of an odd number of groups is marked, to take a row of its own.
@@ -366,7 +386,7 @@
     stop();
     go({ open: false });
     fit();
-    if (screen.group.button.offsetParent) screen.group.button.focus();
+    if (screen.group.button.offsetParent) screen.group.button.focus(still());
   }
   $('back').addEventListener('click', function () { leave(); unstep(); });
   window.addEventListener('popstate', function (e) {
@@ -384,7 +404,7 @@
   all('[data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
       pick($(b.dataset.go), true);
-      $('back').focus();
+      $('back').focus(still());
     });
   });
   // Open on the group in the address, or the last one opened, or the first.
@@ -538,14 +558,14 @@
   $('change').addEventListener('click', function () {
     go({ editing: true });
     fit();
-    $('ui').focus();
+    $('ui').focus(still());
   });
   $('done').addEventListener('click', function () {
     go({ entered: true, editing: false });
     store.set('me', root.dataset.me);
     store.set('you', root.dataset.you);
     settle();
-    $('change').focus();
+    $('change').focus(still());
   });
 
   var about = $('about');
@@ -665,7 +685,7 @@
     if (!asking()) return;
     run.face = 'answer';
     draw();
-    $('p-good').focus();
+    $('p-good').focus(still());
     $('p-row').querySelector('.play').click();
   });
   $('p-good').addEventListener('click', function () {
@@ -683,7 +703,7 @@
     }
     run.face = 'ask';
     draw();
-    (run.queue.length ? $('p-show') : $('p-more').hidden ? $('p-all') : $('p-more')).focus();
+    (run.queue.length ? $('p-show') : $('p-more').hidden ? $('p-all') : $('p-more')).focus(still());
   });
   $('p-again').addEventListener('click', function () {
     if (!answering()) return;
@@ -692,10 +712,10 @@
     run.queue.splice(Math.min(3, run.queue.length), 0, card);
     run.face = 'ask';
     draw();
-    $('p-show').focus();
+    $('p-show').focus(still());
   });
-  $('p-more').addEventListener('click', function () { deal(false, true); $('p-show').focus(); });
-  $('p-all').addEventListener('click', function () { deal(true); $('p-show').focus(); });
+  $('p-more').addEventListener('click', function () { deal(false, true); $('p-show').focus(still()); });
+  $('p-all').addEventListener('click', function () { deal(true); $('p-show').focus(still()); });
 
   all('button[data-view]').forEach(function (b) {
     b.addEventListener('click', function () {

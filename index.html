@@ -74,9 +74,11 @@
     :root { --bg: #1d1513; --panel: #2a1e1a; --ink: #f6ebe5; --soft: #bfa99f; --line: #44352f; --edge: #71635d; --act: #f2aa88;
       --down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bfa99f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E"); }
   }
-  * { box-sizing: border-box; scrollbar-color: var(--edge) transparent; }
+  /* Under a finger. A double tap is two taps and never a zoom (two fingers still zoom); the page
+     does not stretch past its ends like a web page; and text keeps the size it was given. */
+  * { box-sizing: border-box; scrollbar-color: var(--edge) transparent; touch-action: manipulation; }
   ::selection { background: var(--act); color: var(--bg); }
-  html { accent-color: var(--act); -webkit-tap-highlight-color: transparent; }
+  html { accent-color: var(--act); -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
   [hidden] { display: none !important; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* Interface text is written once per language, and the reader's own language shows. */
@@ -104,7 +106,26 @@
   h1, h2 { text-wrap: balance; }
   a { color: var(--act); text-underline-offset: .15em; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  /* A control is pressed, not selected: a long press on one starts no selection and opens no menu. The phrases can still be selected. */
+  button, select { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   button:focus-visible, a:focus-visible { outline: 3px solid var(--act); outline-offset: 3px; }
+  /* The ring round the focused control is for someone using keys. The script marks the page
+     while keys are in use; after a touch or a click no ring is drawn. */
+  .js:not(.keys) button:focus-visible, .js:not(.keys) a:focus-visible, .js:not(.keys) select:focus-visible { outline: 0; }
+  /* A fingertip is about 44px. The small controls keep their look and are given more to press:
+     the switch for the pace its 44, and the two links at the foot 40, which is what the space
+     round them allows without the added area pushing on the box they sit in (it reaches no
+     further than that box's own padding, so nothing has to scroll for it). */
+  #change, #about-open, .chip { position: relative; }
+  #change { z-index: 1; }
+  #change::after, #about-open::after, .chip::after { content: ""; position: absolute; left: -.5rem; right: -.5rem; }
+  #change::after { top: -3px; bottom: -3px; }
+  #about-open::after { top: -7px; bottom: -7px; }
+  /* On the first screen and among the choices there is room, so there the link is simply as
+     tall as a fingertip, and needs nothing added. */
+  .js:not(.chosen) #about-open, .js.editing #about-open { min-height: 2.75rem; }
+  .js:not(.chosen) #about-open::after, .js.editing #about-open::after { top: 0; bottom: 0; }
+  .chip::after { top: 50%; height: 2.75rem; transform: translateY(-50%); }
 
   h1 { font-size: var(--t4); line-height: 1.15; letter-spacing: -.015em; }
   .sub { color: var(--soft); }
@@ -239,6 +260,9 @@
   }
   .play svg { width: .9rem; height: .9rem; fill: currentColor; }
   .play.playing, .btn.playing { background: var(--act); color: var(--bg); }
+  /* A press anywhere on a row plays it, and shows on the row's play button: in colour only. */
+  .group li:active > .play:not(.playing) { background: var(--panel); }
+  .group li:has(.pin:active) > .play:not(.playing) { background: none; }
   /* Slower: one small switch at the head of the phrases, for all of them. It names the pace
      (0.75×), which is short enough to share a line with a group's name on the narrowest phone. */
   .chip { display: none; float: right; align-items: center; gap: .4rem; min-height: 2.25rem; margin-left: .75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: 2rem; font-size: var(--t1); color: var(--soft); font-variant-numeric: tabular-nums; }
@@ -563,6 +587,15 @@
      starred, and when nothing is, so a star can be given or taken without anything moving.
      These rules come after the fitting ones, which would otherwise restyle the bar at each level. */
   @media screen and (max-width: 43.99rem) {
+    /* The buttons at the two ends of a row can be pressed out to the edge of the screen: a
+       thumb that lands in the margin still lands on the button. */
+    .js.chosen .body { margin-inline: -1.25rem; padding-inline: 1.25rem; }
+    /* Here the foot of the screen is open space down to the two tabs, so the last link takes more of it. */
+    .js.chosen:not(.editing) #about-open::after { bottom: -15px; }
+    .js.chosen .group li .play, .js.chosen .group li .pin { position: relative; }
+    .js.chosen .group li .play::before, .js.chosen .group li .pin::before { content: ""; position: absolute; top: 0; bottom: 0; }
+    .js.chosen .group li .play::before { left: -1.25rem; right: -.4rem; }
+    .js.chosen .group li .pin::before { left: -.3rem; right: -.75rem; }
     .js.chosen:not(.editing) main { padding-top: 0; }
     .js.chosen:not(.editing) .body { margin-top: 0; }
     /* Lean: before a phone's menu gives up its second language (fit2), it gives up the small
@@ -878,6 +911,14 @@
     set: function (k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
   };
 
+  // A ring round the focused control helps someone using keys and only puzzles someone using a
+  // finger. The page is marked while keys are in use, and the styles draw the ring only then.
+  // Focus still moves for a touch, so a screen reader follows; it just moves without a ring
+  // and without scrolling anything into view.
+  document.addEventListener('keydown', function (e) { if (!e.metaKey && !e.ctrlKey && !e.altKey) root.classList.add('keys'); }, true);
+  document.addEventListener('pointerdown', function () { root.classList.remove('keys'); }, true);
+  function still() { return { preventScroll: !root.classList.contains('keys') }; }
+
   // The language packs: for each language its name, how it is spoken aloud, and the
   // interface words that are set from here. The rest of the text is in the markup.
   var P = JSON.parse($('packs').textContent);
@@ -1111,14 +1152,26 @@
     b.innerHTML = icon;
     b.addEventListener('click', function () { play(li, b); });
     li.insertBefore(b, li.firstChild);
-    // Pressing the phrase itself plays it too, unless the press was to select its text.
+    // A press anywhere on a row plays it, as a row in an app would: the round button is the
+    // control, and the row is the room around it. Not a press on the star, and not one made
+    // to select the words. The practice card holds more than a row does, so there only a
+    // press on the phrase itself plays.
     li.addEventListener('click', function (e) {
-      var on = e.target.closest && e.target.closest('.ph');
-      if (on && on.classList.contains('tgt') && !String(getSelection()) && !root.classList.contains('novoice')) play(li, b);
+      if (!e.target.closest || e.target.closest('button') || String(getSelection()) || root.classList.contains('novoice')) return;
+      var on = e.target.closest('.ph');
+      if (li.closest('.card') && !(on && on.classList.contains('tgt'))) return;
+      play(li, b);
     });
     label(li);
     return li;
   }
+
+  // The starred phrase's bar is one thing to press: its margins play the phrase too.
+  ours.parentNode.addEventListener('click', function (e) {
+    var li = ours.firstElementChild;
+    if (!li || !e.target.closest || e.target.closest('li, button') || String(getSelection()) || root.classList.contains('novoice')) return;
+    play(li, li.querySelector('.play'));
+  });
 
   var rows = all('.kit li[data-id]');
   var cards = rows.map(function (li) {
@@ -1155,7 +1208,7 @@
     var b = g.button = document.createElement('button');
     b.type = 'button';
     [].forEach.call(g.querySelectorAll('h2 .x'), function (name) { b.appendChild(name.cloneNode(true)); });
-    b.addEventListener('click', function () { pick(g, true); $('back').focus(); });
+    b.addEventListener('click', function () { pick(g, true); $('back').focus(still()); });
     nav.appendChild(b);
   });
   // In each part of the menu, the last of an odd number of groups is marked, to take a row of its own.
@@ -1237,7 +1290,7 @@
     stop();
     go({ open: false });
     fit();
-    if (screen.group.button.offsetParent) screen.group.button.focus();
+    if (screen.group.button.offsetParent) screen.group.button.focus(still());
   }
   $('back').addEventListener('click', function () { leave(); unstep(); });
   window.addEventListener('popstate', function (e) {
@@ -1255,7 +1308,7 @@
   all('[data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
       pick($(b.dataset.go), true);
-      $('back').focus();
+      $('back').focus(still());
     });
   });
   // Open on the group in the address, or the last one opened, or the first.
@@ -1409,14 +1462,14 @@
   $('change').addEventListener('click', function () {
     go({ editing: true });
     fit();
-    $('ui').focus();
+    $('ui').focus(still());
   });
   $('done').addEventListener('click', function () {
     go({ entered: true, editing: false });
     store.set('me', root.dataset.me);
     store.set('you', root.dataset.you);
     settle();
-    $('change').focus();
+    $('change').focus(still());
   });
 
   var about = $('about');
@@ -1536,7 +1589,7 @@
     if (!asking()) return;
     run.face = 'answer';
     draw();
-    $('p-good').focus();
+    $('p-good').focus(still());
     $('p-row').querySelector('.play').click();
   });
   $('p-good').addEventListener('click', function () {
@@ -1554,7 +1607,7 @@
     }
     run.face = 'ask';
     draw();
-    (run.queue.length ? $('p-show') : $('p-more').hidden ? $('p-all') : $('p-more')).focus();
+    (run.queue.length ? $('p-show') : $('p-more').hidden ? $('p-all') : $('p-more')).focus(still());
   });
   $('p-again').addEventListener('click', function () {
     if (!answering()) return;
@@ -1563,10 +1616,10 @@
     run.queue.splice(Math.min(3, run.queue.length), 0, card);
     run.face = 'ask';
     draw();
-    $('p-show').focus();
+    $('p-show').focus(still());
   });
-  $('p-more').addEventListener('click', function () { deal(false, true); $('p-show').focus(); });
-  $('p-all').addEventListener('click', function () { deal(true); $('p-show').focus(); });
+  $('p-more').addEventListener('click', function () { deal(false, true); $('p-show').focus(still()); });
+  $('p-all').addEventListener('click', function () { deal(true); $('p-show').focus(still()); });
 
   all('button[data-view]').forEach(function (b) {
     b.addEventListener('click', function () {
