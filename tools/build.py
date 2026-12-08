@@ -260,6 +260,8 @@ def kit_html():
             out.append('      <p class="note">%s</p>' % t('part_note'))
         if packs[codes[0]]['groups'][gid].get('note'):
             out.append('      <p class="note">%s</p>' % t('groups.%s.note' % gid))
+        # On a wide screen the switch for a slower pace sits here, at the head of the play buttons.
+        out.append('      <button type="button" class="chip" data-slow aria-pressed="false">%s</button>' % t('ui.slower'))
         if group['phrases']:
             out.append('      <ul>\n%s\n      </ul>' % '\n'.join(row(pid) for pid in group['phrases']))
         if step and step < len(steps):

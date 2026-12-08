@@ -215,10 +215,10 @@ const state = page => page.evaluate(() => ({
     const row = document.querySelector('.group.on li:nth-child(2)'), rates = [];
     const real = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () { rates.push(this.playbackRate); return real.call(this); };
-    document.querySelector('#slow').click();
+    document.querySelector('.group.on [data-slow]').click();
     row.querySelector('.play').click(); await new Promise(r => setTimeout(r, 300));
     const pressed = [...document.querySelectorAll('[data-slow]')].every(b => b.getAttribute('aria-pressed') === 'true');
-    document.querySelector('#slow').click();
+    document.querySelector('.group.on [data-slow]').click();
     row.querySelector('.play').click(); await new Promise(r => setTimeout(r, 300));
     HTMLMediaElement.prototype.play = real;
     return { rates, pressed, first: row.firstElementChild.className, saved: localStorage.getItem('slow') };

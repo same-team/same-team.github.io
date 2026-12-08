@@ -1,4 +1,5 @@
   :root {
+    --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2.5v19l17-9.5z'/%3E%3C/svg%3E");
     --bg: #faefe9; --panel: #f3e0d6; --ink: #2b1d19; --soft: #6d574f; --line: #e7d3c8; --edge: #96857d; --act: #96462a;
     /* Type: five steps and no sizes in between. Small print, body, phrase, title, display. */
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
@@ -119,7 +120,8 @@
   /* The accent sets a group's name apart from the phrases, which are the words to say. */
   .group h2 .tgt { grid-row: 1; color: var(--act); letter-spacing: -.01em; }
   .group h2 .nat { grid-row: 2; font-size: var(--t1); font-weight: 400; color: var(--soft); }
-  .group .note { color: var(--soft); margin-bottom: .6rem; max-width: 60ch; }
+  /* The note is an aside to the heading: smaller than the name's translation, and set a little apart. */
+  .group .note { color: var(--soft); font-size: var(--t1); margin: .3rem 0 .6rem; max-width: 60ch; }
   .group h2 .step { grid-column: 2; grid-row: 1; font-size: var(--t1); font-weight: 400; color: var(--soft); font-variant-numeric: tabular-nums; }
   /* The three steps' shared name: a heading on the long page and in print, the menu's label otherwise. */
   .part { margin-top: 2.5rem; font-weight: 700; }
@@ -142,6 +144,10 @@
   li > div { flex: 1; min-width: 0; }
   li > div { display: flex; flex-direction: column; }
   .ph.tgt { font-size: var(--t3); font-weight: 600; line-height: 1.3; }
+  /* Play sits on the first line of the phrase it says. --first is that line's height, set
+     wherever the phrase changes size. */
+  .group li, .card li { --first: calc(var(--t3) * 1.3); --play: 2.75rem; }
+  .group li .play, .card li .play { align-self: flex-start; width: var(--play); height: var(--play); margin-top: calc((var(--first) - var(--play)) / 2); }
   .js li[data-id] .ph.tgt { cursor: pointer; }
   .novoice li[data-id] .ph.tgt { cursor: auto; }
   /* The transliteration gets air on both sides, so the three lines read as three. */
@@ -165,8 +171,13 @@
   .play svg { width: .9rem; height: .9rem; fill: currentColor; }
   .play.playing, .btn.playing { background: var(--act); color: var(--bg); }
   /* Slower: one small switch at the head of the phrases, for all of them. */
-  .chip { display: none; float: right; min-height: 2.75rem; margin-left: 1rem; padding: 0 .9rem; border: 1px solid var(--edge); border-radius: 2rem; font-size: var(--t1); color: var(--soft); }
-  .js.chosen .chip { display: block; }
+  .chip { display: none; float: right; align-items: center; gap: .4rem; min-height: 2.75rem; margin-left: 1rem; padding: 0 .9rem; border: 1px solid var(--edge); border-radius: 2rem; font-size: var(--t1); color: var(--soft); }
+  .js.chosen .chip { display: flex; }
+  /* The play mark says what it slows. */
+  .chip::before { content: ""; width: .6rem; height: .6rem; background: currentColor; -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat; }
+  /* Where the menu has its own screen the switch shares the top line with the way back;
+     otherwise each group carries it at the head of its play buttons. */
+  .js.chosen .group .chip { display: none; }
   .chip[aria-pressed="true"] { background: var(--act); border-color: var(--act); color: var(--bg); }
   .prog .chip { float: none; flex: none; margin-left: 0; }
 
@@ -191,7 +202,9 @@
   .nav .nat { color: var(--soft); }
   /* The last of an odd number takes the whole row, so no section ends beside a hole. */
   .nav button.odd { grid-column: 1 / -1; }
-  .nav .label { grid-column: 1 / -1; font-size: var(--t1); line-height: 1.3; color: var(--soft); padding-top: .3rem; }
+  /* A part's name is a label, not a choice: a rule above it, and its words quieter than the groups'. */
+  .nav .label { grid-column: 1 / -1; font-size: var(--t1); line-height: 1.3; color: var(--soft); margin-top: .5rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+  .nav .label .tgt { font-weight: 400; }
 
   /* Phrases or practice */
   .view, .practice { display: none; }
@@ -220,6 +233,7 @@
   .card.shown .p-prompt { color: var(--soft); }
   .card.shown li { border-top: 0; margin-top: .25rem; padding-top: 0; }
   .card.shown li .ph.tgt { font-size: var(--t4); line-height: 1.25; }
+  .card.shown li { --first: calc(var(--t4) * 1.25); }
   .card.shown ul { margin: auto 0; }
   .acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .75rem; margin-top: .75rem; }
   .btn { min-height: 3.25rem; padding: 0 1rem; border-radius: 10px; border: 1.5px solid var(--act); color: var(--act); font-weight: 600; line-height: 1.2; }
@@ -300,6 +314,10 @@
   /* Otherwise the menu stays in view and marks the group that is showing. */
   @media (min-width: 72rem), (min-width: 44rem) and (min-height: 52rem) {
     .nav button[aria-current="true"] { background: var(--panel); border-color: var(--act); }
+    .js.chosen .kit > .chip { display: none; }
+    .js.chosen .group .chip { display: inline-flex; float: none; margin: 0 0 .6rem; }
+    /* The list is as wide as its longest phrase, so each star stays beside its phrase. */
+    .group ul { width: fit-content; min-width: min(100%, 24rem); max-width: 100%; }
   }
 
   /* Phones: one column. Phrases and Practice sit at the bottom, under the thumb. */
@@ -324,6 +342,7 @@
       padding: .5rem 1.25rem calc(.5rem + env(safe-area-inset-bottom)); gap: .5rem;
     }
     .roomy .group .ph.tgt { font-size: var(--t4); }
+    .roomy .group li { --first: calc(var(--t4) * 1.3); }
     .roomy .card { min-height: 18rem; }
     .roomy .p-prompt { font-size: var(--t4); }
   }
@@ -348,6 +367,7 @@
     /* With room to spare, the phrases are the largest thing on the screen. */
     .roomy .group li { padding: .9rem 0; }
     .roomy .group .ph.tgt { font-size: var(--t4); line-height: 1.25; }
+    .roomy .group li { --first: calc(var(--t4) * 1.25); }
     .js.fit1.editing .tools, .js.fit1.editing .view { display: none; }
     .js.fit1.chosen main { padding: 1rem 1.5rem; }
     .js.fit3.chosen main { padding: .6rem 1.5rem; }
@@ -385,19 +405,23 @@
     .js.chosen:not([data-view="practice"]) .body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 2.5rem; align-items: start; }
     .nav { grid-template-columns: 1fr; margin: 0; gap: .15rem; }
     .nav button { border-color: transparent; }
-    .nav .label { padding: .9rem 0 .2rem .75rem; }
+    .nav .label { margin: .7rem 0 0 calc(.75rem + 1px); padding: .8rem 0 .2rem; }
     .kit { max-width: 46rem; }
     .cosy .group h2, .roomy .group h2 { font-size: var(--t4); padding-bottom: .6rem; }
     .cosy .group h2 .nat, .roomy .group h2 .nat { font-size: var(--t2); }
     .cosy .group li { padding: .9rem 0; }
     .cosy .group .ph.tgt { font-size: var(--t4); line-height: 1.25; }
+    .cosy .group li { --first: calc(var(--t4) * 1.25); }
     .cosy .group .tr { font-size: var(--t2); }
     .roomy .group li { padding: 1.15rem 0; }
     .roomy .group .ph.tgt { font-size: var(--t5); line-height: 1.25; }
+    .roomy .group li { --first: calc(var(--t5) * 1.25); --play: 3.25rem; }
+    .roomy .group li .play svg { width: 1.05rem; height: 1.05rem; }
     .roomy .group .tr { font-size: var(--t2); }
     .roomy .group .ph.nat { font-size: var(--t3); }
     .roomy .card { min-height: 20rem; }
     .roomy .card.shown .ph.tgt, .cosy .card.shown .ph.tgt { font-size: var(--t5); }
+    .roomy .card.shown li, .cosy .card.shown li { --first: calc(var(--t5) * 1.25); }
     .roomy .card.shown .tr, .cosy .card.shown .tr { font-size: var(--t2); }
   }
 
@@ -417,7 +441,7 @@
   .js.fit1 .group .note { margin-bottom: .3rem; }
   .js.fit1 .nav { gap: .3rem; }
   .js.fit1 .nav button { padding: .25rem .6rem; }
-  .js.fit1 .nav .label { padding-top: .1rem; }
+  .js.fit1 .nav .label { margin-top: .2rem; padding-top: .35rem; }
   .js.fit1 .card { min-height: 12rem; }
   .js.fit1 .who { gap: .5rem; }
   /* Tighter: the pinned phrase is one line, and the menu names each group in the reader's
@@ -429,6 +453,8 @@
   .js.fit3 .group li { padding: .25rem 0; }
   .js.fit3 .tr { margin: 0; }
   .js.fit3 .group .ph.tgt, .js.fit3 .ours .ph.tgt { font-size: var(--t2); }
+  /* Rows this close have no room above the first line: play goes back to the middle. */
+  .js.fit3 .group li .play, .js.fit3 .card li .play { align-self: center; margin-top: 0; }
   .js.fit3 li .tr, .js.fit3 .group .ph.nat { font-size: var(--t1); line-height: 1.35; }
   .js.fit3 .nav { gap: .2rem; }
   .js.fit3 .nav button { min-height: 2.5rem; padding: .1rem .6rem; }
