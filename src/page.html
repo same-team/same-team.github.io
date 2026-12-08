@@ -87,6 +87,7 @@
   <nav class="nav" id="nav"></nav>
 
   <div class="kit">
+    <button type="button" class="chip" id="slow" data-slow aria-pressed="false">{{t:ui.slower}}</button>
     <button type="button" class="back" id="back">{{t:ui.all_groups}}</button>
 {{kit}}
   </div>
@@ -94,7 +95,7 @@
   <section class="practice" id="practice">
     <div>
       <div id="p-play">
-        <p class="prog"><span id="p-count"></span><span id="p-group"></span><span class="bar"><i id="p-bar"></i></span></p>
+        <p class="prog"><span id="p-count"></span><span id="p-group"></span><span class="bar"><i id="p-bar"></i></span><button type="button" class="chip" data-slow aria-pressed="false">{{t:ui.slower}}</button></p>
         <div class="card" aria-live="polite">
           <p class="p-prompt" id="p-prompt"></p>
           <p class="p-ask" id="p-ask">{{t:ui.say_it}}</p>

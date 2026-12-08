@@ -129,7 +129,8 @@ const shifts = page => page.evaluate(() => new Promise(done => {
       await touch(page, 'a group');
     }
     await flip(page, 'a phrase playing moves nothing', () => document.querySelector('.group.on li .play').click());
-    await flip(page, 'nor does playing it slowly', () => document.querySelector('.group.on li .slowly').click());
+    await flip(page, 'nor does choosing slower, or going back', () => document.querySelector('#slow').click());
+    await flip(page, 'slower, off', () => document.querySelector('#slow').click());
     await page.evaluate(() => document.querySelector('.group.on li .play').click());
     await flip(page, 'starring a phrase moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours');
     await flip(page, 'taking the star off moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours');
