@@ -667,4 +667,10 @@
   setOurs(starred, true);
   if (ourKey !== store.get('ours')) store.set('ours', ourKey);
   speak();
+
+  // Over the web, keep the page and its clips on the device, so the kit works with no connection.
+  // A copy opened from a folder has everything beside it already.
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
 })();

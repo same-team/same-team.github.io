@@ -49,6 +49,7 @@ Everything a language needs is in one file.
 | `src/kit.json` | The languages, the groups, their order, and which phrases belong to each. |
 | `src/page.html`, `src/style.css`, `src/boot.js`, `src/app.js` | The page's markup, styles and script. Nothing in them names a language. |
 | `tools/build.py` | Checks the packs and writes `index.html`, `review.html`, `PHRASES.md` and the table of languages in the README. Needs only Python 3. |
+| `src/sw.js`, `manifest.webmanifest` | What keeps the page and its clips on a device for use with no connection, and what lets it be added to a home screen. The build writes `sw.js` with the list of files and a version that changes when any of them does. |
 | `src/review.html`, `tools/apply_review.py` | The review sheet a native speaker fills in, and the tool that records what they return. |
 | `tools/generate_audio.py` | Remakes the Ukrainian clips that are out of date. `audio/uk/clips.json` records the text each clip was made from. |
 | `tests/` | Browser checks of the built page, and the README's screenshots. They need Node and Chrome. |
@@ -89,7 +90,7 @@ python3 tools/build.py --check
 cd tests && npm install && npm test
 ```
 
-`npm test` opens the built page in a local Chrome at eighteen window sizes, in both directions, and checks those rules. It makes no sound. `npm run shots` writes screenshots of the main states to `tests/out/` for a before and after. If your change alters how the page looks, run `npm run readme-images` to retake the README's pictures. If Chrome is not in a usual place, set `CHROME=/path/to/chrome`.
+`npm test` opens the built page in a local Chrome at eighteen window sizes, in both directions, and checks those rules, then checks that nothing moves when a control is touched and that the page works with no connection. It makes no sound. `npm run shots` writes screenshots of the main states to `tests/out/` for a before and after. If your change alters how the page looks, run `npm run readme-images` to retake the README's pictures. If Chrome is not in a usual place, set `CHROME=/path/to/chrome`.
 
 ## Licence
 

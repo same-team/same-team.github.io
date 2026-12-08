@@ -28,11 +28,12 @@ When people are flooded or stressed, recall drops, and many bilingual speakers f
 - **The form that fits.** Ukrainian verbs change with the gender of the speaker or the listener. Say who is speaking and to whom, and the page shows the right one.
 - **Our phrase.** Star one phrase as yours. It stays at the top, for the moment when nothing else will come.
 - **Practice.** See the meaning, say the phrase out loud, then check. New phrases come five at a time, and each comes back after a longer gap.
-- **One screen, and private.** Nothing scrolls, nothing is installed, and nothing leaves your browser. It also prints, and works without JavaScript.
+- **One screen, and private.** Nothing scrolls and nothing leaves your browser. It also prints, and works without JavaScript.
+- **Works with no connection.** After the first visit the page and every clip are kept on the device. Add it to your home screen and it opens like an app.
 
 ## Use it
 
-Open **[same-team.github.io](https://same-team.github.io/)** on your phone or computer. There is nothing to install and no account. It also works from a copy: download this repository and open `index.html`.
+Open **[same-team.github.io](https://same-team.github.io/)** on your phone or computer. There is no account, and nothing you have to install. It also works from a copy: download this repository and open `index.html`.
 
 1. Read the phrases together when things are calm.
 2. Star one as yours and practice it until it comes without thinking.

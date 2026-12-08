@@ -15,6 +15,8 @@
   h2 { font-size: 1.125rem; color: var(--act); margin: 2.25rem 0 0; }
   p { margin: 0; }
   .intro { margin-top: .5rem; color: var(--soft); }
+  .home { margin-bottom: .75rem; font-size: 1rem; }
+  .home a { color: var(--act); text-underline-offset: .15em; }
   label.pick { display: block; margin-top: 1rem; font-size: 1rem; color: var(--soft); }
   select, textarea { font: inherit; font-size: 1rem; color: inherit; background: transparent; width: 100%; border: 1px solid var(--edge); border-radius: 9px; padding: .6rem .75rem; }
   select { min-height: 2.75rem; margin-top: .3rem; }
@@ -43,6 +45,7 @@
 </head>
 <body>
 <main>
+  <p class="home"><a href="./" id="home"></a></p>
   <h1 id="title"></h1>
   <p class="intro" id="intro"></p>
   <label class="pick" for="lang" id="pick-label"></label>
@@ -100,6 +103,7 @@
     var pack = data[code], ui = pack.ui, sheet = $('sheet');
     document.documentElement.lang = code;
     $('lang').value = code;
+    $('home').textContent = ui.home;
     $('title').textContent = ui.title;
     $('intro').textContent = ui.intro;
     $('pick-label').textContent = ui.language;

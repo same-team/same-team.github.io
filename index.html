@@ -22,6 +22,9 @@
 <meta property="og:image:alt" content="Same Team. Words for making peace, for couples who speak different languages. A Ukrainian phrase and its English meaning.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Same Team">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23faefe9'/%3E%3Ccircle cx='12.5' cy='16' r='7' fill='none' stroke='%2396462a' stroke-width='2.6'/%3E%3Ccircle cx='19.5' cy='16' r='7' fill='none' stroke='%2396462a' stroke-width='2.6'/%3E%3C/svg%3E">
 <script>
 // Apply the saved choice before first paint, so nothing appears and then moves.
@@ -684,7 +687,7 @@
         <p><span class="t" data-l="uk" lang="uk">«Одна команда» — це мовний інструмент: слова для примирення двома мовами. Це інструмент, щоб берегти те, у що вкладаються обоє партнерів, а не спосіб когось контролювати чи втримувати. Любов живе не в тому, щоб ніколи не сваритися. Вона живе в умінні повертатися одне до одного.</span><span class="t" data-l="en" lang="en">Same Team is a language tool: the words for making peace, in two languages. This is a tool to protect what both partners invest in, not a way to control or hold anyone. Love does not live in never fighting. It lives in knowing how to come back together.</span></p>
       </div>
       <div class="pg">
-        <p><span class="t" data-l="uk" lang="uk">Прочитайте фрази разом, коли все спокійно. Позначте одну зірочкою як вашу і тренуйте її, доки вона не згадуватиметься сама. У важку мить скажіть її. Якщо комусь потрібна перерва, скажіть, коли повернетеся.</span><span class="t" data-l="en" lang="en">Read the phrases together when things are calm. Star one as yours and practice it until it comes without thinking. In a hard moment, say it. If one of you needs a break, say when you will come back.</span></p>
+        <p><span class="t" data-l="uk" lang="uk">Прочитайте фрази разом, коли все спокійно. Позначте одну зірочкою як вашу і тренуйте її, доки вона не згадуватиметься сама. У важку мить скажіть її. Якщо комусь потрібна перерва, скажіть, коли повернетеся. Після першого відкриття набір працює без інтернету.</span><span class="t" data-l="en" lang="en">Read the phrases together when things are calm. Star one as yours and practice it until it comes without thinking. In a hard moment, say it. If one of you needs a break, say when you will come back. Once it has been opened, the kit works without a connection.</span></p>
       </div>
       <div class="pg">
         <p><span class="t" data-l="uk" lang="uk">Коли людину переповнюють емоції або стрес, слова згадуються гірше, і багато двомовних людей переходять на рідну мову. Якщо слова вже є цією мовою, нікому не доведеться перекладати свої почуття у важку мить.</span><span class="t" data-l="en" lang="en">When people are flooded or stressed, recall often drops, and many bilingual speakers fall back to their first language. Having the words already in that language means no one has to translate their feelings in a hard moment.</span></p>
@@ -1381,6 +1384,12 @@
   setOurs(starred, true);
   if (ourKey !== store.get('ours')) store.set('ours', ourKey);
   speak();
+
+  // Over the web, keep the page and its clips on the device, so the kit works with no connection.
+  // A copy opened from a folder has everything beside it already.
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
 })();
 </script>
 </body>

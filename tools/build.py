@@ -419,6 +419,27 @@ def readme():
 
 
 outputs = {'index.html': page(), 'review.html': review(), 'PHRASES.md': phrases_md(), 'README.md': readme()}
+
+
+def worker():
+    """sw.js: the list of what to keep on the device, and a version that changes when any of it does."""
+    import hashlib
+    kept = ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest']
+    for folder, _, names in sorted(os.walk(os.path.join(ROOT, 'audio'))):
+        kept += [os.path.relpath(os.path.join(folder, n), ROOT).replace(os.sep, '/') for n in sorted(names) if n.endswith('.mp3')]
+    mark = hashlib.sha256()
+    for name in ('index.html', 'review.html'):
+        mark.update(outputs[name].encode('utf-8'))
+    for name in kept:
+        if not os.path.exists(os.path.join(ROOT, name)):
+            fail('%s is missing; the page keeps it for use without a connection' % name)
+        with open(os.path.join(ROOT, name), 'rb') as f:
+            mark.update(f.read())
+    files = ['./', 'index.html', 'review.html'] + kept
+    return read('src/sw.js').replace('{{version}}', mark.hexdigest()[:12]).replace('{{files}}', json.dumps(files, indent=1))
+
+
+outputs['sw.js'] = worker()
 # A text change can be written before its clip is remade, so stale audio stops only the check.
 audio_note = 'audio out of date (remake with tools/generate_audio.py):\n  ' + '\n  '.join(stale) if stale else ''
 if '--check' in sys.argv:

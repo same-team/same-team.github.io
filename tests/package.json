@@ -3,7 +3,7 @@
   "private": true,
   "description": "Browser checks for the built page. They need Node and a local Chrome or Chromium; the build itself needs only Python.",
   "scripts": {
-    "test": "node sweep.js && node flows.js && node still.js",
+    "test": "node sweep.js && node flows.js && node still.js && node offline.js",
     "shots": "node shots.js",
     "readme-images": "node readme.js"
   },

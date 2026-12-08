@@ -58,7 +58,7 @@ const out = path.join(ROOT, 'docs', 'images');
       </div>
       <div style="font-size:38px;font-weight:600;color:#2b1d19">For couples who speak different languages.</div>
     </div>`);
-  for (const [file, size] of [['apple-touch-icon.png', 180]]) {
+  for (const [file, size] of [['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]]) {
     await draw(file, size, size, `<div style="height:100%;display:grid;place-items:center">${rings(Math.round(size * 0.78))}</div>`);
   }
   await browser.close();
