@@ -38,7 +38,8 @@ function differ(except) {
   const was = window.__held, now = window.__snap(), out = [];
   let compared = 0;
   for (const key in was) {
-    if (!now[key] || (except && was[key].el.closest(except))) continue;
+    // An element that was replaced is judged by where its replacement sits.
+    if (!now[key] || (except && (was[key].el.closest(except) || now[key].el.closest(except)))) continue;
     compared++;
     if (was[key].box !== now[key].box) out.push(key + ' box ' + was[key].box + ' -> ' + now[key].box);
     else if (was[key].type !== now[key].type) out.push(key + ' type ' + was[key].type + ' -> ' + now[key].type);
