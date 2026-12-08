@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Same Team: review</title>
 <style>
+  :root { --down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2396857d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
+    --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4.5v15l13-7.5z'/%3E%3C/svg%3E"); }
   :root { --bg: #faefe9; --panel: #f3e0d6; --ink: #2b1d19; --soft: #6d574f; --line: #e7d3c8; --edge: #96857d; --act: #96462a; color-scheme: light dark; }
   @media (prefers-color-scheme: dark) { :root { --bg: #1d1513; --panel: #2a1e1a; --ink: #f6ebe5; --soft: #bfa99f; --line: #44352f; --edge: #71635d; --act: #f2aa88; } }
   * { box-sizing: border-box; }
@@ -19,7 +21,7 @@
   .home a { color: var(--act); text-underline-offset: .15em; }
   label.pick { display: block; margin-top: 1rem; font-size: 1rem; color: var(--soft); }
   select, textarea { font: inherit; font-size: 1rem; color: inherit; background: transparent; width: 100%; border: 1px solid var(--edge); border-radius: 9px; padding: .6rem .75rem; }
-  select { min-height: 2.75rem; margin-top: .3rem; }
+  select { min-height: 2.75rem; margin-top: .3rem; -webkit-appearance: none; appearance: none; padding-right: 2.5rem; background: transparent var(--down) no-repeat right .85rem center / .85rem; }
   textarea { display: none; margin-top: .5rem; min-height: 4.5rem; }
   .card { margin-top: .75rem; padding: 1rem; background: var(--panel); border-radius: 14px; }
   .said { font-size: 1.375rem; font-weight: 600; line-height: 1.3; }
@@ -28,12 +30,18 @@
   .form + .form { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
   .row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
   button { font: inherit; font-size: 1rem; color: var(--act); background: none; border: 1.5px solid var(--act); border-radius: 9px; min-height: 2.75rem; padding: 0 .9rem; cursor: pointer; }
-  .row button { flex: 1 1 8rem; line-height: 1.25; padding: .4rem .9rem; }
+  /* The two answers are quiet until one is chosen, so a card reads as a phrase with questions
+     under it and not as a wall of buttons. */
+  .row button { flex: 1 1 8rem; line-height: 1.25; padding: .4rem .9rem; border: 1px solid var(--edge); color: var(--ink); }
+  /* Hearing a voice is a round play button with the voice's name beside it, as on the main page. */
+  .row button.play { flex: none; display: inline-flex; align-items: center; gap: .6rem; padding: 0; border: 0; color: var(--soft); }
+  .row button.play { position: relative; }
+  .row button.play::before { content: ""; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1.5px solid var(--act); }
+  .row button.play::after { content: ""; position: absolute; left: 0; top: 50%; width: 2.75rem; height: 2.75rem; margin-top: -1.375rem; background: var(--act); -webkit-mask: var(--mark) center / .9rem no-repeat; mask: var(--mark) center / .9rem no-repeat; }
   .bar button { flex: none; }
   /* An answer that is chosen changes colour, never weight: a heavier label is a wider one. */
   button[aria-pressed="true"], button.main { background: var(--act); color: var(--bg); }
   button.main { font-weight: 600; }
-  button.play::before { content: "▶ "; }
   .voice { margin-top: .75rem; }
   .voice p { font-size: 1rem; color: var(--soft); }
   .wrong textarea { display: block; }

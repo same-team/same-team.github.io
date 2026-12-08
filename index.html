@@ -240,7 +240,8 @@
      otherwise each group carries it at the head of its play buttons. */
   .js.chosen .group .chip { display: none; }
   .chip[aria-pressed="true"] { background: var(--act); border-color: var(--act); color: var(--bg); }
-  .prog .chip { float: none; flex: none; margin-left: 0; }
+  /* Above a card it is a smaller thing, beside the count. */
+  .prog .chip { float: none; flex: none; margin-left: 0; min-height: 2rem; padding: 0 .7rem; }
 
   /* With scripts the page is one screen: nothing scrolls unless the window is too small to hold it. */
   .js body { height: 100vh; height: 100dvh; overflow: hidden; }
@@ -288,6 +289,8 @@
   .p-ask { margin-top: .5rem; font-size: var(--t1); color: var(--soft); }
   .card ul { margin: auto 0 0; border: 0; }
   .card li { border-top: 1px solid var(--line); margin-top: .75rem; padding: .75rem 0 0; }
+  /* The star follows the answer's words, as it does in a list. */
+  .card li > div { flex: 0 1 auto; }
   .js .card li .ph.nat { display: none; }
   /* Once the answer is showing, it is the thing to read: the meaning that prompted it steps
      back by colour alone, and keeps its size and weight, so it does not move as the answer arrives. */
@@ -302,7 +305,8 @@
   .p-done .btn { margin-top: 1rem; width: 100%; }
 
   /* About */
-  .about { color: var(--ink); background: var(--bg); border: 0; border-radius: 14px; padding: 1.5rem; width: calc(100% - 2rem); max-width: 38rem; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; font-size: var(--t1); }
+  /* A thin edge keeps the box apart from the page behind it, most of all on a dark screen. */
+  .about { color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem; width: calc(100% - 2rem); max-width: 38rem; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; font-size: var(--t1); }
   .about::backdrop { background: rgba(20, 12, 10, .55); }
   .about h2 { font-size: var(--t3); }
   .about p { margin-top: .75rem; }
@@ -334,7 +338,9 @@
     .about .pages p, .about .pg { break-inside: avoid; }
     .about .pg:first-child p:first-child { margin-top: 0; }
     .about .pages { margin-top: .75rem; }
-    .about .acts { grid-template-columns: 1fr; }
+    /* With every page showing, closing is a button of its own size at the end, not a bar across the box. */
+    .about .acts { grid-template-columns: 1fr; justify-items: end; }
+    .about .acts .btn.main { min-width: 12rem; }
     .about #about-prev, .about #about-next, .about #about-at { display: none; }
   }
   /* Wider still, and it is all in three columns, so it fits where letters run wide. */
@@ -342,7 +348,7 @@
     .about { max-width: 78rem; }
     .js .about .pages { columns: 3; }
   }
-  html:not(.js) .about { display: block; position: static; width: auto; max-width: none; max-height: none; margin: 2.5rem 0 0; padding: 0; color: var(--soft); }
+  html:not(.js) .about { display: block; position: static; border: 0; width: auto; max-width: none; max-height: none; margin: 2.5rem 0 0; padding: 0; color: var(--soft); }
 
   @media (hover: hover) {
     .play:hover:not(.playing), .chip:hover:not([aria-pressed="true"]), .seg button:hover:not([aria-pressed="true"]), .btn:hover:not(.main):not(.playing):not(:disabled), .nav button:hover { background: var(--panel); }
