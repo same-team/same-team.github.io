@@ -144,12 +144,14 @@
   .js[data-me="m"] [data-speaker="f"], .js[data-me="f"] [data-speaker="m"],
   .js[data-you="m"] [data-listener="f"], .js[data-you="f"] [data-listener="m"] { display: none; }
 
-  .tools { display: none; font-size: var(--t1); flex-wrap: wrap; gap: 0 1.25rem; }
-  .tools button { color: var(--soft); }
-  .js .tools { display: flex; }
+  .tools { display: none; font-size: var(--t1); line-height: 1.4; color: var(--soft); }
+  /* The link sits in the paragraph's own lines, so the last line is spaced like the rest. */
+  .tools button { color: var(--soft); padding: .1rem 0; }
+  .js .tools { display: block; }
   /* Whose work the groups follow, said on the page itself and not only in About. */
-  .by { display: none; margin-top: .35rem; font-size: var(--t1); line-height: 1.35; color: var(--soft); }
-  .credited .by { display: block; }
+  /* It leads into the link to About, as one short paragraph at the foot. */
+  .by { display: none; }
+  .credited .by { display: inline; }
 
   /* Our phrase */
   .js:not(.chosen) .ours, .js.editing .ours { display: none; }
@@ -165,7 +167,10 @@
   .ours li .ph.nat { font-size: var(--t1); }
   .ours .none { color: var(--soft); font-size: var(--t1); }
   .ours:not(.empty) .none { display: none; }
-  .ours.empty { background: none; outline: 1.5px dashed var(--edge); outline-offset: -1.5px; }
+  /* With nothing starred yet the box is one quiet line that says what it is for. */
+  .ours.empty { background: none; outline: 1.5px dashed var(--edge); outline-offset: -1.5px; padding: .6rem 1rem; }
+  .ours.empty h2 { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .ours .none { line-height: 1.4; }
 
   /* The groups. Without scripts they are one long page; with scripts, one shows at a time. */
   .group { border-top: 2px solid var(--ink); margin-top: 1.5rem; }
@@ -245,6 +250,8 @@
   .nav .tgt { font-weight: 600; }
   .nav [aria-current="true"] .tgt { color: var(--act); }
   .nav .nat { color: var(--soft); }
+  /* The last of an odd number takes the whole row, so no section ends beside a hole. */
+  .nav button.odd { grid-column: 1 / -1; }
   .nav .label { grid-column: 1 / -1; font-size: var(--t1); line-height: 1.3; color: var(--soft); padding-top: .3rem; }
 
   /* Phrases or practice */
@@ -365,7 +372,7 @@
     /* The settings sit at the foot of the screen, under the phrases, as they do on a wide screen. */
     .js.chosen:not(.editing) .side { display: contents; }
     .js.chosen:not(.editing) .body { order: 1; }
-    .js.chosen:not(.editing) .as, .js.chosen:not(.editing) .tools, .js.chosen:not(.editing) .by { order: 2; flex: none; }
+    .js.chosen:not(.editing) .as, .js.chosen:not(.editing) .tools { order: 2; flex: none; }
     .js.chosen:not(.editing) .as { margin-top: .5rem; }
     .js.chosen main { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
     /* On the smallest phones the way back shares a line with the group's name. */
@@ -385,6 +392,8 @@
   /* Wider: the controls on the left, the phrases in the rest. */
   @media (min-width: 44rem) {
     .js:not(.chosen) main { padding-top: 3rem; }
+    /* A first visit with room to spare sits a little above the middle of the window, not at its top. */
+    @media (min-height: 44rem) { .js:not(.chosen) main { justify-content: center; padding-bottom: 16vh; } .js:not(.chosen) .body { flex: none; } }
     .js.chosen main { max-width: 104rem; padding: 2rem; display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0 2.5rem; }
     .js.chosen .side { min-height: 0; overflow-y: auto; margin: -.5rem; padding: .5rem; display: flex; flex-direction: column; }
     .js.chosen header { display: block; }
@@ -414,6 +423,7 @@
     .js.chosen .view { margin-top: .5rem; }
     .js .tools { margin-top: .35rem; }
     .nav { grid-template-columns: repeat(3, 1fr); }
+    .nav button.odd { grid-column: auto; }
     .group ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
     .js.chosen.in .back { float: right; margin-left: 1rem; }
   }
@@ -421,6 +431,7 @@
   @media (min-width: 30rem) and (max-width: 43.99rem) and (max-height: 27.99rem) {
     .group ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
     .nav { grid-template-columns: repeat(3, 1fr); }
+    .nav button.odd { grid-column: auto; }
     .js.chosen.in .back { float: right; margin: 0 0 0 1rem; }
     .js.chosen:not(.editing) header, .js.chosen:not(.editing) .as { display: none; }
     .js.chosen .view { padding-top: .25rem; padding-bottom: calc(.25rem + env(safe-area-inset-bottom)); }
@@ -495,7 +506,7 @@
     .js .side, .js .body { overflow: visible !important; margin: 0; padding: 0; }
     .js .kit, .js .group, .js .part { display: block !important; }
     .js .group { margin-top: 1.5rem; }
-    .who, .as, .by, .play, .chip, .pin, .tools, .toast, .about, .none, .view, .practice, .nav, .back, .next { display: none !important; }
+    .who, .as, .play, .chip, .pin, .tools, .toast, .about, .none, .view, .practice, .nav, .back, .next { display: none !important; }
     .ours { background: none; padding: 0; }
     .ours.empty { display: none; }
     .js.chosen .lead { display: block !important; }
@@ -547,14 +558,13 @@
 
   <section class="ours empty">
     <h2><span class="x" data-l="uk" lang="uk">Наша фраза</span><span class="x" data-l="en" lang="en">Our phrase</span></h2>
-    <p class="none"><span class="t" data-l="uk" lang="uk">Поки нічого. Натисніть зірочку біля фрази, щоб зберегти її тут.</span><span class="t" data-l="en" lang="en">None yet. Tap the star beside a phrase to keep it here.</span></p>
+    <p class="none"><span class="t" data-l="uk" lang="uk">Наша фраза: натисніть зірочку біля фрази, щоб зберегти її тут.</span><span class="t" data-l="en" lang="en">Our phrase: tap the star beside one to keep it here.</span></p>
     <ul id="ours"></ul>
   </section>
 
   <p class="as"><span id="as"></span><button type="button" id="change"><span class="t" data-l="uk" lang="uk">Змінити</span><span class="t" data-l="en" lang="en">Change</span></button></p>
 
-  <p class="tools"><button type="button" id="about-open"><span class="t" data-l="uk" lang="uk">Про цей набір</span><span class="t" data-l="en" lang="en">About this kit</span></button></p>
-  <p class="by"><span class="t" data-l="uk" lang="uk">Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.</span><span class="t" data-l="en" lang="en">The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.</span></p>
+  <p class="tools"><span class="by"><span class="t" data-l="uk" lang="uk">Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.</span><span class="t" data-l="en" lang="en">The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.</span> </span><button type="button" id="about-open"><span class="t" data-l="uk" lang="uk">Про цей набір</span><span class="t" data-l="en" lang="en">About this kit</span></button></p>
   </div>
 
   <div class="body">
@@ -677,7 +687,7 @@
       </div>
       <div class="p-done" id="p-done" hidden>
         <p><span class="t" data-l="uk" lang="uk">На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.</span><span class="t" data-l="en" lang="en">That is all for today. Each phrase comes back after a longer gap than the last.</span></p>
-        <button type="button" class="btn" id="p-more" hidden><span class="t" data-l="uk" lang="uk">Вивчити ще нові фрази</span><span class="t" data-l="en" lang="en">Learn more new phrases</span></button>
+        <button type="button" class="btn main" id="p-more" hidden><span class="t" data-l="uk" lang="uk">Вивчити ще нові фрази</span><span class="t" data-l="en" lang="en">Learn more new phrases</span></button>
         <button type="button" class="btn" id="p-all"><span class="t" data-l="uk" lang="uk">Повторити всі ще раз</span><span class="t" data-l="en" lang="en">Practice all of them again</span></button>
       </div>
     </div>
@@ -722,7 +732,7 @@
     <form method="dialog" class="acts"><button type="button" class="btn" id="about-prev"></button><span id="about-at"></span><button type="button" class="btn" id="about-next"></button><button class="btn main"><span class="t" data-l="uk" lang="uk">Закрити</span><span class="t" data-l="en" lang="en">Close</span></button></form>
 </dialog>
 
-<script type="application/json" id="packs">{"uk": {"name": "Українська", "title": "Одна команда", "audio": {"kind": "clips", "review": "machine draft", "reviewed": {}}, "ui": {"lead": "Слова для примирення. Кожен вчить їх мовою іншого, на той час, коли важко думати.", "credit": "Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.", "draft": "Деякі переклади тут — чернетки, які ще не перевірив носій мови.", "help_check": "Допоможіть перевірити.", "i_am": "Я", "me_f": "жінка", "me_m": "чоловік", "speaking_to": "звертаюся до", "you_f": "жінки", "you_m": "чоловіка", "hint": "Деякі слова змінюються залежно від того, хто говорить і до кого.", "start": "Показати фрази", "done": "Готово", "change": "Змінити", "none_yet": "Поки нічого. Натисніть зірочку біля фрази, щоб зберегти її тут.", "phrases": "Фрази", "practice": "Тренування", "about": "Про цей набір", "all_groups": "Усі групи", "say_it": "Скажіть це вголос, а потім перевірте.", "hear_first": "Спершу послухати", "show_answer": "Показати відповідь", "again": "Ще раз", "got_it": "Знаю", "all_done": "На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.", "practice_all": "Повторити всі ще раз", "more_new": "Вивчити ще нові фрази", "close": "Закрити", "play": "Відтворити: ", "slower": "Повільніше", "pin": "Наша фраза: ", "view": "Фрази або тренування", "groups": "Групи", "noaudio": "Запис не відтворився. Перевірте з’єднання і спробуйте ще раз.", "due": "на сьогодні", "back": "Назад", "next": "Далі", "who_legend": "Хто говорить?", "i_speak": "Моя мова", "i_learn": "Мова коханої людини", "about_title": "Про цей набір", "as_mm": "Чоловік звертається до чоловіка.", "as_mf": "Чоловік звертається до жінки.", "as_fm": "Жінка звертається до чоловіка.", "as_ff": "Жінка звертається до жінки."}}, "en": {"name": "English", "title": "Same Team", "audio": {"kind": "device", "locale": "en-US"}, "ui": {"lead": "Words for making peace. Each of you learns them in the other’s language, for when it is hard to think.", "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.", "draft": "Some of the translations here are drafts that no native speaker has checked yet.", "help_check": "Help check them.", "i_am": "I am", "me_f": "a woman", "me_m": "a man", "speaking_to": "speaking to", "you_f": "a woman", "you_m": "a man", "hint": "Some words change with who is speaking and who is listening.", "start": "Show the phrases", "done": "Done", "change": "Change", "none_yet": "None yet. Tap the star beside a phrase to keep it here.", "phrases": "Phrases", "practice": "Practice", "about": "About this kit", "all_groups": "All groups", "say_it": "Say it out loud, then check.", "hear_first": "Hear it first", "show_answer": "Show answer", "again": "Again", "got_it": "Got it", "all_done": "That is all for today. Each phrase comes back after a longer gap than the last.", "practice_all": "Practice all of them again", "more_new": "Learn more new phrases", "close": "Close", "play": "Play: ", "slower": "Slower", "pin": "Our phrase: ", "view": "Phrases or practice", "groups": "Groups", "noaudio": "That clip did not play. Check your connection and try again.", "due": "to practice today", "back": "Back", "next": "Next", "who_legend": "Who is speaking?", "i_speak": "My language", "i_learn": "My partner’s language", "about_title": "About this kit", "as_mm": "A man speaking to a man.", "as_mf": "A man speaking to a woman.", "as_fm": "A woman speaking to a man.", "as_ff": "A woman speaking to a woman."}}}</script>
+<script type="application/json" id="packs">{"uk": {"name": "Українська", "title": "Одна команда", "audio": {"kind": "clips", "review": "machine draft", "reviewed": {}}, "ui": {"lead": "Слова для примирення. Кожен вчить їх мовою іншого, на той час, коли важко думати.", "credit": "Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.", "draft": "Деякі переклади тут — чернетки, які ще не перевірив носій мови.", "help_check": "Допоможіть перевірити.", "i_am": "Я", "me_f": "жінка", "me_m": "чоловік", "speaking_to": "звертаюся до", "you_f": "жінки", "you_m": "чоловіка", "hint": "Деякі слова змінюються залежно від того, хто говорить і до кого.", "start": "Показати фрази", "done": "Готово", "change": "Змінити", "none_yet": "Наша фраза: натисніть зірочку біля фрази, щоб зберегти її тут.", "phrases": "Фрази", "practice": "Тренування", "about": "Про цей набір", "all_groups": "Усі групи", "say_it": "Скажіть це вголос, а потім перевірте.", "hear_first": "Спершу послухати", "show_answer": "Показати відповідь", "again": "Ще раз", "got_it": "Знаю", "all_done": "На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.", "practice_all": "Повторити всі ще раз", "more_new": "Вивчити ще нові фрази", "close": "Закрити", "play": "Відтворити: ", "slower": "Повільніше", "pin": "Наша фраза: ", "view": "Фрази або тренування", "groups": "Групи", "noaudio": "Запис не відтворився. Перевірте з’єднання і спробуйте ще раз.", "due": "на сьогодні", "back": "Назад", "next": "Далі", "who_legend": "Хто говорить?", "i_speak": "Моя мова", "i_learn": "Мова коханої людини", "about_title": "Про цей набір", "as_mm": "Чоловік звертається до чоловіка.", "as_mf": "Чоловік звертається до жінки.", "as_fm": "Жінка звертається до чоловіка.", "as_ff": "Жінка звертається до жінки."}}, "en": {"name": "English", "title": "Same Team", "audio": {"kind": "device", "locale": "en-US"}, "ui": {"lead": "Words for making peace. Each of you learns them in the other’s language, for when it is hard to think.", "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.", "draft": "Some of the translations here are drafts that no native speaker has checked yet.", "help_check": "Help check them.", "i_am": "I am", "me_f": "a woman", "me_m": "a man", "speaking_to": "speaking to", "you_f": "a woman", "you_m": "a man", "hint": "Some words change with who is speaking and who is listening.", "start": "Show the phrases", "done": "Done", "change": "Change", "none_yet": "Our phrase: tap the star beside one to keep it here.", "phrases": "Phrases", "practice": "Practice", "about": "About this kit", "all_groups": "All groups", "say_it": "Say it out loud, then check.", "hear_first": "Hear it first", "show_answer": "Show answer", "again": "Again", "got_it": "Got it", "all_done": "That is all for today. Each phrase comes back after a longer gap than the last.", "practice_all": "Practice all of them again", "more_new": "Learn more new phrases", "close": "Close", "play": "Play: ", "slower": "Slower", "pin": "Our phrase: ", "view": "Phrases or practice", "groups": "Groups", "noaudio": "That clip did not play. Check your connection and try again.", "due": "to practice today", "back": "Back", "next": "Next", "who_legend": "Who is speaking?", "i_speak": "My language", "i_learn": "My partner’s language", "about_title": "About this kit", "as_mm": "A man speaking to a man.", "as_mf": "A man speaking to a woman.", "as_fm": "A woman speaking to a man.", "as_ff": "A woman speaking to a woman."}}}</script>
 <script>
 (function () {
   var root = document.documentElement;
@@ -1011,6 +1021,11 @@
     [].forEach.call(g.querySelectorAll('h2 .x'), function (name) { b.appendChild(name.cloneNode(true)); });
     b.addEventListener('click', function () { pick(g, true); $('back').focus(); });
     nav.appendChild(b);
+  });
+  // In each part of the menu, the last of an odd number of groups is marked, to take a row of its own.
+  [false, true].forEach(function (step) {
+    var part = groups.filter(function (g) { return g.hasAttribute('data-step') === step; });
+    if (part.length % 2) part[part.length - 1].button.classList.add('odd');
   });
   function showGroup(g) {
     groups.forEach(function (other) {

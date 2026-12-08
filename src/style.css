@@ -83,12 +83,14 @@
   .js[data-me="m"] [data-speaker="f"], .js[data-me="f"] [data-speaker="m"],
   .js[data-you="m"] [data-listener="f"], .js[data-you="f"] [data-listener="m"] { display: none; }
 
-  .tools { display: none; font-size: var(--t1); flex-wrap: wrap; gap: 0 1.25rem; }
-  .tools button { color: var(--soft); }
-  .js .tools { display: flex; }
+  .tools { display: none; font-size: var(--t1); line-height: 1.4; color: var(--soft); }
+  /* The link sits in the paragraph's own lines, so the last line is spaced like the rest. */
+  .tools button { color: var(--soft); padding: .1rem 0; }
+  .js .tools { display: block; }
   /* Whose work the groups follow, said on the page itself and not only in About. */
-  .by { display: none; margin-top: .35rem; font-size: var(--t1); line-height: 1.35; color: var(--soft); }
-  .credited .by { display: block; }
+  /* It leads into the link to About, as one short paragraph at the foot. */
+  .by { display: none; }
+  .credited .by { display: inline; }
 
   /* Our phrase */
   .js:not(.chosen) .ours, .js.editing .ours { display: none; }
@@ -104,7 +106,10 @@
   .ours li .ph.nat { font-size: var(--t1); }
   .ours .none { color: var(--soft); font-size: var(--t1); }
   .ours:not(.empty) .none { display: none; }
-  .ours.empty { background: none; outline: 1.5px dashed var(--edge); outline-offset: -1.5px; }
+  /* With nothing starred yet the box is one quiet line that says what it is for. */
+  .ours.empty { background: none; outline: 1.5px dashed var(--edge); outline-offset: -1.5px; padding: .6rem 1rem; }
+  .ours.empty h2 { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .ours .none { line-height: 1.4; }
 
   /* The groups. Without scripts they are one long page; with scripts, one shows at a time. */
   .group { border-top: 2px solid var(--ink); margin-top: 1.5rem; }
@@ -184,6 +189,8 @@
   .nav .tgt { font-weight: 600; }
   .nav [aria-current="true"] .tgt { color: var(--act); }
   .nav .nat { color: var(--soft); }
+  /* The last of an odd number takes the whole row, so no section ends beside a hole. */
+  .nav button.odd { grid-column: 1 / -1; }
   .nav .label { grid-column: 1 / -1; font-size: var(--t1); line-height: 1.3; color: var(--soft); padding-top: .3rem; }
 
   /* Phrases or practice */
@@ -304,7 +311,7 @@
     /* The settings sit at the foot of the screen, under the phrases, as they do on a wide screen. */
     .js.chosen:not(.editing) .side { display: contents; }
     .js.chosen:not(.editing) .body { order: 1; }
-    .js.chosen:not(.editing) .as, .js.chosen:not(.editing) .tools, .js.chosen:not(.editing) .by { order: 2; flex: none; }
+    .js.chosen:not(.editing) .as, .js.chosen:not(.editing) .tools { order: 2; flex: none; }
     .js.chosen:not(.editing) .as { margin-top: .5rem; }
     .js.chosen main { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
     /* On the smallest phones the way back shares a line with the group's name. */
@@ -324,6 +331,8 @@
   /* Wider: the controls on the left, the phrases in the rest. */
   @media (min-width: 44rem) {
     .js:not(.chosen) main { padding-top: 3rem; }
+    /* A first visit with room to spare sits a little above the middle of the window, not at its top. */
+    @media (min-height: 44rem) { .js:not(.chosen) main { justify-content: center; padding-bottom: 16vh; } .js:not(.chosen) .body { flex: none; } }
     .js.chosen main { max-width: 104rem; padding: 2rem; display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0 2.5rem; }
     .js.chosen .side { min-height: 0; overflow-y: auto; margin: -.5rem; padding: .5rem; display: flex; flex-direction: column; }
     .js.chosen header { display: block; }
@@ -353,6 +362,7 @@
     .js.chosen .view { margin-top: .5rem; }
     .js .tools { margin-top: .35rem; }
     .nav { grid-template-columns: repeat(3, 1fr); }
+    .nav button.odd { grid-column: auto; }
     .group ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
     .js.chosen.in .back { float: right; margin-left: 1rem; }
   }
@@ -360,6 +370,7 @@
   @media (min-width: 30rem) and (max-width: 43.99rem) and (max-height: 27.99rem) {
     .group ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
     .nav { grid-template-columns: repeat(3, 1fr); }
+    .nav button.odd { grid-column: auto; }
     .js.chosen.in .back { float: right; margin: 0 0 0 1rem; }
     .js.chosen:not(.editing) header, .js.chosen:not(.editing) .as { display: none; }
     .js.chosen .view { padding-top: .25rem; padding-bottom: calc(.25rem + env(safe-area-inset-bottom)); }
@@ -434,7 +445,7 @@
     .js .side, .js .body { overflow: visible !important; margin: 0; padding: 0; }
     .js .kit, .js .group, .js .part { display: block !important; }
     .js .group { margin-top: 1.5rem; }
-    .who, .as, .by, .play, .chip, .pin, .tools, .toast, .about, .none, .view, .practice, .nav, .back, .next { display: none !important; }
+    .who, .as, .play, .chip, .pin, .tools, .toast, .about, .none, .view, .practice, .nav, .back, .next { display: none !important; }
     .ours { background: none; padding: 0; }
     .ours.empty { display: none; }
     .js.chosen .lead { display: block !important; }

@@ -286,6 +286,11 @@
     b.addEventListener('click', function () { pick(g, true); $('back').focus(); });
     nav.appendChild(b);
   });
+  // In each part of the menu, the last of an odd number of groups is marked, to take a row of its own.
+  [false, true].forEach(function (step) {
+    var part = groups.filter(function (g) { return g.hasAttribute('data-step') === step; });
+    if (part.length % 2) part[part.length - 1].button.classList.add('odd');
+  });
   function showGroup(g) {
     groups.forEach(function (other) {
       other.classList.toggle('on', other === g);
