@@ -438,6 +438,7 @@
   function describe() {
     var me = root.dataset.me, you = root.dataset.you;
     $('as').textContent = me && you ? t('as_' + me + you) : '';
+    all('[data-slow]').forEach(function (b) { b.setAttribute('aria-label', t('slower')); b.title = t('slower'); });
     $('view').setAttribute('aria-label', t('view'));
     $('practice').setAttribute('aria-label', t('practice'));
     nav.setAttribute('aria-label', t('groups'));

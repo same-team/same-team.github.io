@@ -3,6 +3,7 @@
 //   - no line mixes two languages' scripts
 //   - a gendered phrase shows exactly the form that fits the speaker and the listener
 //   - no control is off screen, and the script throws no errors
+// Every size is then checked again with wider letters, as another system's fonts would set them.
 // Usage: node sweep.js
 const { kit, launch, open, mixedLines } = require('./lib');
 
@@ -16,9 +17,9 @@ const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(
 (async () => {
   const browser = await launch();
   let failures = 0;
-  for (const [w, h] of sizes) for (const [ui, learn] of pairs) {
+  for (const wide of [false, true]) for (const [w, h] of sizes) for (const [ui, learn] of pairs) {
     if (only && (only[0] !== w || only[1] !== h)) continue;
-    const page = await open(browser, { w, h, ls: { ui, learn, me: 'f', you: 'm', ours: kit.groups[kit.groups.length - 1].phrases.slice(-1)[0] } });
+    const page = await open(browser, { w, h, wide, ls: { ui, learn, me: 'f', you: 'm', ours: kit.groups[kit.groups.length - 1].phrases.slice(-1)[0] } });
     const found = await page.evaluate(async (mixedSource) => {
       const mixed = new Function('return (' + mixedSource + ')()');
       const out = [], root = document.documentElement, q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)];
@@ -57,12 +58,13 @@ const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(
     }, mixedLines.toString());
     const bad = found.filter(([kind]) => !(kind === 'scrolls' && tooSmall(w, h))).concat(page.errors.map(e => ['error', e]));
     const scrolls = found.filter(([kind]) => kind === 'scrolls').length;
-    if (bad.length) { failures += bad.length; console.log(`FAIL ${w}x${h} ${ui}>${learn}`); bad.slice(0, 6).forEach(([kind, what]) => console.log(`     ${kind}: ${what}`)); }
-    else if (scrolls) console.log(`     ${w}x${h} ${ui}>${learn}: ${scrolls} states scroll (allowed: window too small)`);
+    const note = wide ? ' (wider letters)' : '';
+    if (bad.length) { failures += bad.length; console.log(`FAIL ${w}x${h} ${ui}>${learn}${note}`); bad.slice(0, 6).forEach(([kind, what]) => console.log(`     ${kind}: ${what}`)); }
+    else if (scrolls) console.log(`     ${w}x${h} ${ui}>${learn}${note}: ${scrolls} states scroll (allowed: window too small)`);
     if (process.env.SHOW && scrolls) found.filter(([kind]) => kind === 'scrolls').forEach(([, what]) => console.log('        ' + what));
     await page.done();
   }
   await browser.close();
-  console.log(failures ? `sweep: ${failures} failures` : `sweep: ${sizes.length} sizes x ${pairs.length} language pairs hold`);
+  console.log(failures ? `sweep: ${failures} failures` : `sweep: ${sizes.length} sizes x ${pairs.length} language pairs hold, and again with wider letters`);
   process.exit(failures ? 1 : 0);
 })();

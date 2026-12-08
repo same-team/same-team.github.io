@@ -26,7 +26,9 @@ async function launch({ playback = false } = {}) {
 }
 
 // A fresh visitor with these saved choices, at this window size.
-async function open(browser, { w, h, dpr = 1, ls = {}, dark = false, nojs = false, print = false, file = 'index.html' } = {}) {
+// `wide` stands in for a system whose letters run wider than this one's (Linux, where the same
+// checks run on every push): text that only just fits here will not fit there.
+async function open(browser, { w, h, dpr = 1, ls = {}, dark = false, nojs = false, print = false, file = 'index.html', wide = false } = {}) {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
   page.errors = [];
@@ -38,6 +40,11 @@ async function open(browser, { w, h, dpr = 1, ls = {}, dark = false, nojs = fals
   if (browser.silent) await page.evaluateOnNewDocument(() => {
     HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
     if (window.speechSynthesis) speechSynthesis.speak = function () {};
+  });
+  if (wide) await page.evaluateOnNewDocument(() => {
+    const style = document.createElement('style');
+    style.textContent = 'body, button, select { letter-spacing: .06em !important; }';
+    new MutationObserver((_, seen) => { if (document.head) { document.head.appendChild(style); seen.disconnect(); } }).observe(document, { childList: true, subtree: true });
   });
   await page.evaluateOnNewDocument(saved => {
     if (sessionStorage.getItem('seeded')) return;

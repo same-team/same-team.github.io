@@ -233,8 +233,9 @@
   }
   .play svg { width: .9rem; height: .9rem; fill: currentColor; }
   .play.playing, .btn.playing { background: var(--act); color: var(--bg); }
-  /* Slower: one small switch at the head of the phrases, for all of them. */
-  .chip { display: none; float: right; align-items: center; gap: .4rem; min-height: 2.75rem; margin-left: 1rem; padding: 0 .9rem; border: 1px solid var(--edge); border-radius: 2rem; font-size: var(--t1); color: var(--soft); }
+  /* Slower: one small switch at the head of the phrases, for all of them. It names the pace
+     (0.75×), which is short enough to share a line with a group's name on the narrowest phone. */
+  .chip { display: none; float: right; align-items: center; gap: .4rem; min-height: 2.25rem; margin-left: .75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: 2rem; font-size: var(--t1); color: var(--soft); font-variant-numeric: tabular-nums; }
   .js.chosen .chip { display: flex; }
   /* The play mark says what it slows. */
   .chip::before { content: ""; width: .6rem; height: .6rem; background: currentColor; -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat; }
@@ -243,7 +244,7 @@
   .js.chosen .group .chip { display: none; }
   .chip[aria-pressed="true"] { background: var(--act); border-color: var(--act); color: var(--bg); }
   /* Above a card it is a smaller thing, beside the count. */
-  .prog .chip { float: none; flex: none; margin-left: 0; min-height: 2rem; padding: 0 .7rem; }
+  .prog .chip { float: none; flex: none; margin-left: 0; min-height: 2rem; }
 
   /* With scripts the page is one screen: nothing scrolls unless the window is too small to hold it. */
   .js body { height: 100vh; height: 100dvh; overflow: hidden; }
@@ -353,15 +354,15 @@
   html:not(.js) .about { display: block; position: static; border: 0; width: auto; max-width: none; max-height: none; margin: 2.5rem 0 0; padding: 0; color: var(--soft); }
 
   @media (hover: hover) {
-    .play:hover:not(.playing), .chip:hover:not([aria-pressed="true"]), .seg button:hover:not([aria-pressed="true"]), .btn:hover:not(.main):not(.playing):not(:disabled), .nav button:hover { background: var(--panel); }
+    .play:hover:not(.playing), .back:hover, .chip:hover:not([aria-pressed="true"]), .seg button:hover:not([aria-pressed="true"]), .btn:hover:not(.main):not(.playing):not(:disabled), .nav button:hover { background: var(--panel); }
     .pin:hover { color: var(--act); }
     .as button:hover, .tools button:hover, .back:hover, .next button:hover { text-decoration-thickness: 2px; }
     .btn.main:hover { filter: brightness(1.08); }
   }
-  .play:active, .pin:active { transform: scale(.94); }
+  .play:active, .pin:active, .back:active { transform: scale(.94); }
   .btn:active:not(:disabled), .seg button:active, .nav button:active { transform: scale(.985); }
   @media (prefers-reduced-motion: no-preference) {
-    .play, .chip, .btn, .seg button, .nav button, .pin { transition: background .15s, color .15s, transform .1s; }
+    .play, .chip, .back, .btn, .seg button, .nav button, .pin { transition: background .15s, color .15s, transform .1s; }
     /* The one authored moment: the answer arriving. It starts visible, so nothing waits on it. */
     .card li { animation: arrive .32s cubic-bezier(.16, 1, .3, 1); }
     .toast { animation: arrive .2s cubic-bezier(.16, 1, .3, 1); }
@@ -378,7 +379,15 @@
   @media (max-width: 43.99rem), (max-width: 71.99rem) and (max-height: 51.99rem) {
     .js.in .nav, .js:not(.in) .kit { display: none; }
     .js.in .by { display: none; }
-    .js.chosen.in .back { display: inline-flex; align-items: center; min-height: 2.75rem; margin-bottom: .35rem; }
+    /* A group's top line: the way back, its name, and the pace. The way back is the chevron alone,
+       on the same axis as the play buttons under it; its words are kept for a screen reader. The
+       name, the notes and the phrases then share one left edge beside that column of controls. */
+    .js.chosen.in .back { display: grid; place-items: center; float: left; width: 2.75rem; height: 2.75rem; margin: 0 .75rem 0 0; padding: 0; border-radius: 50%; text-decoration: none; }
+    .back .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .back::before { width: 1.15em; height: 1.15em; margin: 0; }
+    .js.chosen .kit > .chip { margin-top: .25rem; }
+    .js.in .group h2 { min-height: 2.75rem; align-content: center; }
+    .js.in .group .note, .js.in .group .next { margin-left: 3.5rem; }
   }
   /* Otherwise the menu stays in view and marks the group that is showing. */
   @media (min-width: 72rem), (min-width: 44rem) and (min-height: 52rem) {
@@ -401,8 +410,6 @@
     .js.chosen:not(.editing) .as, .js.chosen:not(.editing) .tools { order: 2; flex: none; }
     .js.chosen:not(.editing) .as { margin-top: .5rem; }
     .js.chosen main { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
-    /* On the smallest phones the way back shares a line with the group's name. */
-    .js.fit3.chosen.in .back { float: right; margin: 0 0 0 1rem; }
     .js.fit3.chosen.in .tools, .js.fit3.chosen.in .group .note { display: none; }
     .toast { bottom: calc(5rem + env(safe-area-inset-bottom)); }
     .js.chosen .view {
@@ -453,14 +460,12 @@
     .nav { grid-template-columns: repeat(3, 1fr); }
     .nav button.odd { grid-column: auto; }
     .group ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
-    .js.chosen.in .back { float: right; margin-left: 1rem; }
   }
   /* A small phone on its side: the phrases in two columns, the menu in three. */
   @media (min-width: 30rem) and (max-width: 43.99rem) and (max-height: 27.99rem) {
     .group ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
     .nav { grid-template-columns: repeat(3, 1fr); }
     .nav button.odd { grid-column: auto; }
-    .js.chosen.in .back { float: right; margin: 0 0 0 1rem; }
     .js.chosen:not(.editing) header, .js.chosen:not(.editing) .as { display: none; }
     .js.chosen .view { padding-top: .25rem; padding-bottom: calc(.25rem + env(safe-area-inset-bottom)); }
     .js.chosen main { max-width: none; padding-top: .5rem; padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); }
@@ -472,7 +477,7 @@
   /* Widest: menu and group side by side, and the phrases large enough to read together. */
   @media (min-width: 72rem) {
     .js.chosen:not([data-view="practice"]) .body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 2.5rem; align-items: start; }
-    .nav { grid-template-columns: 1fr; margin: 0; gap: .15rem; }
+    .nav, .js.chosen.fit1 .nav, .js.chosen.fit3 .nav { grid-template-columns: 1fr; margin: 0; gap: .15rem; }
     .nav button { border-color: transparent; }
     .nav .label { margin: .7rem 0 0 calc(.75rem + 1px); padding: .8rem 0 .2rem; }
     .kit { max-width: 46rem; }
@@ -532,7 +537,6 @@
   .js.fit3 .p-prompt { font-size: var(--t2); }
   .js.fit3 .card.shown li .ph.tgt { font-size: var(--t3); }
   .js.fit3 .btn { min-height: 2.75rem; }
-  .js.fit3 .back { min-height: 2.5rem; }
 
   @media print {
     /* Paper is light, whatever the screen is set to. */
@@ -608,12 +612,12 @@
   <nav class="nav" id="nav"></nav>
 
   <div class="kit">
-    <button type="button" class="chip" id="slow" data-slow aria-pressed="false"><span class="t" data-l="uk" lang="uk">Повільніше</span><span class="t" data-l="en" lang="en">Slower</span></button>
+    <button type="button" class="chip" id="slow" data-slow aria-pressed="false">0.75×</button>
     <button type="button" class="back" id="back"><span class="t" data-l="uk" lang="uk">Усі групи</span><span class="t" data-l="en" lang="en">All groups</span></button>
     <section class="group" id="feel">
       <h2><span class="x" data-l="uk" lang="uk">Я відчуваю</span><span class="x" data-l="en" lang="en">I feel</span></h2>
       <p class="note"><span class="t" data-l="uk" lang="uk">Ти завжди можеш сказати, коли щось було не так. Тебе мають почути.</span><span class="t" data-l="en" lang="en">You can always say when something did not feel right. That should be heard.</span></p>
-      <button type="button" class="chip" data-slow aria-pressed="false"><span class="t" data-l="uk" lang="uk">Повільніше</span><span class="t" data-l="en" lang="en">Slower</span></button>
+      <button type="button" class="chip" data-slow aria-pressed="false">0.75×</button>
       <ul>
         <li data-id="i-feel-hurt"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-feel-hurt" data-pace="232412324230">Мені боляче.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23241232242230">Mení bolyáche.</p><p class="x ph" data-l="en" lang="en">I feel hurt.</p></div></li>
         <li data-id="i-am-sad"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-am-sad" data-pace="23241242230">Мені сумно.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23241242230">Mení súmno.</p><p class="x ph" data-l="en" lang="en">I’m sad.</p></div></li>
@@ -623,7 +627,7 @@
     <section class="group" id="sorry">
       <h2><span class="x" data-l="uk" lang="uk">Вибач</span><span class="x" data-l="en" lang="en">Sorry</span></h2>
       <p class="note"><span class="t" data-l="uk" lang="uk">Сказати, за що просиш вибачення. Без «але».</span><span class="t" data-l="en" lang="en">Say what you are sorry for. Leave out the “but”.</span></p>
-      <button type="button" class="chip" data-slow aria-pressed="false"><span class="t" data-l="uk" lang="uk">Повільніше</span><span class="t" data-l="en" lang="en">Slower</span></button>
+      <button type="button" class="chip" data-slow aria-pressed="false">0.75×</button>
       <ul>
         <li data-id="i-was-wrong"><div><p class="x ph" data-l="uk" lang="uk" data-speaker="f" data-clip="i-was-wrong" data-pace="2423251312324123224230">Вибач, я була неправа.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-speaker="f" data-pace="242322512312324123224230">Výbach, ya bulá nepráva.</p><p class="x ph" data-l="uk" lang="uk" data-speaker="m" data-clip="i-was-wrong" data-pace="2423251312321232242320">Вибач, я був неправий.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-speaker="m" data-pace="242322512312321232242230">Výbach, ya buv neprávyi.</p><p class="x ph" data-l="en" lang="en">I’m sorry, I was wrong.</p></div></li>
         <li data-id="forgive-me-for-hurting-you"><div><p class="x ph" data-l="uk" lang="uk" data-speaker="f" data-clip="forgive-me-for-hurting-you" data-pace="2232425123122324231232412324230">Пробач, що зробила тобі боляче.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-speaker="f" data-pace="2232422512222312232423123241232242230">Probách, shcho zrobýla tobí bolyáche.</p><p class="x ph" data-l="uk" lang="uk" data-speaker="m" data-clip="forgive-me-for-hurting-you" data-pace="223242512312232421232412324230">Пробач, що зробив тобі боляче.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-speaker="m" data-pace="223242251222231223242123241232242230">Probách, shcho zrobýv tobí bolyáche.</p><p class="x ph" data-l="en" lang="en">I’m sorry I hurt you.</p></div></li>
@@ -633,7 +637,7 @@
     <section class="group" id="yes">
       <h2><span class="x" data-l="uk" lang="uk">Дійти згоди</span><span class="x" data-l="en" lang="en">Finding agreement</span></h2>
       <p class="note"><span class="t" data-l="uk" lang="uk">Знайти те, з чим можеш погодитися, і сказати це.</span><span class="t" data-l="en" lang="en">Find the part you can agree with, and say it.</span></p>
-      <button type="button" class="chip" data-slow aria-pressed="false"><span class="t" data-l="uk" lang="uk">Повільніше</span><span class="t" data-l="en" lang="en">Slower</span></button>
+      <button type="button" class="chip" data-slow aria-pressed="false">0.75×</button>
       <ul>
         <li data-id="youre-right-about-that"><div><p class="x ph" data-l="uk" lang="uk" data-clip="youre-right-about-that" data-pace="232123124321242330">Тут ти маєш рацію.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2321231242322124223230">Tut ty máyesh rátsiyu.</p><p class="x ph" data-l="en" lang="en">You’re right about that.</p></div></li>
         <li data-id="meet-you-halfway"><div><p class="x ph" data-l="uk" lang="uk" data-clip="meet-you-halfway" data-pace="23242123242312322232420">Давай шукати компроміс.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="232431223242312322232420">Daváy shukáty kompromís.</p><p class="x ph" data-l="en" lang="en">Let’s meet in the middle.</p></div></li>
@@ -643,7 +647,7 @@
     <section class="group" id="calm">
       <h2><span class="x" data-l="uk" lang="uk">Мені потрібно заспокоїтися</span><span class="x" data-l="en" lang="en">I need to calm down</span></h2>
       <p class="note"><span class="t" data-l="uk" lang="uk">Попросити паузу для себе. Казати іншому «заспокойся» не допомагає.</span><span class="t" data-l="en" lang="en">Ask for the pause for yourself. Telling the other person to calm down does not work.</span></p>
-      <button type="button" class="chip" data-slow aria-pressed="false"><span class="t" data-l="uk" lang="uk">Повільніше</span><span class="t" data-l="en" lang="en">Slower</span></button>
+      <button type="button" class="chip" data-slow aria-pressed="false">0.75×</button>
       <ul>
         <li data-id="i-need-a-moment"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-need-a-moment" data-pace="23241232242231223242230">Мені потрібна хвилинка.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="232412322422312223242230">Mení potríbna khvylýnka.</p><p class="x ph" data-l="en" lang="en">I need a moment.</p></div></li>
         <li data-id="too-much-right-now"><div><p class="x ph" data-l="uk" lang="uk" data-clip="too-much-right-now" data-pace="232412423213203241232324230">Мені зараз усього забагато.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23241242321323241232324230">Mení záraz usohó zabaháto.</p><p class="x ph" data-l="en" lang="en">This is too much for me right now.</p></div></li>
@@ -653,7 +657,7 @@
     <section class="group" id="stop">
       <h2><span class="x" data-l="uk" lang="uk">Зупинімось</span><span class="x" data-l="en" lang="en">Let’s pause</span></h2>
       <p class="note"><span class="t" data-l="uk" lang="uk">Зупинитися, поки не стало гірше. До цього можна повернутися згодом.</span><span class="t" data-l="en" lang="en">Call a stop before it gets worse. You can come back to it later.</span></p>
-      <button type="button" class="chip" data-slow aria-pressed="false"><span class="t" data-l="uk" lang="uk">Повільніше</span><span class="t" data-l="en" lang="en">Slower</span></button>
+      <button type="button" class="chip" data-slow aria-pressed="false">0.75×</button>
       <ul>
         <li data-id="lets-stop"><div><p class="x ph" data-l="uk" lang="uk" data-clip="lets-stop" data-pace="23232423201231223242230">Зупинімось на хвилинку.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23232423212312223242230">Zupynímos na khvylýnku.</p><p class="x ph" data-l="en" lang="en">Let’s stop for a minute.</p></div></li>
         <li data-id="twenty-and-back"><div><p class="x ph" data-l="uk" lang="uk" data-clip="twenty-and-back" data-pace="232123241224223201223242012423213241242323230">Дай мені двадцять хвилин. Потім усе вирішимо.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="233123241224222232122232420124232132412423223230">Day mení dvádtsyat khvylýn. Pótim usé výrishymo.</p><p class="x ph" data-l="en" lang="en">Give me twenty minutes. Then we’ll work it out.</p></div></li>
@@ -663,7 +667,7 @@
     <section class="group" id="appreciate">
       <h2><span class="x" data-l="uk" lang="uk">Я ціную</span><span class="x" data-l="en" lang="en">I appreciate</span></h2>
       <p class="note"><span class="t" data-l="uk" lang="uk">Сказати про хороше, навіть коли важко. Це нагадує вам обом, що саме ви бережете.</span><span class="t" data-l="en" lang="en">Say what is good, even while it is hard. It reminds you both what you are protecting.</span></p>
-      <button type="button" class="chip" data-slow aria-pressed="false"><span class="t" data-l="uk" lang="uk">Повільніше</span><span class="t" data-l="en" lang="en">Slower</span></button>
+      <button type="button" class="chip" data-slow aria-pressed="false">0.75×</button>
       <ul>
         <li data-id="thank-you"><div><p class="x ph" data-l="uk" lang="uk" data-clip="thank-you" data-pace="24233123240">Дякую тобі.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2242323123240">Dyákuyu tobí.</p><p class="x ph" data-l="en" lang="en">Thank you.</p></div></li>
         <li data-id="good-with-you"><div><p class="x ph" data-l="uk" lang="uk" data-clip="good-with-you" data-pace="2324121232431242230">Мені з тобою добре.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23241212324231242230">Mení z tobóyu dóbre.</p><p class="x ph" data-l="en" lang="en">I like being with you.</p></div></li>
@@ -673,7 +677,7 @@
     <section class="group" id="tender">
       <h2><span class="x" data-l="uk" lang="uk">Ніжні слова</span><span class="x" data-l="en" lang="en">Tender words</span></h2>
       <p class="note"><span class="t" data-l="uk" lang="uk">На кожен день, а не лише після важкої розмови.</span><span class="t" data-l="en" lang="en">For every day, not only after a hard moment.</span></p>
-      <button type="button" class="chip" data-slow aria-pressed="false"><span class="t" data-l="uk" lang="uk">Повільніше</span><span class="t" data-l="en" lang="en">Slower</span></button>
+      <button type="button" class="chip" data-slow aria-pressed="false">0.75×</button>
       <ul>
         <li data-id="youre-beautiful"><div><p class="x ph" data-l="uk" lang="uk" data-listener="f" data-clip="youre-beautiful-f" data-pace="23124231242230">Ти дуже гарна.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-listener="f" data-pace="231242231242230">Ty dúzhe hárna.</p><p class="x ph" data-l="uk" lang="uk" data-listener="m" data-clip="youre-beautiful-m" data-pace="231242312422320">Ти дуже гарний.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-listener="m" data-pace="2312422312422230">Ty dúzhe hárnyi.</p><p class="x ph" data-l="en" lang="en" data-listener="f">You’re so beautiful.</p><p class="x ph" data-l="en" lang="en" data-listener="m">You’re so handsome.</p></div></li>
         <li data-id="my-sunshine"><div><p class="x ph" data-l="uk" lang="uk" data-clip="my-sunshine" data-pace="231234124232230">Ти моє сонечко.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23123241242322230">Ty moyé sónechko.</p><p class="x ph" data-l="en" lang="en">You’re my sunshine.</p></div></li>
@@ -685,7 +689,7 @@
       <h2><span class="x" data-l="uk" lang="uk">Визнати свою провину</span><span class="x" data-l="en" lang="en">Own my part</span><small class="step">1 / 3</small></h2>
       <p class="note"><span class="t" data-l="uk" lang="uk">Коли напруга спадає, можна повернутися ось так.</span><span class="t" data-l="en" lang="en">When the tension eases, you can come back this way.</span></p>
       <p class="note"><span class="t" data-l="uk" lang="uk">Сказати, що сталося, і вибачитися без виправдань.</span><span class="t" data-l="en" lang="en">Name what happened, and apologize without excuses.</span></p>
-      <button type="button" class="chip" data-slow aria-pressed="false"><span class="t" data-l="uk" lang="uk">Повільніше</span><span class="t" data-l="en" lang="en">Slower</span></button>
+      <button type="button" class="chip" data-slow aria-pressed="false">0.75×</button>
       <ul>
         <li data-id="my-fault"><div><p class="x ph" data-l="uk" lang="uk" data-clip="my-fault" data-pace="23123241234122324230">Це була моя провина.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2231232412324122324230">Tse bulá moyá provýna.</p><p class="x ph" data-l="en" lang="en">That was my fault.</p></div></li>
         <li data-id="shouldnt-have-said-that"><div><p class="x ph" data-l="uk" lang="uk" data-clip="shouldnt-have-said-that" data-pace="232412312422312324123212324230">Мені не варто було так казати.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="232412312422312324123212324230">Mení ne várto buló tak kazáty.</p><p class="x ph" data-l="en" lang="en">I shouldn’t have said that.</p></div></li>
@@ -696,7 +700,7 @@
     <section class="group" id="attune" data-step>
       <h2><span class="x" data-l="uk" lang="uk">Почути тебе</span><span class="x" data-l="en" lang="en">Hear you</span><small class="step">2 / 3</small></h2>
       <p class="note"><span class="t" data-l="uk" lang="uk">Вислухати, як було іншій людині, і побути поруч.</span><span class="t" data-l="en" lang="en">Listen to how it felt for them, and stay with it.</span></p>
-      <button type="button" class="chip" data-slow aria-pressed="false"><span class="t" data-l="uk" lang="uk">Повільніше</span><span class="t" data-l="en" lang="en">Slower</span></button>
+      <button type="button" class="chip" data-slow aria-pressed="false">0.75×</button>
       <ul>
         <li data-id="i-hear-you"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-hear-you" data-pace="31232412430">Я тебе чую.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23123241224230">Ya tebé chúyu.</p><p class="x ph" data-l="en" lang="en">I hear you.</p></div></li>
         <li data-id="im-right-here"><div><p class="x ph" data-l="uk" lang="uk" data-clip="im-right-here" data-pace="31242320">Я поруч.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2312423220">Ya póruch.</p><p class="x ph" data-l="en" lang="en">I’m right here.</p></div></li>
@@ -707,7 +711,7 @@
     <section class="group" id="attach" data-step>
       <h2><span class="x" data-l="uk" lang="uk">Знову зблизитися</span><span class="x" data-l="en" lang="en">Come back close</span><small class="step">3 / 3</small></h2>
       <p class="note"><span class="t" data-l="uk" lang="uk">Повернутися одне до одного з теплом.</span><span class="t" data-l="en" lang="en">Come back to each other with warmth.</span></p>
-      <button type="button" class="chip" data-slow aria-pressed="false"><span class="t" data-l="uk" lang="uk">Повільніше</span><span class="t" data-l="en" lang="en">Slower</span></button>
+      <button type="button" class="chip" data-slow aria-pressed="false">0.75×</button>
       <ul>
         <li data-id="lets-make-up"><div><p class="x ph" data-l="uk" lang="uk" data-clip="lets-make-up" data-pace="23242123242323200">Давай помиримось.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2324312324232320">Daváy pomýrymos.</p><p class="x ph" data-l="en" lang="en">Let’s make up.</p></div></li>
         <li data-id="i-love-you"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-love-you" data-pace="3123241232430">Я тебе кохаю.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2312324123224230">Ya tebé kokháyu.</p><p class="x ph" data-l="en" lang="en">I love you.</p></div></li>
@@ -719,7 +723,7 @@
   <section class="practice" id="practice">
     <div>
       <div id="p-play">
-        <p class="prog"><span id="p-count"></span><span id="p-group"></span><span class="bar"><i id="p-bar"></i></span><button type="button" class="chip" data-slow aria-pressed="false"><span class="t" data-l="uk" lang="uk">Повільніше</span><span class="t" data-l="en" lang="en">Slower</span></button></p>
+        <p class="prog"><span id="p-count"></span><span id="p-group"></span><span class="bar"><i id="p-bar"></i></span><button type="button" class="chip" data-slow aria-pressed="false">0.75×</button></p>
         <div class="card" aria-live="polite">
           <p class="p-prompt" id="p-prompt"></p>
           <p class="p-ask" id="p-ask"><span class="t" data-l="uk" lang="uk">Скажіть це вголос, а потім перевірте.</span><span class="t" data-l="en" lang="en">Say it out loud, then check.</span></p>
@@ -1221,6 +1225,7 @@
   function describe() {
     var me = root.dataset.me, you = root.dataset.you;
     $('as').textContent = me && you ? t('as_' + me + you) : '';
+    all('[data-slow]').forEach(function (b) { b.setAttribute('aria-label', t('slower')); b.title = t('slower'); });
     $('view').setAttribute('aria-label', t('view'));
     $('practice').setAttribute('aria-label', t('practice'));
     nav.setAttribute('aria-label', t('groups'));
