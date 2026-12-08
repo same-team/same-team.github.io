@@ -60,6 +60,8 @@
 </script>
 <style>
   :root {
+    --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z'/%3E%3C/svg%3E");
+    --star-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z'/%3E%3C/svg%3E");
     --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2.5v19l17-9.5z'/%3E%3C/svg%3E");
     --bg: #faefe9; --panel: #f3e0d6; --ink: #2b1d19; --soft: #6d574f; --line: #e7d3c8; --edge: #96857d; --act: #96462a;
     /* Type: five steps and no sizes in between. Small print, body, phrase, title, display. */
@@ -174,6 +176,10 @@
   .ours.empty { background: none; outline: 1.5px dashed var(--edge); outline-offset: -1.5px; padding: .6rem 1rem; }
   .ours.empty h2 { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .ours .none { line-height: 1.4; }
+  /* Its play button is the one that is filled at rest: of everything here, it is the thing to
+     press. While it plays it wears a ring, since the fill already means something else. */
+  .ours .play { background: var(--act); color: var(--bg); }
+  .ours .play.playing { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--act); }
 
   /* The groups. Without scripts they are one long page; with scripts, one shows at a time. */
   .group { border-top: 2px solid var(--ink); margin-top: 1.5rem; }
@@ -285,7 +291,10 @@
   .js[data-view="practice"] .kit, .js[data-view="practice"] .nav { display: none; }
   .practice { max-width: 38rem; margin: 0 auto; }
   .prog { display: flex; align-items: center; gap: .75rem; font-size: var(--t1); color: var(--soft); font-variant-numeric: tabular-nums; }
-  .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  /* A long group name gives way before anything is pushed off the line. */
+  #p-count { flex: none; }
+  #p-group { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar { flex: 1 1 2rem; min-width: 1.5rem; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
   .bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--act); }
   .card { margin-top: .6rem; padding: 1.1rem 1.25rem 1rem; min-height: 15.5rem; background: var(--panel); border-radius: 14px; display: flex; flex-direction: column; }
   .p-prompt { font-size: var(--t4); font-weight: 600; line-height: 1.25; }
@@ -358,6 +367,7 @@
     .pin:hover { color: var(--act); }
     .as button:hover, .tools button:hover, .back:hover, .next button:hover { text-decoration-thickness: 2px; }
     .btn.main:hover { filter: brightness(1.08); }
+    .ours .play:hover:not(.playing) { background: var(--act); filter: brightness(1.08); }
   }
   .play:active, .pin:active, .back:active { transform: scale(.94); }
   .btn:active:not(:disabled), .seg button:active, .nav button:active { transform: scale(.985); }
@@ -401,8 +411,9 @@
   /* Phones: one column. Phrases and Practice sit at the bottom, under the thumb. */
   @media (max-width: 43.99rem) {
     .js.editing .body { display: none; }
-    .js.chosen.in:not(.editing) header, .js.chosen.in:not(.editing) .as, .js.chosen.in .ours,
-    .js.chosen[data-view="practice"]:not(.editing) .as, .js.chosen[data-view="practice"] .ours { display: none; }
+    /* The name of the kit is for its first screen. Inside a group and in practice the room is the phrases'. */
+    .js.chosen.in:not(.editing) header, .js.chosen.in:not(.editing) .as,
+    .js.chosen[data-view="practice"]:not(.editing) header, .js.chosen[data-view="practice"]:not(.editing) .as { display: none; }
     .js .tools { margin-top: .15rem; }
     /* The settings sit at the foot of the screen, under the phrases, as they do on a wide screen. */
     .js.chosen:not(.editing) .side { display: contents; }
@@ -410,7 +421,7 @@
     .js.chosen:not(.editing) .as, .js.chosen:not(.editing) .tools { order: 2; flex: none; }
     .js.chosen:not(.editing) .as { margin-top: .5rem; }
     .js.chosen main { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
-    .js.fit3.chosen.in .tools, .js.fit3.chosen.in .group .note { display: none; }
+    .js.chosen.in .tools, .js.fit2.chosen.in .group .note { display: none; }
     .toast { bottom: calc(5rem + env(safe-area-inset-bottom)); }
     .js.chosen .view {
       position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; margin: 0;
@@ -520,7 +531,10 @@
   .js.fit1 .who { gap: .5rem; }
   /* Tighter: the pinned phrase is one line, and the menu names each group in the reader's
      own language only. The group itself still shows both. */
-  .js.fit2.chosen .sub, .js.fit2 .ours .ph.nat, .js.fit2 .nav .tgt { display: none; }
+  .js.fit2.chosen .sub, .js.fit2 .nav .tgt { display: none; }
+  /* (Inside a group or a card on a phone the bar has a line kept for the meaning, so it stays.) */
+  .js.fit2:not(.in):not([data-view="practice"]) .ours .ph.nat { display: none; }
+  @media (min-width: 44rem) { .js.fit2 .ours .ph.nat { display: none; } }
   .js.fit2 .nav .nat { color: var(--ink); font-weight: 700; }
   .js.fit2 .group h2 { font-size: var(--t2); padding: .35rem 0 .2rem; }
   /* Tightest: smaller type and closer rows. */
@@ -530,13 +544,68 @@
   /* Rows this close have no room above the first line: play goes back to the middle. */
   .js.fit3 .group li .play, .js.fit3 .card li .play { align-self: center; margin-top: 0; }
   .js.fit3 li .tr, .js.fit3 .group .ph.nat { font-size: var(--t1); line-height: 1.35; }
-  .js.fit3 .nav { gap: .2rem; }
-  .js.fit3 .nav button { min-height: 2.5rem; padding: .1rem .6rem; }
+  .js.fit3 .nav { gap: .15rem; }
+  .js.fit3 .nav button { min-height: 2.4rem; padding: .1rem .6rem; }
+  .js.fit3 .nav .label { margin-top: 0; padding-top: .25rem; }
+  .js.fit3 .group h2 { padding-bottom: 0; }
   .js.fit3 .seg button { min-height: 2.5rem; }
   .js.fit3 .card { min-height: 9rem; padding: .75rem 1rem; }
   .js.fit3 .p-prompt { font-size: var(--t2); }
   .js.fit3 .card.shown li .ph.tgt { font-size: var(--t3); }
   .js.fit3 .btn { min-height: 2.75rem; }
+
+  /* On a phone the starred phrase is a bar across the top of every screen: the one place it
+     always is, as Phrases and Practice are always at the foot. It is the starred row itself:
+     play, then the words. Inside a group and in practice the bar keeps one height whatever is
+     starred, and when nothing is, so a star can be given or taken without anything moving.
+     These rules come after the fitting ones, which would otherwise restyle the bar at each level. */
+  @media screen and (max-width: 43.99rem) {
+    .js.chosen:not(.editing) main { padding-top: 0; }
+    .js.chosen:not(.editing) .body { margin-top: 0; }
+    .js.chosen:not(.editing) .ours {
+      --seat: 2.75rem;
+      order: -1; flex: none; position: sticky; top: 0; z-index: 1;
+      margin: 0 -1.25rem .35rem; padding: calc(.5rem + env(safe-area-inset-top)) 1.25rem .5rem;
+      border-radius: 0; border-bottom: 1px solid var(--line); background: var(--panel); outline: 0;
+    }
+    .js.chosen:not(.editing) .ours h2 { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+    .js.chosen:not(.editing) .ours li { display: flex; align-items: flex-start; gap: .75rem; padding: 0; }
+    .js.chosen:not(.editing) .ours li > div { min-height: var(--seat); justify-content: center; }
+    .js.chosen:not(.editing) .ours .play { position: static; order: 0; margin-top: calc((var(--seat) - 2.75rem) / 2); }
+    /* The star is given and taken on the phrase's own row. Here it only says what the bar is. */
+    .js.chosen:not(.editing) .ours .pin { display: none; }
+    .js.chosen:not(.editing) .ours li .ph.tgt { font-size: var(--t3); line-height: 1.3; }
+    .js.chosen:not(.editing) .ours li .ph.tgt::before { content: ""; display: inline-block; width: .7em; height: .7em; margin-right: .3em; background: var(--act); -webkit-mask: var(--star) center / contain no-repeat; mask: var(--star) center / contain no-repeat; }
+    .js.chosen:not(.editing) .ours li .ph.nat { font-size: var(--t1); line-height: 1.4; }
+    .js.fit3.chosen:not(.editing) .ours li .ph.tgt { font-size: var(--t2); }
+    /* On the smallest phones the bar and the foot give back what they can. */
+    .js.fit3.chosen:not(.editing) .ours { margin-bottom: .2rem; padding-top: calc(.3rem + env(safe-area-inset-top)); padding-bottom: .3rem; }
+    .js.fit3.chosen:not(.editing) .as { margin-top: .25rem; }
+    /* Nothing starred: the same bar, saying what it is for, with a star where play will be. */
+    .js.chosen:not(.editing) .ours .none { display: flex; align-items: center; gap: .75rem; min-height: var(--seat); }
+    .js.chosen:not(.editing) .ours:not(.empty) .none { display: none; }
+    .js.chosen:not(.editing) .ours .none::before { content: ""; flex: none; width: 2.75rem; height: 2.75rem; background: var(--edge); -webkit-mask: var(--star-line) center / 1.5rem no-repeat; mask: var(--star-line) center / 1.5rem no-repeat; }
+
+    /* Inside a group and in practice: two lines, no more and no fewer. The script sets the
+       phrase as large as fits them (.small), and a phrase of one line leaves the other to its
+       meaning (.two takes the meaning away). Only a window too narrow for the longest phrase
+       at the smallest size lets the bar grow (.tall). */
+    .js.chosen.in:not(.editing) .ours, .js.chosen[data-view="practice"]:not(.editing) .ours { --seat: calc(2.6 * var(--t2)); }
+    .js.chosen.in:not(.editing) .ours li .ph.tgt, .js.chosen[data-view="practice"]:not(.editing) .ours li .ph.tgt { font-size: var(--t2); max-height: 2.6em; overflow: hidden; }
+    .js.chosen.in:not(.editing) .ours.small li .ph.tgt, .js.chosen[data-view="practice"]:not(.editing) .ours.small li .ph.tgt { font-size: var(--t1); }
+    .js.chosen.in:not(.editing) .ours.tall li .ph.tgt, .js.chosen[data-view="practice"]:not(.editing) .ours.tall li .ph.tgt { max-height: none; }
+    .js.chosen.in:not(.editing) .ours li .ph.nat, .js.chosen[data-view="practice"]:not(.editing) .ours li .ph.nat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .js.chosen.in:not(.editing) .ours.two li .ph.nat, .js.chosen[data-view="practice"]:not(.editing) .ours.two li .ph.nat { display: none; }
+  }
+  /* A small phone on its side has too little height to give a bar on every screen: the starred
+     phrase is one line at the top of the menu, and a group or a card has the screen to itself. */
+  @media screen and (min-width: 30rem) and (max-width: 43.99rem) and (max-height: 27.99rem) {
+    .js.chosen:not(.editing) .ours { --seat: 2.75rem; position: static; padding-top: calc(.25rem + env(safe-area-inset-top)); padding-bottom: .25rem; margin-bottom: .4rem; }
+    .js.chosen:not(.editing) .ours li .ph.tgt { font-size: var(--t2); }
+    .js.chosen:not(.editing) .ours li .ph.nat { display: none; }
+    .js.chosen.in:not(.editing) .ours, .js.chosen[data-view="practice"]:not(.editing) .ours { display: none; }
+    .js.chosen.in:not(.editing) main, .js.chosen[data-view="practice"]:not(.editing) main { padding-top: .5rem; }
+  }
 
   @media print {
     /* Paper is light, whatever the screen is set to. */
@@ -599,7 +668,7 @@
 
   <section class="ours empty">
     <h2><span class="x" data-l="uk" lang="uk">Наша фраза</span><span class="x" data-l="en" lang="en">Our phrase</span></h2>
-    <p class="none"><span class="t" data-l="uk" lang="uk">Наша фраза: натисніть зірочку біля фрази, щоб зберегти її тут.</span><span class="t" data-l="en" lang="en">Our phrase: tap the star beside one to keep it here.</span></p>
+    <p class="none"><span class="t" data-l="uk" lang="uk">Наша фраза: позначте одну зірочкою.</span><span class="t" data-l="en" lang="en">Our phrase: tap a star to keep one here.</span></p>
     <ul id="ours"></ul>
   </section>
 
@@ -783,7 +852,7 @@
     <form method="dialog" class="acts"><button type="button" class="btn" id="about-prev"></button><span id="about-at"></span><button type="button" class="btn" id="about-next"></button><button class="btn main"><span class="t" data-l="uk" lang="uk">Закрити</span><span class="t" data-l="en" lang="en">Close</span></button></form>
 </dialog>
 
-<script type="application/json" id="packs">{"uk": {"name": "Українська", "title": "Одна команда", "audio": {"kind": "clips", "review": "machine draft", "reviewed": {}}, "ui": {"lead": "Слова для примирення. Кожен вчить їх мовою іншого, на той час, коли важко думати.", "credit": "Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.", "draft": "Деякі переклади тут — чернетки, які ще не перевірив носій мови.", "help_check": "Допоможіть перевірити.", "i_am": "Я", "me_f": "жінка", "me_m": "чоловік", "speaking_to": "звертаюся до", "you_f": "жінки", "you_m": "чоловіка", "hint": "Деякі слова змінюються залежно від того, хто говорить і до кого.", "start": "Показати фрази", "done": "Готово", "change": "Змінити", "none_yet": "Наша фраза: натисніть зірочку біля фрази, щоб зберегти її тут.", "phrases": "Фрази", "practice": "Тренування", "about": "Про цей набір", "all_groups": "Усі групи", "say_it": "Скажіть це вголос, а потім перевірте.", "hear_first": "Спершу послухати", "show_answer": "Показати відповідь", "again": "Ще раз", "got_it": "Знаю", "all_done": "На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.", "practice_all": "Повторити всі ще раз", "more_new": "Вивчити ще нові фрази", "close": "Закрити", "play": "Відтворити: ", "slower": "Повільніше", "pin": "Наша фраза: ", "view": "Фрази або тренування", "groups": "Групи", "noaudio": "Запис не відтворився. Перевірте з’єднання і спробуйте ще раз.", "due": "на сьогодні", "back": "Назад", "next": "Далі", "who_legend": "Хто говорить?", "i_speak": "Моя мова", "i_learn": "Мова коханої людини", "about_title": "Про цей набір", "as_mm": "Чоловік звертається до чоловіка.", "as_mf": "Чоловік звертається до жінки.", "as_fm": "Жінка звертається до чоловіка.", "as_ff": "Жінка звертається до жінки."}}, "en": {"name": "English", "title": "Same Team", "audio": {"kind": "device", "locale": "en-US"}, "ui": {"lead": "Words for making peace. Each of you learns them in the other’s language, for when it is hard to think.", "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.", "draft": "Some of the translations here are drafts that no native speaker has checked yet.", "help_check": "Help check them.", "i_am": "I am", "me_f": "a woman", "me_m": "a man", "speaking_to": "speaking to", "you_f": "a woman", "you_m": "a man", "hint": "Some words change with who is speaking and who is listening.", "start": "Show the phrases", "done": "Done", "change": "Change", "none_yet": "Our phrase: tap the star beside one to keep it here.", "phrases": "Phrases", "practice": "Practice", "about": "About this kit", "all_groups": "All groups", "say_it": "Say it out loud, then check.", "hear_first": "Hear it first", "show_answer": "Show answer", "again": "Again", "got_it": "Got it", "all_done": "That is all for today. Each phrase comes back after a longer gap than the last.", "practice_all": "Practice all of them again", "more_new": "Learn more new phrases", "close": "Close", "play": "Play: ", "slower": "Slower", "pin": "Our phrase: ", "view": "Phrases or practice", "groups": "Groups", "noaudio": "That clip did not play. Check your connection and try again.", "due": "to practice today", "back": "Back", "next": "Next", "who_legend": "Who is speaking?", "i_speak": "My language", "i_learn": "My partner’s language", "about_title": "About this kit", "as_mm": "A man speaking to a man.", "as_mf": "A man speaking to a woman.", "as_fm": "A woman speaking to a man.", "as_ff": "A woman speaking to a woman."}}}</script>
+<script type="application/json" id="packs">{"uk": {"name": "Українська", "title": "Одна команда", "audio": {"kind": "clips", "review": "machine draft", "reviewed": {}}, "ui": {"lead": "Слова для примирення. Кожен вчить їх мовою іншого, на той час, коли важко думати.", "credit": "Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.", "draft": "Деякі переклади тут — чернетки, які ще не перевірив носій мови.", "help_check": "Допоможіть перевірити.", "i_am": "Я", "me_f": "жінка", "me_m": "чоловік", "speaking_to": "звертаюся до", "you_f": "жінки", "you_m": "чоловіка", "hint": "Деякі слова змінюються залежно від того, хто говорить і до кого.", "start": "Показати фрази", "done": "Готово", "change": "Змінити", "none_yet": "Наша фраза: позначте одну зірочкою.", "phrases": "Фрази", "practice": "Тренування", "about": "Про цей набір", "all_groups": "Усі групи", "say_it": "Скажіть це вголос, а потім перевірте.", "hear_first": "Спершу послухати", "show_answer": "Показати відповідь", "again": "Ще раз", "got_it": "Знаю", "all_done": "На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.", "practice_all": "Повторити всі ще раз", "more_new": "Вивчити ще нові фрази", "close": "Закрити", "play": "Відтворити: ", "slower": "Повільніше", "pin": "Наша фраза: ", "view": "Фрази або тренування", "groups": "Групи", "noaudio": "Запис не відтворився. Перевірте з’єднання і спробуйте ще раз.", "due": "на сьогодні", "back": "Назад", "next": "Далі", "who_legend": "Хто говорить?", "i_speak": "Моя мова", "i_learn": "Мова коханої людини", "about_title": "Про цей набір", "as_mm": "Чоловік звертається до чоловіка.", "as_mf": "Чоловік звертається до жінки.", "as_fm": "Жінка звертається до чоловіка.", "as_ff": "Жінка звертається до жінки."}}, "en": {"name": "English", "title": "Same Team", "audio": {"kind": "device", "locale": "en-US"}, "ui": {"lead": "Words for making peace. Each of you learns them in the other’s language, for when it is hard to think.", "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.", "draft": "Some of the translations here are drafts that no native speaker has checked yet.", "help_check": "Help check them.", "i_am": "I am", "me_f": "a woman", "me_m": "a man", "speaking_to": "speaking to", "you_f": "a woman", "you_m": "a man", "hint": "Some words change with who is speaking and who is listening.", "start": "Show the phrases", "done": "Done", "change": "Change", "none_yet": "Our phrase: tap a star to keep one here.", "phrases": "Phrases", "practice": "Practice", "about": "About this kit", "all_groups": "All groups", "say_it": "Say it out loud, then check.", "hear_first": "Hear it first", "show_answer": "Show answer", "again": "Again", "got_it": "Got it", "all_done": "That is all for today. Each phrase comes back after a longer gap than the last.", "practice_all": "Practice all of them again", "more_new": "Learn more new phrases", "close": "Close", "play": "Play: ", "slower": "Slower", "pin": "Our phrase: ", "view": "Phrases or practice", "groups": "Groups", "noaudio": "That clip did not play. Check your connection and try again.", "due": "to practice today", "back": "Back", "next": "Next", "who_legend": "Who is speaking?", "i_speak": "My language", "i_learn": "My partner’s language", "about_title": "About this kit", "as_mm": "A man speaking to a man.", "as_mf": "A man speaking to a woman.", "as_fm": "A woman speaking to a man.", "as_ff": "A woman speaking to a woman."}}}</script>
 <script>
 (function () {
   var root = document.documentElement;
@@ -1202,6 +1271,7 @@
     var phrases = screen.entered && !screen.editing && screen.view !== 'practice';
     // Trying a layout is not a change the reader made, so nothing fades or slides while it is tried.
     root.classList.add('measuring');
+    seat();
     for (var i = from || 0; i < levels.length; i++) {
       level = i;
       root.classList.remove('roomy', 'cosy', 'fit1', 'fit2', 'fit3');
@@ -1214,6 +1284,20 @@
     if (root.classList.contains('credited') && !(phrases ? holdsAll() : holds())) root.classList.remove('credited');
     void root.offsetWidth;
     root.classList.remove('measuring');
+  }
+  // In its bar on a phone the starred phrase has two lines to itself. It is set as large as fits
+  // them, and a phrase of one line leaves the other to its meaning. This is settled before a
+  // layout is tried: the bar then has its one height at every level, and the size of the type in
+  // it does not depend on the level, so the two cannot unsettle each other.
+  function seat() {
+    var box = ours.parentNode, li = ours.firstElementChild;
+    box.classList.remove('small', 'two', 'tall');
+    if (!li) return;
+    var said = target(li);
+    function lines() { return Math.round(said.scrollHeight / parseFloat(getComputedStyle(said).lineHeight)); }
+    if (lines() > 2) box.classList.add('small');
+    if (lines() > 2) box.classList.add('tall');
+    if (lines() > 1) box.classList.add('two');
   }
   var waiting = 0;
   window.addEventListener('resize', function () {

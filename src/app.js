@@ -415,6 +415,7 @@
     var phrases = screen.entered && !screen.editing && screen.view !== 'practice';
     // Trying a layout is not a change the reader made, so nothing fades or slides while it is tried.
     root.classList.add('measuring');
+    seat();
     for (var i = from || 0; i < levels.length; i++) {
       level = i;
       root.classList.remove('roomy', 'cosy', 'fit1', 'fit2', 'fit3');
@@ -427,6 +428,20 @@
     if (root.classList.contains('credited') && !(phrases ? holdsAll() : holds())) root.classList.remove('credited');
     void root.offsetWidth;
     root.classList.remove('measuring');
+  }
+  // In its bar on a phone the starred phrase has two lines to itself. It is set as large as fits
+  // them, and a phrase of one line leaves the other to its meaning. This is settled before a
+  // layout is tried: the bar then has its one height at every level, and the size of the type in
+  // it does not depend on the level, so the two cannot unsettle each other.
+  function seat() {
+    var box = ours.parentNode, li = ours.firstElementChild;
+    box.classList.remove('small', 'two', 'tall');
+    if (!li) return;
+    var said = target(li);
+    function lines() { return Math.round(said.scrollHeight / parseFloat(getComputedStyle(said).lineHeight)); }
+    if (lines() > 2) box.classList.add('small');
+    if (lines() > 2) box.classList.add('tall');
+    if (lines() > 1) box.classList.add('two');
   }
   var waiting = 0;
   window.addEventListener('resize', function () {

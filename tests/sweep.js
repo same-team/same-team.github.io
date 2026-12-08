@@ -8,7 +8,8 @@
 const { kit, launch, open, mixedLines } = require('./lib');
 
 const only = process.env.ONLY && process.env.ONLY.split('x').map(Number);
-const sizes = [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [568, 320], [667, 375], [844, 390], [768, 1024],
+// 375x553 and 390x664 are phones as a browser shows them, with its bars taking some of the height.
+const sizes = [[320, 568], [360, 640], [375, 553], [375, 667], [390, 664], [390, 844], [430, 932], [568, 320], [667, 375], [844, 390], [768, 1024],
   [820, 1180], [1024, 768], [1180, 820], [1288, 666], [1280, 720], [1500, 780], [1366, 768], [1440, 900], [1920, 1080]];
 // Windows this small are allowed to scroll: a 320 px wide phone, or a small phone on its side.
 const tooSmall = (w, h) => w < 352 || h < 384;
@@ -17,7 +18,8 @@ const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(
 (async () => {
   const browser = await launch();
   let failures = 0;
-  for (const wide of [false, true]) for (const [w, h] of sizes) for (const [ui, learn] of pairs) {
+  // Where the checks run on every push the letters are the wider ones already.
+  for (const wide of process.env.CI ? [false] : [false, true]) for (const [w, h] of sizes) for (const [ui, learn] of pairs) {
     if (only && (only[0] !== w || only[1] !== h)) continue;
     const page = await open(browser, { w, h, wide, ls: { ui, learn, me: 'f', you: 'm', ours: kit.groups[kit.groups.length - 1].phrases.slice(-1)[0] } });
     const found = await page.evaluate(async (mixedSource) => {
@@ -65,6 +67,6 @@ const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(
     await page.done();
   }
   await browser.close();
-  console.log(failures ? `sweep: ${failures} failures` : `sweep: ${sizes.length} sizes x ${pairs.length} language pairs hold, and again with wider letters`);
+  console.log(failures ? `sweep: ${failures} failures` : `sweep: ${sizes.length} sizes x ${pairs.length} language pairs hold${process.env.CI ? '' : ', and again with wider letters'}`);
   process.exit(failures ? 1 : 0);
 })();
