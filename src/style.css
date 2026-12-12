@@ -215,6 +215,7 @@
   /* The three steps' shared name: a heading on the long page without scripts, and in print. */
   .part { margin-top: 2.5rem; font-weight: 700; display: flex; flex-direction: column; }
   html:not(.js) .group { margin-top: 2rem; }
+  html:not(.js) #starred { display: none; }
   /* From one step to the next, at the foot of the first two: a button as wide as the pads. */
   .next { margin-top: .75rem; }
   .next button, .btn { display: flex; align-items: center; justify-content: center; gap: .3rem; width: 100%; min-height: 3.125rem; padding: .4rem 1rem; border-radius: var(--r2); background: var(--wash); color: var(--tint); font-weight: 600; line-height: 1.2; }
@@ -281,7 +282,7 @@
   .novoice .play, .novoice .chip, .novoice #p-hear { display: none; }
 
   /* The pace: one button at the top of a group's screen, for every phrase in the kit. It says the
-     pace (1×) and a press steps to the next. It keeps the room of its longest word, so nothing beside it moves. */
+     pace (1×) and a press turns it to the slower one (0.75×) and back. It keeps the room of its longest word, so nothing beside it moves. */
   .chip { flex: none; gap: .4rem; padding: 0 .9rem; font-variant-numeric: tabular-nums; }
   .chip span { display: inline-grid; justify-items: center; }
   .chip span::after { content: "0.75×"; grid-area: 1 / 1; height: 0; visibility: hidden; }
@@ -305,7 +306,12 @@
      the one place it always is. It is the starred row itself: play, then the words. Its play
      button is the one that is filled at rest: of everything on a screen, it is the thing to
      press. The bar takes the room its words need, and nothing above it moves when it does. */
-  .ours { flex: none; padding: .375rem var(--side); background: var(--surface); border-top: 1px solid var(--line); }
+  .ours { flex: none; display: flex; align-items: center; gap: .5rem; padding: .375rem var(--side); background: var(--surface); border-top: 1px solid var(--line); }
+  .ours > :is(ul, .none, .toast) { flex: 1; min-width: 0; }
+  .ours.empty > ul { display: none; }
+  /* When more than one phrase is starred the bar counts them, and a press on the count opens them all. */
+  .more { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .15rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 .55rem 0 .8rem; border-radius: 2rem; background: var(--fill); color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .more::after { content: ""; width: .8rem; height: .8rem; background: var(--edge); -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat; }
   .ours:not(.empty) { cursor: pointer; }
   .ours h2 { font-size: var(--t1); font-weight: 400; color: var(--soft); display: flex; flex-direction: column; }
   @media screen { .ours h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
@@ -387,6 +393,9 @@
   .about .pages { min-height: 0; overflow: hidden auto; padding: .25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); }
   .about .pages:focus-visible { outline-offset: -3px; }
   .about p { margin-top: 1rem; }
+  /* A name over each part of it, with more room above than below, so the part is found at a glance. */
+  .about h3 { margin: 1.75rem 0 0; font-size: var(--t2); line-height: 1.3; }
+  .about h3 + p { margin-top: .4rem; }
   /* Names and links sit on lines of their own, apart from the sentence in the reader's language, each tall enough to press. */
   .about .links { margin-top: .25rem; }
   .about .links a { display: flex; align-items: center; width: fit-content; min-height: 2.75rem; }
@@ -401,7 +410,7 @@
      closes it or moves on. */
   .toast { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3rem; max-width: none; font-size: var(--t1); }
   .ours:has(.toast:not([hidden])) { background: var(--ink); color: var(--bg); cursor: auto; }
-  .ours:has(.toast:not([hidden])) > :is(.none, ul) { display: none; }
+  .ours:has(.toast:not([hidden])) > :is(.none, ul, .more) { display: none; }
   .toast button { flex: none; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 2rem; background: var(--bg); color: var(--ink); font-weight: 600; }
   .toast button:focus-visible { outline-color: var(--bg); }
 
@@ -414,6 +423,8 @@
     .who { margin-top: 1rem; gap: .75rem; }
     .nav { padding-top: 1rem; }
     .card { min-height: 11rem; padding-top: 1rem; }
+    /* Practice's name is still there for a screen reader, and the tab says it to the eye: the card needs the room. */
+    .practice .heading { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .p-prompt, .card li .ph.tgt { font-size: var(--t3); line-height: 1.25; }
   }
   /* In a window that is wide and short (a laptop's, a phone on its side) the two parts of the
@@ -438,11 +449,11 @@
 
   @media (hover: hover) {
     .nav a:hover, #about-open:hover, .group li:hover { background: var(--fill); }
-    .back:hover, .pick:hover, .chip:hover:not(.slowed), .sheet-top .btn:hover, .seg button:hover:not([aria-pressed="true"]) { background: var(--line); }
+    .back:hover, .pick:hover, .more:hover, .chip:hover:not(.slowed), .sheet-top .btn:hover, .seg button:hover:not([aria-pressed="true"]) { background: var(--line); }
     .pin:hover { color: var(--tint); }
   }
   .nav a:active, #about-open:active { background: var(--fill); }
-  .back:active, .pick:active, .chip:active:not(.slowed), .sheet-top .btn:active { background: var(--line); }
+  .back:active, .pick:active, .more:active, .chip:active:not(.slowed), .sheet-top .btn:active { background: var(--line); }
   @media (prefers-reduced-motion: no-preference) {
     /* A pressed control gives a little under the finger. */
     .play:active, .pin:active, .back:active, .chip:active, .pick:active, .view button:active svg { transform: scale(.94); }
@@ -477,6 +488,7 @@
     .js main, .js.chosen main { overflow: visible; padding: 0; }
     .who, .play, .chip, .pin, .top, .next, .tools, .toast, .about, .none, .view, .practice, .nav, .heading, .build, .corner, .pick, .signs { display: none !important; }
     .js header, .js .kit, .js .group, .js .part { display: block !important; }
+    .js #starred, .more { display: none !important; }
     .js.chosen .lead { display: block !important; }
     .ours { padding: 0; border: 0; margin: 1rem 0; }
     .ours.empty { display: none; }

@@ -1,5 +1,6 @@
-// The starred phrase is a bar under the screen, on top of the tabs. Two promises, checked for
-// every phrase in the kit, in both directions, at every size, and again with wider letters:
+// The first starred phrase is a bar under the screen, on top of the tabs. Two promises, checked
+// for every phrase in the kit (each starred alone, in turn), in both directions, at every size,
+// and again with wider letters:
 //   - the bar sits on the tabs on every screen and keeps one height, whatever is starred and
 //     when nothing is, so giving or taking a star moves nothing
 //   - the phrase in it is never cut short
@@ -34,11 +35,15 @@ function expect(what, ok, got) {
       out.empty = height();
       out.prompt = getComputedStyle(q('.ours .none')).display !== 'none';
       out.top = [top()];
+      let held = null;
       for (const link of qa('#nav a')) {
         link.click(); await wait();
         out.top.push(top());
         for (const li of qa('.group.on li[data-id]')) {
-          li.querySelector('.pin').click(); await wait();
+          // (the star before it is taken away first, so this phrase is the one in the bar)
+          if (held) held.click();
+          held = li.querySelector('.pin');
+          held.click(); await wait();
           out.count++;
           if (height() !== out.empty) out.moved.push(li.dataset.id + ' ' + height());
           if (cut()) out.cut.push(li.dataset.id);
@@ -48,6 +53,16 @@ function expect(what, ok, got) {
         if (height() !== out.empty) out.moved.push('the list ' + height());
         if (cut()) out.cut.push('the list');
       }
+      held.click(); await wait();
+      // A second star: the bar keeps the first, counts the two, and keeps its height; the count opens them both.
+      q('.kit li[data-id="same-team"] .pin').click(); q('.kit li[data-id="i-hear-you"] .pin').click(); await wait();
+      out.two = { first: q('.ours li').dataset.id, count: q('#more').hidden ? null : q('#more-count').textContent, height: height() === out.empty, cut: cut() };
+      q('#more').click(); await wait();
+      out.two.screen = (q('.group.on') || {}).id; out.two.pads = qa('#starred li[data-id]').map(li => li.dataset.id).join();
+      q('.group.on .back').click(); await wait();
+      q('.kit li[data-id="same-team"] .pin').click(); await wait();
+      out.two.next = q('.ours li').dataset.id; out.two.hidden = q('#more').hidden;
+      q('.kit li[data-id="i-hear-you"] .pin').click(); await wait();
       // A phrase whose words change with the listener: after a change in the corner, it is seated again.
       q('.kit li[data-id="youre-beautiful"] .pin').click(); await wait();
       const before = said().textContent;
@@ -69,6 +84,8 @@ function expect(what, ok, got) {
     expect(`${where}: the bar sits on the tabs, at the foot of every screen`, r.top.every(t => t === 0) && r.top.length > 10, r.top);
     expect(`${where}: no phrase is cut short in the bar`, !r.cut.length, r.cut.slice(0, 4));
     expect(`${where}: the bar says what it is for when nothing is starred`, r.prompt && r.emptied, r);
+    expect(`${where}: with two starred the bar keeps the first, counts them, and opens them both; without the first, the second takes its place`,
+      r.two.first === 'same-team' && r.two.count === '2' && r.two.screen === 'starred' && r.two.pads === 'same-team,i-hear-you' && r.two.next === 'i-hear-you' && r.two.hidden && !r.two.cut && (tooSmall(w, h) || r.two.height), r.two);
     if (!tooSmall(w, h)) {
       expect(`${where}: the bar keeps one height whatever is starred`, !r.moved.length, [r.empty].concat(r.moved.slice(0, 4)));
       expect(`${where}: and in practice`, r.practice === r.empty && r.practiceStarred === r.empty, [r.empty, r.practice, r.practiceStarred]);

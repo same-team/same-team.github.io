@@ -129,7 +129,8 @@ const feel = () => {
     expect(`${where}: a press on the bar's words plays the starred phrase`, (await playing()).join() === 'bar', await playing());
     const bar = await at('.ours');
     await page.evaluate(() => document.querySelector('.ours .play').click());
-    await page.mouse.click(bar[3] - 4, bar[5] - 3);
+    // (its left corner: at the right there may be the count of starred phrases, which is a button of its own)
+    await page.mouse.click(bar[2] + 4, bar[5] - 3);
     expect(`${where}: so does a press in the bar's corner`, (await playing()).join() === 'bar', await playing());
     // selecting a phrase's words is not a press
     await page.evaluate(() => { const b = document.querySelector('.play.playing'); if (b) b.click(); });

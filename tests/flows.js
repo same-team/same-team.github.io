@@ -188,9 +188,41 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
 
   console.log('A phrase that was replaced');
   page = await open(browser, { w: 390, h: 844, ls: { ...me, ours: 'i-appreciate-you', practice: JSON.stringify({ 'uk:i-appreciate-you': [1, 1, 1], 'uk:thank-you': [1, 1, 1] }) } });
-  s = await page.evaluate(() => ({ row: (document.querySelector('#ours li') || { dataset: {} }).dataset.id, ours: localStorage.getItem('ours'), practice: Object.keys(JSON.parse(localStorage.getItem('practice'))) }));
-  expect('a star on it moves to the phrase that took its place', s.row === 'good-with-you' && s.ours === 'good-with-you', s);
+  s = await page.evaluate(() => ({ row: (document.querySelector('#ours li') || { dataset: {} }).dataset.id, ours: JSON.parse(localStorage.getItem('stars') || '[]').join(), old: localStorage.getItem('ours'), practice: Object.keys(JSON.parse(localStorage.getItem('practice'))) }));
+  expect('a star on it moves to the phrase that took its place, and is kept under the starred phrases', s.row === 'good-with-you' && s.ours === 'good-with-you' && !s.old, s);
   expect('its practice record is dropped, and the others are kept', s.practice.join() === 'uk:thank-you', s.practice);
+  await page.done();
+
+  console.log('Several phrases starred');
+  page = await open(browser, { w: 390, h: 844, ls: me });
+  s = await page.evaluate(async () => {
+    const q = sel => document.querySelector(sel), qa = sel => [...document.querySelectorAll(sel)], out = {};
+    const order = id => qa('#' + id + ' li[data-id]').map(li => li.dataset.id).join();
+    // (a step back in the browser's history lands a moment later)
+    const settle = () => new Promise(r => setTimeout(r, 150));
+    q('#nav a[href="#sorry"]').click();
+    out.kit = order('sorry');
+    q('#sorry li[data-id="my-part"] .pin').click();
+    out.still = order('sorry') === out.kit;
+    q('#sorry .back').click(); await settle(); q('#nav a[href="#attach"]').click(); q('#attach li[data-id="i-love-you"] .pin').click(); q('#attach .back').click(); await settle();
+    out.bar = q('.ours li').dataset.id; out.count = q('#more').hidden ? null : q('#more-count').textContent; out.says = q('#more').getAttribute('aria-label');
+    out.kept = localStorage.getItem('stars');
+    q('#nav a[href="#sorry"]').click();
+    out.first = order('sorry').split(',')[0]; out.rest = order('sorry').split(',').slice(1).join() === out.kit.split(',').filter(id => id !== 'my-part').join();
+    q('#sorry .back').click(); await settle(); q('#more').click(); await settle();
+    out.screen = (q('.group.on') || {}).id; out.pads = order('starred'); out.hash = location.hash; out.title = [...q('#starred h2').children].filter(el => el.offsetParent).map(el => el.textContent).join(' / ');
+    q('#starred li[data-id="my-part"] .pin').click();
+    out.stays = order('starred');
+    q('#starred .back').click(); await settle();
+    out.after = q('.ours li').dataset.id; out.gone = q('#more').hidden; out.list = !!q('#nav').offsetParent; out.left = location.hash + '|' + JSON.stringify(history.state);
+    return out;
+  });
+  expect('a star given in a group moves nothing there', s.still, s);
+  expect('with two starred, the bar keeps the first and counts them', s.bar === 'my-part' && s.count === '2' && s.says === 'Starred: 2' && s.kept === '["my-part","i-love-you"]', s);
+  expect('the next time its group opens, a starred phrase is first, and the rest keep their order', s.first === 'my-part' && s.rest, s);
+  expect('a press on the count opens the starred phrases on a screen of their own, in the order of their stars', s.screen === 'starred' && s.pads === 'my-part,i-love-you' && s.hash === '#starred' && s.title === 'Обране / Starred', s);
+  expect('a star taken there stays in place until the screen is left; then the next one is in the bar and the count is gone', s.stays === 'my-part,i-love-you' && s.after === 'i-love-you' && s.gone && s.list && s.left === '|null', s);
+  expect('no script errors', !page.errors.length, page.errors);
   await page.done();
 
   console.log('The browser\'s own bar takes the colour of the page, which is what is at the top of every screen');
@@ -303,7 +335,7 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
     const real = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () { rates.push(this.playbackRate); return real.call(this); };
     const chip = document.querySelector('#attune [data-slow]'), says = [chip.textContent], width = [Math.round(chip.getBoundingClientRect().width)];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       chip.click(); says.push(chip.textContent + (localStorage.getItem('pace') || '')); width.push(Math.round(chip.getBoundingClientRect().width));
       row.querySelector('.play').click(); await new Promise(r => setTimeout(r, 300));
     }
@@ -311,7 +343,7 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
     HTMLMediaElement.prototype.play = real;
     return { rates, says, all, width, first: row.firstElementChild.className };
   });
-  expect('play leads the pad; the pace says 1× and a press steps it to 0.75×, to 0.5× and back, for every phrase, keeps it, and never changes size', /^play\b/.test(s.first) && s.says.join() === '1×,0.75×0.75,0.5×0.5,1×' && s.rates.join() === '0.75,0.5,1' && s.all && new Set(s.width).size === 1, s);
+  expect('play leads the pad; the pace says 1× and a press turns it to 0.75× and back, for every phrase, keeps it, and never changes size', /^play\b/.test(s.first) && s.says.join() === '1×,0.75×0.75,1×' && s.rates.join() === '0.75,1' && s.all && new Set(s.width).size === 1, s);
   await sleep(2500);
   s = await page.evaluate(async () => {
     document.querySelector('#attune li:nth-child(1) .ph.tgt').dataset.clip = 'no-such-clip';

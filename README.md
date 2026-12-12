@@ -19,9 +19,9 @@ When people are flooded or stressed, recall drops, and many bilingual speakers f
 ## What is in it
 
 - **Ten groups, seven phrases in each.** Six kinds of repair, tender words for every day, and three steps for coming back together: enough in each to choose from, as from a menu. The first screen is the list of groups and nothing else, each everyday group with a drawing and a colour of its own to find it by; a press on one opens it. [Read every phrase](PHRASES.md).
-- **Every phrase is a pad.** Press it and the phone says it, with each word marked as it is said. One button steps the pace: 1×, 0.75×, 0.5×.
+- **Every phrase is a pad.** Press it and the phone says it, with each word marked as it is said. One button slows the pace to 0.75× and back.
 - **The form that fits.** Ukrainian verbs change with the gender of the speaker or the listener. Two signs in the top right say who is speaking and to whom; a press on one turns it, and the page shows the right words. The language beside them turns the same way.
-- **Our phrase.** Star one phrase as yours. It stays at the foot of every screen, under your thumb, for the moment when nothing else will come.
+- **Starred phrases.** Star the phrases you reach for. The first stays at the foot of every screen, under your thumb, for the moment when nothing else will come. The rest are one press away, and each sits first in its own group. Stars are kept on the device, for whoever uses it.
 - **Practice.** See the meaning, say the phrase out loud, then check. New phrases come five at a time, and each comes back after a longer gap.
 - **Made for a phone, and private.** It works like an app there, and is the same screens on a computer with more room. Nothing leaves your browser. It also prints, and works without JavaScript.
 - **Works with no connection, and keeps itself up to date.** After the first visit the page and every clip are kept on the device. Add it to your home screen and it opens like an app. When a new version is published, the app picks it up the next time it comes to the front; About shows which version you have.

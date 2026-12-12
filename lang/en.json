@@ -11,7 +11,7 @@
     "tail": 0.4
   },
   "title": "Same Team",
-  "our_phrase": "Our phrase",
+  "starred": "Starred",
   "ui": {
     "lead": "Words for making peace. Each of you learns them in the other’s language, for when it is hard to think.",
     "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.",
@@ -25,7 +25,7 @@
     "hint": "Some words change with who is speaking and who is listening.",
     "start": "Show the phrases",
     "change": "Change",
-    "none_yet": "Our phrase: tap a star to keep one here.",
+    "none_yet": "Tap a star to keep a phrase here.",
     "phrases": "Phrases",
     "practice": "Practice",
     "version": "Version",
@@ -41,7 +41,7 @@
     "close": "Close",
     "play": "Play: ",
     "speed": "Speed",
-    "pin": "Our phrase: ",
+    "pin": "Star: ",
     "view": "Phrases or practice",
     "groups": "Groups",
     "noaudio": "That clip did not play. Check your connection and try again.",
@@ -56,8 +56,14 @@
     "as_ff": "A woman speaking to a woman."
   },
   "about": {
-    "purpose": "Same Team is a language tool: the words for making peace, in two languages. This is a tool to protect what both partners invest in, not a way to control or hold anyone. Love does not live in never fighting. It lives in knowing how to come back together.",
-    "use": "Read the phrases together when things are calm. Star one as yours and practice it until it comes without thinking. In a hard moment, say it. If one of you needs a break, say when you will come back. Once it has been opened, the kit works without a connection.",
+    "purpose": "Every couple has hard moments. Same Team is a small collection of words for finding the way back to each other, in two languages. It is a tool to protect what both partners invest in, not a way to control or hold anyone. Love does not live in never fighting. It lives in knowing how to come back together.",
+    "use": "There is no right order and no test. Read through the phrases together on a calm day and notice which ones sound like you. Star one as yours and practice it until it comes without thinking. In a hard moment, any one of them is a start. If one of you needs a break, it helps to say when you will come back. Once it has been opened, the kit works without a connection.",
+    "h_repair": "What a repair is",
+    "repair": "A repair is anything one of you says or does that keeps a hard moment from getting worse: a sorry, a pause, a small kindness. It does not have to be graceful to work. The idea comes from Dr. John Gottman’s research on couples, which found that happy couples argue too. What they have are ways back.",
+    "h_use": "Using it",
+    "h_groups": "Where the groups come from",
+    "h_languages": "Why two languages",
+    "h_audio": "The voices",
     "flooding": "When people are flooded or stressed, recall often drops, and many bilingual speakers fall back to their first language. Having the words already in that language means no one has to translate their feelings in a hard moment.",
     "gottman": "The six groups follow the categories of the Repair Checklist by Dr. John Gottman, under plainer names. The three steps for coming back together follow atone, attune and attach, from his work on rebuilding trust. The phrases, and the group of tender words, are this kit’s own. It is not affiliated with or endorsed by The Gottman Institute, and it is not therapy.",
     "languages": "The kit works in both directions between Ukrainian and English. Both languages play from generated clips, in a voice that matches the speaker. The Ukrainian text was drafted by a machine and then read by a native speaker.",
@@ -88,49 +94,43 @@
     "language": "Language to review"
   },
   "part": "Coming back together",
-  "part_note": "When the tension eases, you can come back this way.",
+  "part_note": "For afterwards, when things are calmer.",
   "groups": {
     "feel": {
-      "title": "I feel",
-      "note": "You can always say when something did not feel right. That should be heard."
+      "title": "I feel"
     },
     "sorry": {
-      "title": "Sorry",
-      "note": "Say what you are sorry for. Leave out the “but”."
+      "title": "Sorry"
     },
     "yes": {
       "title": "Finding agreement",
-      "note": "Find the part you can agree with, and say it."
+      "note": "For finding the part you agree on."
     },
     "calm": {
-      "title": "I need to calm down",
-      "note": "Ask for the pause for yourself. Telling the other person to calm down does not work."
+      "title": "I need to calm down"
     },
     "stop": {
       "title": "Let’s pause",
-      "note": "Call a stop before it gets worse. You can come back to it later."
+      "note": "You can come back to it later."
     },
     "appreciate": {
       "title": "I appreciate",
-      "note": "Say what is good, even while it is hard. It reminds you both what you are protecting."
+      "note": "Even on a hard day."
     },
     "atone": {
-      "title": "Own my part",
-      "note": "Name what happened, and apologize without excuses."
+      "title": "Own my part"
     },
     "attune": {
       "title": "Hear you",
-      "note": "Listen to how it felt for them, and stay with it.",
       "next": "Next: hear you"
     },
     "attach": {
       "title": "Come back close",
-      "note": "Come back to each other with warmth.",
       "next": "Next: come back close"
     },
     "tender": {
       "title": "Tender words",
-      "note": "For every day, not only after a hard moment."
+      "note": "For any day."
     }
   },
   "phrases": {

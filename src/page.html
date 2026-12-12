@@ -102,9 +102,10 @@
 </main>
 
 <section class="ours empty">
-  <h2>{{x:our_phrase}}</h2>
+  <h2>{{x:starred}}</h2>
   <p class="none">{{t:ui.none_yet}}</p>
   <ul id="ours"></ul>
+  <button type="button" class="more" id="more" hidden><span id="more-count"></span></button>
   <p class="toast" id="toast" hidden><span id="toast-text" role="status"></span><button type="button" id="toast-close">{{t:ui.close}}</button></p>
 </section>
 
@@ -120,12 +121,19 @@
   </div>
   <div class="pages" id="about-text" tabindex="0" role="region" aria-labelledby="about-title">
     <p>{{t:about.purpose}}</p>
+    <h3>{{t:about.h_repair}}</h3>
+    <p>{{t:about.repair}}</p>
+    <h3>{{t:about.h_use}}</h3>
     <p>{{t:about.use}}</p>
-    <p>{{t:about.flooding}}</p>
+    <h3>{{t:about.h_groups}}</h3>
     <p>{{t:about.gottman}}</p>
+    <h3>{{t:about.h_languages}}</h3>
+    <p>{{t:about.flooding}}</p>
     <p>{{t:about.languages}}</p>
+    <h3>{{t:about.h_audio}}</h3>
     <p>{{t:about.audio}}</p>
     <p class="links" lang="en"><a href="https://github.com/patriotyk/HolosTTS">HolosTTS</a><a href="https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0">HolosTTS Ukrainian CC0 Voices</a><a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a></p>
+    <h3>{{t:ui.practice}}</h3>
     <p>{{t:about.practice}}</p>
     <p>{{t:about.practice_more}}</p>
     <p>{{t:about.license}}</p>

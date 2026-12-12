@@ -276,6 +276,7 @@
   /* The three steps' shared name: a heading on the long page without scripts, and in print. */
   .part { margin-top: 2.5rem; font-weight: 700; display: flex; flex-direction: column; }
   html:not(.js) .group { margin-top: 2rem; }
+  html:not(.js) #starred { display: none; }
   /* From one step to the next, at the foot of the first two: a button as wide as the pads. */
   .next { margin-top: .75rem; }
   .next button, .btn { display: flex; align-items: center; justify-content: center; gap: .3rem; width: 100%; min-height: 3.125rem; padding: .4rem 1rem; border-radius: var(--r2); background: var(--wash); color: var(--tint); font-weight: 600; line-height: 1.2; }
@@ -342,7 +343,7 @@
   .novoice .play, .novoice .chip, .novoice #p-hear { display: none; }
 
   /* The pace: one button at the top of a group's screen, for every phrase in the kit. It says the
-     pace (1×) and a press steps to the next. It keeps the room of its longest word, so nothing beside it moves. */
+     pace (1×) and a press turns it to the slower one (0.75×) and back. It keeps the room of its longest word, so nothing beside it moves. */
   .chip { flex: none; gap: .4rem; padding: 0 .9rem; font-variant-numeric: tabular-nums; }
   .chip span { display: inline-grid; justify-items: center; }
   .chip span::after { content: "0.75×"; grid-area: 1 / 1; height: 0; visibility: hidden; }
@@ -366,7 +367,12 @@
      the one place it always is. It is the starred row itself: play, then the words. Its play
      button is the one that is filled at rest: of everything on a screen, it is the thing to
      press. The bar takes the room its words need, and nothing above it moves when it does. */
-  .ours { flex: none; padding: .375rem var(--side); background: var(--surface); border-top: 1px solid var(--line); }
+  .ours { flex: none; display: flex; align-items: center; gap: .5rem; padding: .375rem var(--side); background: var(--surface); border-top: 1px solid var(--line); }
+  .ours > :is(ul, .none, .toast) { flex: 1; min-width: 0; }
+  .ours.empty > ul { display: none; }
+  /* When more than one phrase is starred the bar counts them, and a press on the count opens them all. */
+  .more { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .15rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 .55rem 0 .8rem; border-radius: 2rem; background: var(--fill); color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .more::after { content: ""; width: .8rem; height: .8rem; background: var(--edge); -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat; }
   .ours:not(.empty) { cursor: pointer; }
   .ours h2 { font-size: var(--t1); font-weight: 400; color: var(--soft); display: flex; flex-direction: column; }
   @media screen { .ours h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
@@ -448,6 +454,9 @@
   .about .pages { min-height: 0; overflow: hidden auto; padding: .25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); }
   .about .pages:focus-visible { outline-offset: -3px; }
   .about p { margin-top: 1rem; }
+  /* A name over each part of it, with more room above than below, so the part is found at a glance. */
+  .about h3 { margin: 1.75rem 0 0; font-size: var(--t2); line-height: 1.3; }
+  .about h3 + p { margin-top: .4rem; }
   /* Names and links sit on lines of their own, apart from the sentence in the reader's language, each tall enough to press. */
   .about .links { margin-top: .25rem; }
   .about .links a { display: flex; align-items: center; width: fit-content; min-height: 2.75rem; }
@@ -462,7 +471,7 @@
      closes it or moves on. */
   .toast { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3rem; max-width: none; font-size: var(--t1); }
   .ours:has(.toast:not([hidden])) { background: var(--ink); color: var(--bg); cursor: auto; }
-  .ours:has(.toast:not([hidden])) > :is(.none, ul) { display: none; }
+  .ours:has(.toast:not([hidden])) > :is(.none, ul, .more) { display: none; }
   .toast button { flex: none; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 2rem; background: var(--bg); color: var(--ink); font-weight: 600; }
   .toast button:focus-visible { outline-color: var(--bg); }
 
@@ -475,6 +484,8 @@
     .who { margin-top: 1rem; gap: .75rem; }
     .nav { padding-top: 1rem; }
     .card { min-height: 11rem; padding-top: 1rem; }
+    /* Practice's name is still there for a screen reader, and the tab says it to the eye: the card needs the room. */
+    .practice .heading { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .p-prompt, .card li .ph.tgt { font-size: var(--t3); line-height: 1.25; }
   }
   /* In a window that is wide and short (a laptop's, a phone on its side) the two parts of the
@@ -499,11 +510,11 @@
 
   @media (hover: hover) {
     .nav a:hover, #about-open:hover, .group li:hover { background: var(--fill); }
-    .back:hover, .pick:hover, .chip:hover:not(.slowed), .sheet-top .btn:hover, .seg button:hover:not([aria-pressed="true"]) { background: var(--line); }
+    .back:hover, .pick:hover, .more:hover, .chip:hover:not(.slowed), .sheet-top .btn:hover, .seg button:hover:not([aria-pressed="true"]) { background: var(--line); }
     .pin:hover { color: var(--tint); }
   }
   .nav a:active, #about-open:active { background: var(--fill); }
-  .back:active, .pick:active, .chip:active:not(.slowed), .sheet-top .btn:active { background: var(--line); }
+  .back:active, .pick:active, .more:active, .chip:active:not(.slowed), .sheet-top .btn:active { background: var(--line); }
   @media (prefers-reduced-motion: no-preference) {
     /* A pressed control gives a little under the finger. */
     .play:active, .pin:active, .back:active, .chip:active, .pick:active, .view button:active svg { transform: scale(.94); }
@@ -538,6 +549,7 @@
     .js main, .js.chosen main { overflow: visible; padding: 0; }
     .who, .play, .chip, .pin, .top, .next, .tools, .toast, .about, .none, .view, .practice, .nav, .heading, .build, .corner, .pick, .signs { display: none !important; }
     .js header, .js .kit, .js .group, .js .part { display: block !important; }
+    .js #starred, .more { display: none !important; }
     .js.chosen .lead { display: block !important; }
     .ours { padding: 0; border: 0; margin: 1rem 0; }
     .ours.empty { display: none; }
@@ -611,7 +623,6 @@
     <section class="group" id="feel" style="--h: 305">
       <p class="top"><a class="back" href="#top"><span class="t" data-l="uk" lang="uk">Групи</span><span class="t" data-l="en" lang="en">Groups</span></a><button type="button" class="chip" data-slow><span>1×</span></button><span class="signs"><button type="button" class="pick sign" data-toggle="me"><span data-speaker="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-speaker="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><span class="to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg></span><button type="button" class="pick sign" data-toggle="you"><span data-listener="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-listener="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button></span></p>
       <h2><span class="x" data-l="uk" lang="uk">Я відчуваю</span><span class="x" data-l="en" lang="en">I feel</span></h2>
-      <p class="note"><span class="t" data-l="uk" lang="uk">Ти завжди можеш сказати, коли щось було не так. Тебе мають почути.</span><span class="t" data-l="en" lang="en">You can always say when something did not feel right. That should be heard.</span></p>
       <ul>
         <li data-id="i-feel-hurt"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-feel-hurt" data-pace="232412324230">Мені боляче.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23241232242230">Mení bolyáche.</p><p class="x ph" data-l="en" lang="en" data-clip="i-feel-hurt">I feel hurt.</p></div></li>
         <li data-id="i-am-sad"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-am-sad" data-pace="23241242230">Мені сумно.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23241242230">Mení súmno.</p><p class="x ph" data-l="en" lang="en" data-clip="i-am-sad">I’m sad.</p></div></li>
@@ -625,7 +636,6 @@
     <section class="group" id="sorry" style="--h: 260">
       <p class="top"><a class="back" href="#top"><span class="t" data-l="uk" lang="uk">Групи</span><span class="t" data-l="en" lang="en">Groups</span></a><button type="button" class="chip" data-slow><span>1×</span></button><span class="signs"><button type="button" class="pick sign" data-toggle="me"><span data-speaker="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-speaker="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><span class="to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg></span><button type="button" class="pick sign" data-toggle="you"><span data-listener="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-listener="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button></span></p>
       <h2><span class="x" data-l="uk" lang="uk">Вибач</span><span class="x" data-l="en" lang="en">Sorry</span></h2>
-      <p class="note"><span class="t" data-l="uk" lang="uk">Сказати, за що просиш вибачення. Без «але».</span><span class="t" data-l="en" lang="en">Say what you are sorry for. Leave out the “but”.</span></p>
       <ul>
         <li data-id="i-was-wrong"><div><p class="x ph" data-l="uk" lang="uk" data-speaker="f" data-clip="i-was-wrong" data-pace="2423251312324123224230">Вибач, я була неправа.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-speaker="f" data-pace="242322512312324123224230">Výbach, ya bulá nepráva.</p><p class="x ph" data-l="uk" lang="uk" data-speaker="m" data-clip="i-was-wrong" data-pace="2423251312321232242320">Вибач, я був неправий.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-speaker="m" data-pace="242322512312321232242230">Výbach, ya buv neprávyi.</p><p class="x ph" data-l="en" lang="en" data-clip="i-was-wrong">I’m sorry, I was wrong.</p></div></li>
         <li data-id="forgive-me-for-hurting-you"><div><p class="x ph" data-l="uk" lang="uk" data-speaker="f" data-clip="forgive-me-for-hurting-you" data-pace="2232425123122324231232412324230">Пробач, що зробила тобі боляче.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-speaker="f" data-pace="2232422512222312232423123241232242230">Probách, shcho zrobýla tobí bolyáche.</p><p class="x ph" data-l="uk" lang="uk" data-speaker="m" data-clip="forgive-me-for-hurting-you" data-pace="223242512312232421232412324230">Пробач, що зробив тобі боляче.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-speaker="m" data-pace="223242251222231223242123241232242230">Probách, shcho zrobýv tobí bolyáche.</p><p class="x ph" data-l="en" lang="en" data-clip="forgive-me-for-hurting-you">I’m sorry I hurt you.</p></div></li>
@@ -639,7 +649,7 @@
     <section class="group" id="yes" style="--h: 150">
       <p class="top"><a class="back" href="#top"><span class="t" data-l="uk" lang="uk">Групи</span><span class="t" data-l="en" lang="en">Groups</span></a><button type="button" class="chip" data-slow><span>1×</span></button><span class="signs"><button type="button" class="pick sign" data-toggle="me"><span data-speaker="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-speaker="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><span class="to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg></span><button type="button" class="pick sign" data-toggle="you"><span data-listener="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-listener="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button></span></p>
       <h2><span class="x" data-l="uk" lang="uk">Дійти згоди</span><span class="x" data-l="en" lang="en">Finding agreement</span></h2>
-      <p class="note"><span class="t" data-l="uk" lang="uk">Знайти те, з чим можеш погодитися, і сказати це.</span><span class="t" data-l="en" lang="en">Find the part you can agree with, and say it.</span></p>
+      <p class="note"><span class="t" data-l="uk" lang="uk">Щоб знайти те, у чому ви згодні.</span><span class="t" data-l="en" lang="en">For finding the part you agree on.</span></p>
       <ul>
         <li data-id="youre-right-about-that"><div><p class="x ph" data-l="uk" lang="uk" data-clip="youre-right-about-that" data-pace="232123124321242330">Тут ти маєш рацію.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2321231242322124223230">Tut ty máyesh rátsiyu.</p><p class="x ph" data-l="en" lang="en" data-clip="youre-right-about-that">You’re right about that.</p></div></li>
         <li data-id="meet-you-halfway"><div><p class="x ph" data-l="uk" lang="uk" data-clip="meet-you-halfway" data-pace="23242123242312322232420">Давай шукати компроміс.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="232431223242312322232420">Daváy shukáty kompromís.</p><p class="x ph" data-l="en" lang="en" data-clip="meet-you-halfway">Let’s meet in the middle.</p></div></li>
@@ -653,7 +663,6 @@
     <section class="group" id="calm" style="--h: 215">
       <p class="top"><a class="back" href="#top"><span class="t" data-l="uk" lang="uk">Групи</span><span class="t" data-l="en" lang="en">Groups</span></a><button type="button" class="chip" data-slow><span>1×</span></button><span class="signs"><button type="button" class="pick sign" data-toggle="me"><span data-speaker="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-speaker="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><span class="to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg></span><button type="button" class="pick sign" data-toggle="you"><span data-listener="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-listener="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button></span></p>
       <h2><span class="x" data-l="uk" lang="uk">Мені потрібно заспокоїтися</span><span class="x" data-l="en" lang="en">I need to calm down</span></h2>
-      <p class="note"><span class="t" data-l="uk" lang="uk">Попросити паузу для себе. Казати іншому «заспокойся» не допомагає.</span><span class="t" data-l="en" lang="en">Ask for the pause for yourself. Telling the other person to calm down does not work.</span></p>
       <ul>
         <li data-id="i-need-a-moment"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-need-a-moment" data-pace="23241232242231223242230">Мені потрібна хвилинка.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="232412322422312223242230">Mení potríbna khvylýnka.</p><p class="x ph" data-l="en" lang="en" data-clip="i-need-a-moment">I need a moment.</p></div></li>
         <li data-id="too-much-right-now"><div><p class="x ph" data-l="uk" lang="uk" data-clip="too-much-right-now" data-pace="232412423213203241232324230">Мені зараз усього забагато.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23241242321323241232324230">Mení záraz usohó zabaháto.</p><p class="x ph" data-l="en" lang="en" data-clip="too-much-right-now">This is too much for me right now.</p></div></li>
@@ -667,7 +676,7 @@
     <section class="group" id="stop" style="--h: 55">
       <p class="top"><a class="back" href="#top"><span class="t" data-l="uk" lang="uk">Групи</span><span class="t" data-l="en" lang="en">Groups</span></a><button type="button" class="chip" data-slow><span>1×</span></button><span class="signs"><button type="button" class="pick sign" data-toggle="me"><span data-speaker="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-speaker="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><span class="to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg></span><button type="button" class="pick sign" data-toggle="you"><span data-listener="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-listener="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button></span></p>
       <h2><span class="x" data-l="uk" lang="uk">Зупинімось</span><span class="x" data-l="en" lang="en">Let’s pause</span></h2>
-      <p class="note"><span class="t" data-l="uk" lang="uk">Зупинитися, поки не стало гірше. До цього можна повернутися згодом.</span><span class="t" data-l="en" lang="en">Call a stop before it gets worse. You can come back to it later.</span></p>
+      <p class="note"><span class="t" data-l="uk" lang="uk">До розмови можна повернутися пізніше.</span><span class="t" data-l="en" lang="en">You can come back to it later.</span></p>
       <ul>
         <li data-id="lets-stop"><div><p class="x ph" data-l="uk" lang="uk" data-clip="lets-stop" data-pace="23232423201231223242230">Зупинімось на хвилинку.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23232423212312223242230">Zupynímos na khvylýnku.</p><p class="x ph" data-l="en" lang="en" data-clip="lets-stop">Let’s stop for a minute.</p></div></li>
         <li data-id="twenty-and-back"><div><p class="x ph" data-l="uk" lang="uk" data-clip="twenty-and-back" data-pace="232123241224223201223242012423213241242323230">Дай мені двадцять хвилин. Потім усе вирішимо.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="233123241224222232122232420124232132412423223230">Day mení dvádtsyat khvylýn. Pótim usé výrishymo.</p><p class="x ph" data-l="en" lang="en" data-clip="twenty-and-back">Give me twenty minutes. Then we’ll work it out.</p></div></li>
@@ -681,7 +690,7 @@
     <section class="group" id="appreciate" style="--h: 95">
       <p class="top"><a class="back" href="#top"><span class="t" data-l="uk" lang="uk">Групи</span><span class="t" data-l="en" lang="en">Groups</span></a><button type="button" class="chip" data-slow><span>1×</span></button><span class="signs"><button type="button" class="pick sign" data-toggle="me"><span data-speaker="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-speaker="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><span class="to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg></span><button type="button" class="pick sign" data-toggle="you"><span data-listener="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-listener="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button></span></p>
       <h2><span class="x" data-l="uk" lang="uk">Я ціную</span><span class="x" data-l="en" lang="en">I appreciate</span></h2>
-      <p class="note"><span class="t" data-l="uk" lang="uk">Сказати про хороше, навіть коли важко. Це нагадує вам обом, що саме ви бережете.</span><span class="t" data-l="en" lang="en">Say what is good, even while it is hard. It reminds you both what you are protecting.</span></p>
+      <p class="note"><span class="t" data-l="uk" lang="uk">Навіть у важкий день.</span><span class="t" data-l="en" lang="en">Even on a hard day.</span></p>
       <ul>
         <li data-id="thank-you"><div><p class="x ph" data-l="uk" lang="uk" data-clip="thank-you" data-pace="24233123240">Дякую тобі.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2242323123240">Dyákuyu tobí.</p><p class="x ph" data-l="en" lang="en" data-clip="thank-you">Thank you.</p></div></li>
         <li data-id="good-with-you"><div><p class="x ph" data-l="uk" lang="uk" data-clip="good-with-you" data-pace="2324121232431242230">Мені з тобою добре.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23241212324231242230">Mení z tobóyu dóbre.</p><p class="x ph" data-l="en" lang="en" data-clip="good-with-you">I like being with you.</p></div></li>
@@ -695,7 +704,7 @@
     <section class="group" id="tender" style="--h: 350">
       <p class="top"><a class="back" href="#top"><span class="t" data-l="uk" lang="uk">Групи</span><span class="t" data-l="en" lang="en">Groups</span></a><button type="button" class="chip" data-slow><span>1×</span></button><span class="signs"><button type="button" class="pick sign" data-toggle="me"><span data-speaker="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-speaker="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><span class="to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg></span><button type="button" class="pick sign" data-toggle="you"><span data-listener="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-listener="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button></span></p>
       <h2><span class="x" data-l="uk" lang="uk">Ніжні слова</span><span class="x" data-l="en" lang="en">Tender words</span></h2>
-      <p class="note"><span class="t" data-l="uk" lang="uk">На кожен день, а не лише після важкої розмови.</span><span class="t" data-l="en" lang="en">For every day, not only after a hard moment.</span></p>
+      <p class="note"><span class="t" data-l="uk" lang="uk">На кожен день.</span><span class="t" data-l="en" lang="en">For any day.</span></p>
       <ul>
         <li data-id="youre-beautiful"><div><p class="x ph" data-l="uk" lang="uk" data-listener="f" data-clip="youre-beautiful-f" data-pace="23124231242230">Ти дуже гарна.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-listener="f" data-pace="231242231242230">Ty dúzhe hárna.</p><p class="x ph" data-l="uk" lang="uk" data-listener="m" data-clip="youre-beautiful-m" data-pace="231242312422320">Ти дуже гарний.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-listener="m" data-pace="2312422312422230">Ty dúzhe hárnyi.</p><p class="x ph" data-l="en" lang="en" data-listener="f" data-clip="youre-beautiful-f">You’re so beautiful.</p><p class="x ph" data-l="en" lang="en" data-listener="m" data-clip="youre-beautiful-m">You’re so handsome.</p></div></li>
         <li data-id="my-sunshine"><div><p class="x ph" data-l="uk" lang="uk" data-clip="my-sunshine" data-pace="231234124232230">Ти моє сонечко.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23123241242322230">Ty moyé sónechko.</p><p class="x ph" data-l="en" lang="en" data-clip="my-sunshine">You’re my sunshine.</p></div></li>
@@ -710,8 +719,7 @@
     <section class="group" id="atone">
       <p class="top"><a class="back" href="#top"><span class="t" data-l="uk" lang="uk">Групи</span><span class="t" data-l="en" lang="en">Groups</span></a><button type="button" class="chip" data-slow><span>1×</span></button><span class="signs"><button type="button" class="pick sign" data-toggle="me"><span data-speaker="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-speaker="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><span class="to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg></span><button type="button" class="pick sign" data-toggle="you"><span data-listener="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-listener="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button></span></p>
       <h2><span class="x" data-l="uk" lang="uk">Визнати свою провину</span><span class="x" data-l="en" lang="en">Own my part</span><small class="step">1 / 3</small></h2>
-      <p class="note"><span class="t" data-l="uk" lang="uk">Коли напруга спадає, можна повернутися ось так.</span><span class="t" data-l="en" lang="en">When the tension eases, you can come back this way.</span></p>
-      <p class="note"><span class="t" data-l="uk" lang="uk">Сказати, що сталося, і вибачитися без виправдань.</span><span class="t" data-l="en" lang="en">Name what happened, and apologize without excuses.</span></p>
+      <p class="note"><span class="t" data-l="uk" lang="uk">На потім, коли стане спокійніше.</span><span class="t" data-l="en" lang="en">For afterwards, when things are calmer.</span></p>
       <ul>
         <li data-id="my-fault"><div><p class="x ph" data-l="uk" lang="uk" data-clip="my-fault" data-pace="23123241234122324230">Це була моя провина.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2231232412324122324230">Tse bulá moyá provýna.</p><p class="x ph" data-l="en" lang="en" data-clip="my-fault">That was my fault.</p></div></li>
         <li data-id="shouldnt-have-said-that"><div><p class="x ph" data-l="uk" lang="uk" data-clip="shouldnt-have-said-that" data-pace="232412312422312324123212324230">Мені не варто було так казати.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="232412312422312324123212324230">Mení ne várto buló tak kazáty.</p><p class="x ph" data-l="en" lang="en" data-clip="shouldnt-have-said-that">I shouldn’t have said that.</p></div></li>
@@ -726,7 +734,7 @@
     <section class="group" id="attune">
       <p class="top"><a class="back" href="#top"><span class="t" data-l="uk" lang="uk">Групи</span><span class="t" data-l="en" lang="en">Groups</span></a><button type="button" class="chip" data-slow><span>1×</span></button><span class="signs"><button type="button" class="pick sign" data-toggle="me"><span data-speaker="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-speaker="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><span class="to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg></span><button type="button" class="pick sign" data-toggle="you"><span data-listener="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-listener="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button></span></p>
       <h2><span class="x" data-l="uk" lang="uk">Почути тебе</span><span class="x" data-l="en" lang="en">Hear you</span><small class="step">2 / 3</small></h2>
-      <p class="note"><span class="t" data-l="uk" lang="uk">Вислухати, як було іншій людині, і побути поруч.</span><span class="t" data-l="en" lang="en">Listen to how it felt for them, and stay with it.</span></p>
+      <p class="note"><span class="t" data-l="uk" lang="uk">На потім, коли стане спокійніше.</span><span class="t" data-l="en" lang="en">For afterwards, when things are calmer.</span></p>
       <ul>
         <li data-id="i-hear-you"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-hear-you" data-pace="31232412430">Я тебе чую.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23123241224230">Ya tebé chúyu.</p><p class="x ph" data-l="en" lang="en" data-clip="i-hear-you">I hear you.</p></div></li>
         <li data-id="im-right-here"><div><p class="x ph" data-l="uk" lang="uk" data-clip="im-right-here" data-pace="31242320">Я поруч.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2312423220">Ya póruch.</p><p class="x ph" data-l="en" lang="en" data-clip="im-right-here">I’m right here.</p></div></li>
@@ -741,7 +749,7 @@
     <section class="group" id="attach">
       <p class="top"><a class="back" href="#top"><span class="t" data-l="uk" lang="uk">Групи</span><span class="t" data-l="en" lang="en">Groups</span></a><button type="button" class="chip" data-slow><span>1×</span></button><span class="signs"><button type="button" class="pick sign" data-toggle="me"><span data-speaker="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-speaker="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><span class="to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg></span><button type="button" class="pick sign" data-toggle="you"><span data-listener="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-listener="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button></span></p>
       <h2><span class="x" data-l="uk" lang="uk">Знову зблизитися</span><span class="x" data-l="en" lang="en">Come back close</span><small class="step">3 / 3</small></h2>
-      <p class="note"><span class="t" data-l="uk" lang="uk">Повернутися одне до одного з теплом.</span><span class="t" data-l="en" lang="en">Come back to each other with warmth.</span></p>
+      <p class="note"><span class="t" data-l="uk" lang="uk">На потім, коли стане спокійніше.</span><span class="t" data-l="en" lang="en">For afterwards, when things are calmer.</span></p>
       <ul>
         <li data-id="lets-make-up"><div><p class="x ph" data-l="uk" lang="uk" data-clip="lets-make-up" data-pace="23242123242323200">Давай помиримось.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2324312324232320">Daváy pomýrymos.</p><p class="x ph" data-l="en" lang="en" data-clip="lets-make-up">Let’s make up.</p></div></li>
         <li data-id="i-love-you"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-love-you" data-pace="3123241232430">Я тебе кохаю.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2312324123224230">Ya tebé kokháyu.</p><p class="x ph" data-l="en" lang="en" data-clip="i-love-you">I love you.</p></div></li>
@@ -751,6 +759,11 @@
         <li data-id="im-glad-we-talked"><div><p class="x ph" data-l="uk" lang="uk" data-speaker="f" data-clip="im-glad-we-talked" data-pace="3124235123123123232324230">Я рада, що ми поговорили.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-speaker="f" data-pace="23124235122223123123232324230">Ya ráda, shcho my pohovorýly.</p><p class="x ph" data-l="uk" lang="uk" data-speaker="m" data-clip="im-glad-we-talked" data-pace="31242325123123123232324230">Я радий, що ми поговорили.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-speaker="m" data-pace="231242235122223123123232324230">Ya rádyi, shcho my pohovorýly.</p><p class="x ph" data-l="en" lang="en" data-clip="im-glad-we-talked">I’m glad we talked.</p></div></li>
         <li data-id="we-will-be-okay"><div><p class="x ph" data-l="uk" lang="uk" data-clip="we-will-be-okay" data-pace="312321324124231242230">У нас усе буде добре.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="312321324124231242230">U nas usé búde dóbre.</p><p class="x ph" data-l="en" lang="en" data-clip="we-will-be-okay">We’re going to be okay.</p></div></li>
       </ul>
+    </section>
+    <section class="group" id="starred">
+      <p class="top"><a class="back" href="#top"><span class="t" data-l="uk" lang="uk">Групи</span><span class="t" data-l="en" lang="en">Groups</span></a><button type="button" class="chip" data-slow><span>1×</span></button><span class="signs"><button type="button" class="pick sign" data-toggle="me"><span data-speaker="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-speaker="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><span class="to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg></span><button type="button" class="pick sign" data-toggle="you"><span data-listener="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-listener="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button></span></p>
+      <h2><span class="x" data-l="uk" lang="uk">Обране</span><span class="x" data-l="en" lang="en">Starred</span></h2>
+      <ul></ul>
     </section>
   </div>
 
@@ -780,9 +793,10 @@
 </main>
 
 <section class="ours empty">
-  <h2><span class="x" data-l="uk" lang="uk">Наша фраза</span><span class="x" data-l="en" lang="en">Our phrase</span></h2>
-  <p class="none"><span class="t" data-l="uk" lang="uk">Наша фраза: позначте одну зірочкою.</span><span class="t" data-l="en" lang="en">Our phrase: tap a star to keep one here.</span></p>
+  <h2><span class="x" data-l="uk" lang="uk">Обране</span><span class="x" data-l="en" lang="en">Starred</span></h2>
+  <p class="none"><span class="t" data-l="uk" lang="uk">Торкніться зірочки, щоб тримати фразу тут.</span><span class="t" data-l="en" lang="en">Tap a star to keep a phrase here.</span></p>
   <ul id="ours"></ul>
+  <button type="button" class="more" id="more" hidden><span id="more-count"></span></button>
   <p class="toast" id="toast" hidden><span id="toast-text" role="status"></span><button type="button" id="toast-close"><span class="t" data-l="uk" lang="uk">Закрити</span><span class="t" data-l="en" lang="en">Close</span></button></p>
 </section>
 
@@ -797,23 +811,30 @@
     <form method="dialog"><button class="btn"><span class="t" data-l="uk" lang="uk">Закрити</span><span class="t" data-l="en" lang="en">Close</span></button></form>
   </div>
   <div class="pages" id="about-text" tabindex="0" role="region" aria-labelledby="about-title">
-    <p><span class="t" data-l="uk" lang="uk">«Одна команда» — це мовний інструмент: слова для примирення двома мовами. Це інструмент, щоб берегти те, у що вкладаються обоє партнерів, а не спосіб когось контролювати чи втримувати. Любов живе не в тому, щоб ніколи не сваритися. Вона живе в умінні повертатися одне до одного.</span><span class="t" data-l="en" lang="en">Same Team is a language tool: the words for making peace, in two languages. This is a tool to protect what both partners invest in, not a way to control or hold anyone. Love does not live in never fighting. It lives in knowing how to come back together.</span></p>
-    <p><span class="t" data-l="uk" lang="uk">Прочитайте фрази разом, коли все спокійно. Позначте одну зірочкою як вашу і тренуйте її, доки вона не згадуватиметься сама. У важку мить скажіть її. Якщо комусь потрібна перерва, скажіть, коли повернетеся. Після першого відкриття набір працює без інтернету.</span><span class="t" data-l="en" lang="en">Read the phrases together when things are calm. Star one as yours and practice it until it comes without thinking. In a hard moment, say it. If one of you needs a break, say when you will come back. Once it has been opened, the kit works without a connection.</span></p>
-    <p><span class="t" data-l="uk" lang="uk">Коли людину переповнюють емоції або стрес, слова згадуються гірше, і багато двомовних людей переходять на рідну мову. Якщо слова вже є цією мовою, нікому не доведеться перекладати свої почуття у важку мить.</span><span class="t" data-l="en" lang="en">When people are flooded or stressed, recall often drops, and many bilingual speakers fall back to their first language. Having the words already in that language means no one has to translate their feelings in a hard moment.</span></p>
+    <p><span class="t" data-l="uk" lang="uk">У кожної пари бувають важкі моменти. «Одна команда» — це невелика добірка слів, які допомагають знайти шлях назад одне до одного, двома мовами. Це інструмент, щоб берегти те, у що вкладаються обоє партнерів, а не спосіб когось контролювати чи втримувати. Любов живе не в тому, щоб ніколи не сваритися. Вона живе в умінні повертатися одне до одного.</span><span class="t" data-l="en" lang="en">Every couple has hard moments. Same Team is a small collection of words for finding the way back to each other, in two languages. It is a tool to protect what both partners invest in, not a way to control or hold anyone. Love does not live in never fighting. It lives in knowing how to come back together.</span></p>
+    <h3><span class="t" data-l="uk" lang="uk">Що таке крок до примирення</span><span class="t" data-l="en" lang="en">What a repair is</span></h3>
+    <p><span class="t" data-l="uk" lang="uk">Крок до примирення — це будь-що, що хтось із вас каже або робить, щоб важкий момент не став гіршим: вибачення, пауза, маленький вияв доброти. Йому не обов’язково бути вишуканим, щоб спрацювати. Ця ідея походить із досліджень д-ра Джона Ґоттмана про пари: він з’ясував, що щасливі пари теж сваряться. Просто вони знають, як повернутися одне до одного.</span><span class="t" data-l="en" lang="en">A repair is anything one of you says or does that keeps a hard moment from getting worse: a sorry, a pause, a small kindness. It does not have to be graceful to work. The idea comes from Dr. John Gottman’s research on couples, which found that happy couples argue too. What they have are ways back.</span></p>
+    <h3><span class="t" data-l="uk" lang="uk">Як цим користуватися</span><span class="t" data-l="en" lang="en">Using it</span></h3>
+    <p><span class="t" data-l="uk" lang="uk">Тут немає правильного порядку й немає іспиту. Прочитайте фрази разом у спокійний день і зверніть увагу, які з них звучать по-вашому. Позначте одну зірочкою як вашу й тренуйте її, доки вона не згадуватиметься сама. У важку мить будь-яка з них — це вже початок. Якщо комусь потрібна перерва, добре сказати, коли ви повернетеся. Після першого відкриття набір працює без інтернету.</span><span class="t" data-l="en" lang="en">There is no right order and no test. Read through the phrases together on a calm day and notice which ones sound like you. Star one as yours and practice it until it comes without thinking. In a hard moment, any one of them is a start. If one of you needs a break, it helps to say when you will come back. Once it has been opened, the kit works without a connection.</span></p>
+    <h3><span class="t" data-l="uk" lang="uk">Звідки взято групи</span><span class="t" data-l="en" lang="en">Where the groups come from</span></h3>
     <p><span class="t" data-l="uk" lang="uk">Шість груп відповідають розділам переліку фраз примирення д-ра Джона Ґоттмана. Три кроки повернення одне до одного (визнати, почути, зблизитися) взято з його роботи про відновлення довіри. Фрази в цьому наборі власні, як і група ніжних слів. Набір не пов’язаний з Інститутом Ґоттмана і не схвалений ним, і це не терапія.</span><span class="t" data-l="en" lang="en">The six groups follow the categories of the Repair Checklist by Dr. John Gottman, under plainer names. The three steps for coming back together follow atone, attune and attach, from his work on rebuilding trust. The phrases, and the group of tender words, are this kit’s own. It is not affiliated with or endorsed by The Gottman Institute, and it is not therapy.</span></p>
+    <h3><span class="t" data-l="uk" lang="uk">Чому дві мови</span><span class="t" data-l="en" lang="en">Why two languages</span></h3>
+    <p><span class="t" data-l="uk" lang="uk">Коли людину переповнюють емоції або стрес, слова згадуються гірше, і багато двомовних людей переходять на рідну мову. Якщо слова вже є цією мовою, нікому не доведеться перекладати свої почуття у важку мить.</span><span class="t" data-l="en" lang="en">When people are flooded or stressed, recall often drops, and many bilingual speakers fall back to their first language. Having the words already in that language means no one has to translate their feelings in a hard moment.</span></p>
     <p><span class="t" data-l="uk" lang="uk">Набір працює в обох напрямках між українською та англійською. Обидві мови озвучено згенерованими записами, голосом, що відповідає мовцеві. Український текст створено машинним перекладом, і його прочитав носій мови.</span><span class="t" data-l="en" lang="en">The kit works in both directions between Ukrainian and English. Both languages play from generated clips, in a voice that matches the speaker. The Ukrainian text was drafted by a machine and then read by a native speaker.</span></p>
+    <h3><span class="t" data-l="uk" lang="uk">Голоси</span><span class="t" data-l="en" lang="en">The voices</span></h3>
     <p><span class="t" data-l="uk" lang="uk">Усе аудіо згенероване машиною. Українські голоси взято з набору, який, згідно з його документацією, створено із записів, переданих у суспільне надбання; носій мови їх ще не перевіряв. Англійську озвучено голосами самої моделі. Джерела:</span><span class="t" data-l="en" lang="en">All the audio is machine-generated. The Ukrainian is made with HolosTTS, in two voices from a CC0 voice pack that its documentation says is derived from Mozilla Common Voice recordings; a native speaker has not checked it yet. The English is made with Kokoro, in its own voices.</span></p>
     <p class="links" lang="en"><a href="https://github.com/patriotyk/HolosTTS">HolosTTS</a><a href="https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0">HolosTTS Ukrainian CC0 Voices</a><a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a></p>
+    <h3><span class="t" data-l="uk" lang="uk">Тренування</span><span class="t" data-l="en" lang="en">Practice</span></h3>
     <p><span class="t" data-l="uk" lang="uk">Тренування показує значення і просить сказати фразу, перш ніж ви її побачите. Нові фрази з’являються по п’ять, починаючи з тієї, яку ви позначили зірочкою. Ваш поступ зберігається в цьому браузері й нікуди не надсилається.</span><span class="t" data-l="en" lang="en">Practice shows the meaning and asks you to say the phrase before you see it. New phrases come five at a time, starting with the one you starred. Your progress stays in this browser and is not sent anywhere.</span></p>
     <p><span class="t" data-l="uk" lang="uk">Кожна фраза повертається після дедалі довшої перерви (один день, потім два, чотири, вісім, шістнадцять). Фраза, яку ви не згадали, повертається через кілька карток, а та, яку спершу довелося послухати, повертається після такої самої перерви, як минулого разу.</span><span class="t" data-l="en" lang="en">Each phrase comes back after a longer gap (one day, then two, four, eight, sixteen). A phrase you miss comes back a few cards later, and one you needed to hear first comes back after the same gap as before instead of a longer one.</span></p>
     <p><span class="t" data-l="uk" lang="uk">Можна вільно поширювати й адаптувати на умовах ліцензії:</span><span class="t" data-l="en" lang="en">Free to share and adapt under this license:</span></p>
     <p class="links" lang="en"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
     <p class="links"><a href="review.html"><span class="t" data-l="uk" lang="uk">Допоможіть перевірити переклади.</span><span class="t" data-l="en" lang="en">Help check the translations.</span></a></p>
-    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">1931.1620</span></p>
+    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">1835.9390</span></p>
   </div>
 </dialog>
 
-<script type="application/json" id="packs">{"uk": {"name": "Українська", "short": "УКР", "title": "Одна команда", "audio": {"kind": "clips", "review": "machine draft", "reviewed": {}, "lead": {"female": 0.2, "male": 0.25}, "tail": 0.43}, "ui": {"lead": "Слова для примирення. Кожен вчить їх мовою іншого, на той час, коли важко думати.", "credit": "Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.", "help_check": "Допоможіть перевірити переклади.", "i_am": "Я", "me_f": "жінка", "me_m": "чоловік", "speaking_to": "звертаюся до", "you_f": "жінки", "you_m": "чоловіка", "hint": "Деякі слова змінюються залежно від того, хто говорить і до кого.", "start": "Показати фрази", "change": "Змінити", "none_yet": "Наша фраза: позначте одну зірочкою.", "phrases": "Фрази", "practice": "Тренування", "version": "Версія", "about": "Про цей набір", "say_it": "Скажіть це вголос, а потім перевірте.", "hear_first": "Спершу послухати", "show_answer": "Показати відповідь", "again": "Ще раз", "got_it": "Знаю", "all_done": "На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.", "practice_all": "Повторити всі ще раз", "more_new": "Вивчити ще нові фрази", "close": "Закрити", "play": "Відтворити: ", "speed": "Швидкість", "pin": "Наша фраза: ", "view": "Фрази або тренування", "groups": "Групи", "noaudio": "Запис не відтворився. Перевірте з’єднання і спробуйте ще раз.", "due": "на сьогодні", "who_legend": "Хто говорить?", "i_speak": "Моя мова", "i_learn": "Мова коханої людини", "about_title": "Про цей набір", "as_mm": "Чоловік звертається до чоловіка.", "as_mf": "Чоловік звертається до жінки.", "as_fm": "Жінка звертається до чоловіка.", "as_ff": "Жінка звертається до жінки."}}, "en": {"name": "English", "short": "ENG", "title": "Same Team", "audio": {"kind": "clips", "review": "machine draft", "reviewed": {}, "lead": {"female": 0.18, "male": 0.18}, "tail": 0.4}, "ui": {"lead": "Words for making peace. Each of you learns them in the other’s language, for when it is hard to think.", "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.", "help_check": "Help check the translations.", "i_am": "I am", "me_f": "a woman", "me_m": "a man", "speaking_to": "speaking to", "you_f": "a woman", "you_m": "a man", "hint": "Some words change with who is speaking and who is listening.", "start": "Show the phrases", "change": "Change", "none_yet": "Our phrase: tap a star to keep one here.", "phrases": "Phrases", "practice": "Practice", "version": "Version", "about": "About this kit", "say_it": "Say it out loud, then check.", "hear_first": "Hear it first", "show_answer": "Show answer", "again": "Again", "got_it": "Got it", "all_done": "That is all for today. Each phrase comes back after a longer gap than the last.", "practice_all": "Practice all of them again", "more_new": "Learn more new phrases", "close": "Close", "play": "Play: ", "speed": "Speed", "pin": "Our phrase: ", "view": "Phrases or practice", "groups": "Groups", "noaudio": "That clip did not play. Check your connection and try again.", "due": "to practice today", "who_legend": "Who is speaking?", "i_speak": "My language", "i_learn": "My partner’s language", "about_title": "About this kit", "as_mm": "A man speaking to a man.", "as_mf": "A man speaking to a woman.", "as_fm": "A woman speaking to a man.", "as_ff": "A woman speaking to a woman."}}}</script>
+<script type="application/json" id="packs">{"uk": {"name": "Українська", "short": "УКР", "title": "Одна команда", "starred": "Обране", "audio": {"kind": "clips", "review": "machine draft", "reviewed": {}, "lead": {"female": 0.2, "male": 0.25}, "tail": 0.43}, "ui": {"lead": "Слова для примирення. Кожен вчить їх мовою іншого, на той час, коли важко думати.", "credit": "Групи відповідають переліку фраз примирення д-ра Джона Ґоттмана. Не пов’язано з Інститутом Ґоттмана.", "help_check": "Допоможіть перевірити переклади.", "i_am": "Я", "me_f": "жінка", "me_m": "чоловік", "speaking_to": "звертаюся до", "you_f": "жінки", "you_m": "чоловіка", "hint": "Деякі слова змінюються залежно від того, хто говорить і до кого.", "start": "Показати фрази", "change": "Змінити", "none_yet": "Торкніться зірочки, щоб тримати фразу тут.", "phrases": "Фрази", "practice": "Тренування", "version": "Версія", "about": "Про цей набір", "say_it": "Скажіть це вголос, а потім перевірте.", "hear_first": "Спершу послухати", "show_answer": "Показати відповідь", "again": "Ще раз", "got_it": "Знаю", "all_done": "На сьогодні все. Кожна фраза повертається після довшої перерви, ніж минулого разу.", "practice_all": "Повторити всі ще раз", "more_new": "Вивчити ще нові фрази", "close": "Закрити", "play": "Відтворити: ", "speed": "Швидкість", "pin": "Позначити зірочкою: ", "view": "Фрази або тренування", "groups": "Групи", "noaudio": "Запис не відтворився. Перевірте з’єднання і спробуйте ще раз.", "due": "на сьогодні", "who_legend": "Хто говорить?", "i_speak": "Моя мова", "i_learn": "Мова коханої людини", "about_title": "Про цей набір", "as_mm": "Чоловік звертається до чоловіка.", "as_mf": "Чоловік звертається до жінки.", "as_fm": "Жінка звертається до чоловіка.", "as_ff": "Жінка звертається до жінки."}}, "en": {"name": "English", "short": "ENG", "title": "Same Team", "starred": "Starred", "audio": {"kind": "clips", "review": "machine draft", "reviewed": {}, "lead": {"female": 0.18, "male": 0.18}, "tail": 0.4}, "ui": {"lead": "Words for making peace. Each of you learns them in the other’s language, for when it is hard to think.", "credit": "The groups follow Dr. John Gottman’s Repair Checklist. Not affiliated with The Gottman Institute.", "help_check": "Help check the translations.", "i_am": "I am", "me_f": "a woman", "me_m": "a man", "speaking_to": "speaking to", "you_f": "a woman", "you_m": "a man", "hint": "Some words change with who is speaking and who is listening.", "start": "Show the phrases", "change": "Change", "none_yet": "Tap a star to keep a phrase here.", "phrases": "Phrases", "practice": "Practice", "version": "Version", "about": "About this kit", "say_it": "Say it out loud, then check.", "hear_first": "Hear it first", "show_answer": "Show answer", "again": "Again", "got_it": "Got it", "all_done": "That is all for today. Each phrase comes back after a longer gap than the last.", "practice_all": "Practice all of them again", "more_new": "Learn more new phrases", "close": "Close", "play": "Play: ", "speed": "Speed", "pin": "Star: ", "view": "Phrases or practice", "groups": "Groups", "noaudio": "That clip did not play. Check your connection and try again.", "due": "to practice today", "who_legend": "Who is speaking?", "i_speak": "My language", "i_learn": "My partner’s language", "about_title": "About this kit", "as_mm": "A man speaking to a man.", "as_mf": "A man speaking to a woman.", "as_fm": "A woman speaking to a man.", "as_ff": "A woman speaking to a woman."}}}</script>
 <script>
 (function () {
   var root = document.documentElement;
@@ -869,8 +890,8 @@
   // this one, and is ignored.
   var playing = null;
   // The pace is one choice for every phrase, made where the phrases are and kept between visits.
-  // The button says what it is (1×) and a press steps to the next: slower, slower still, and back.
-  var paces = [1, 0.75, 0.5], rate = parseFloat(store.get('pace')) || (store.get('slow') ? 0.75 : 1);
+  // The button says what it is (1×) and a press turns it to the other: slower, and back.
+  var paces = [1, 0.75], rate = parseFloat(store.get('pace')) || (store.get('slow') ? 0.75 : 1);
   if (paces.indexOf(rate) < 0) rate = 1;
   function pace() {
     all('[data-slow]').forEach(function (b) {
@@ -1051,10 +1072,17 @@
   var icon = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
   var star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
   var ours = $('ours');
-  // The starred phrase, known before any pad is drawn, so its star is drawn filled and does not
-  // turn. A star on a phrase that was replaced moves to the phrase that took its place.
-  var replaced = {"sorry-it-came-to-this": "my-part", "come-back-later": "twenty-and-back", "i-appreciate-you": "good-with-you", "that-hurt-me": "i-feel-hurt", "lets-agree": "we-misunderstood", "give-me-twenty": "twenty-and-back", "need-to-breathe": "more-time"}, ourKey = store.get('ours');
-  if (replaced[ourKey]) ourKey = replaced[ourKey];
+  // The starred phrases, in the order their stars were given, known before any pad is drawn, so
+  // each star is drawn filled and does not turn. They belong to the device: whoever uses it
+  // shares them. (When there could be only one it was kept as 'ours'.) A star on a phrase that
+  // was replaced moves to the phrase that took its place.
+  var replaced = {"sorry-it-came-to-this": "my-part", "come-back-later": "twenty-and-back", "i-appreciate-you": "good-with-you", "that-hurt-me": "i-feel-hurt", "lets-agree": "we-misunderstood", "give-me-twenty": "twenty-and-back", "need-to-breathe": "more-time"}, stars = [];
+  try { stars = JSON.parse(store.get('stars')) || []; } catch (e) {}
+  if (!stars.length && store.get('ours')) stars = [store.get('ours')];
+  stars = stars.map(function (key) { return replaced[key] || key; }).filter(function (key, i, list) { return list.indexOf(key) === i; });
+  function starred(key) { return stars.indexOf(key) >= 0; }
+  // Where a phrase stands among the starred ones: the first star first, and the unstarred after them all.
+  function rank(key) { var at = stars.indexOf(key); return at < 0 ? 1e9 : at; }
 
   function keyOf(li) { return li.dataset.id; }
 
@@ -1072,8 +1100,8 @@
     pin.type = 'button';
     pin.className = 'pin';
     pin.innerHTML = star;
-    pin.setAttribute('aria-pressed', String(keyOf(li) === ourKey));
-    pin.addEventListener('click', function () { setOurs(keyOf(li) === ourKey ? null : keyOf(li)); });
+    pin.setAttribute('aria-pressed', String(starred(keyOf(li))));
+    pin.addEventListener('click', function () { turn(keyOf(li)); });
     li.appendChild(pin);
 
     // Play leads the row, beside the words it says.
@@ -1082,6 +1110,8 @@
     b.className = 'play';
     b.innerHTML = icon;
     b.addEventListener('click', function () { play(li, b); });
+    // Reached with keys, the whole pad comes into view, since the ring goes round the whole pad.
+    b.addEventListener('focus', function () { if (root.classList.contains('keys') && li.closest('.group')) li.scrollIntoView({ block: 'nearest' }); });
     li.insertBefore(b, li.firstChild);
     // A press anywhere on a pad plays it: the mark at its head is the control, and the pad is
     // the room around it. Not a press on the star, and not one made to select the words. The
@@ -1109,21 +1139,47 @@
   });
   rows.forEach(wire);
 
-  // Our phrase: one agreed line, kept in view
-  function setOurs(key, quiet) {
+  rows.forEach(function (li, i) { li.dataset.at = i; });
+  // A star on a phrase the kit no longer has is dropped.
+  stars = stars.filter(function (key) { return cards.some(function (card) { return card.key === key; }); });
+
+  // The starred phrases. The first of them is the one kept in view, in the bar at the foot of
+  // every screen; when there are more, the bar counts them, and a press on the count opens them
+  // all on a screen of their own. Nothing is moved under the reader when a star is given or
+  // taken: a group puts its starred phrases first the next time it is opened.
+  function showStars() {
+    var first = stars[0] || null, held = ours.firstElementChild;
+    if ((held ? keyOf(held) : null) !== first) {
+      ours.textContent = '';
+      cards.forEach(function (card) { if (card.key === first) wire(ours.appendChild(card.blank.cloneNode(true))); });
+    }
+    ours.parentNode.classList.toggle('empty', !first);
+    all('.pin').forEach(function (pin) { pin.setAttribute('aria-pressed', String(starred(keyOf(pin.parentNode)))); });
+    $('more').hidden = stars.length < 2;
+    $('more-count').textContent = stars.length;
+    $('more').setAttribute('aria-label', P[root.dataset.ui].starred + ': ' + stars.length);
+    seat();
+  }
+  // A press on a star gives it or takes it away.
+  function turn(key) {
     stop();
-    ourKey = null;
-    ours.textContent = '';
-    cards.forEach(function (card) {
-      if (card.key !== key) return;
-      ourKey = key;
-      wire(ours.appendChild(card.blank.cloneNode(true)));
-    });
-    ours.parentNode.classList.toggle('empty', !ourKey);
-    all('.pin').forEach(function (pin) {
-      pin.setAttribute('aria-pressed', String(keyOf(pin.parentNode) === ourKey));
-    });
-    if (!quiet) { store.set('ours', ourKey); seat(); }
+    var at = stars.indexOf(key);
+    if (at < 0) stars.push(key); else stars.splice(at, 1);
+    store.set('stars', stars.length ? JSON.stringify(stars) : '');
+    store.set('ours', '');
+    showStars();
+  }
+  // A group as it opens: its starred phrases first, in the order of their stars, then the rest
+  // in the kit's own order. The starred phrases' own screen is written afresh each time.
+  function arrange(g) {
+    var list = g.querySelector('ul');
+    if (g.id === 'starred') {
+      list.textContent = '';
+      stars.forEach(function (key) { cards.forEach(function (card) { if (card.key === key) wire(list.appendChild(card.blank.cloneNode(true))); }); });
+      return;
+    }
+    [].slice.call(list.children).sort(function (a, b) { return rank(keyOf(a)) - rank(keyOf(b)) || a.dataset.at - b.dataset.at; })
+      .forEach(function (li) { list.appendChild(li); });
   }
   // The bar keeps one height, so a star can be given or taken without anything moving: two
   // lines. A starred phrase of one line has its meaning under it; a longer one has both lines
@@ -1186,6 +1242,7 @@
   if (document.startViewTransition) root.classList.add('vt');
   function go(change, then) {
     for (var key in change) screen[key] = change[key];
+    if (change.group) arrange(change.group);
     // Two combinations are not screens: another view before going in, and a group open under another view.
     if (!screen.entered) screen.view = 'list';
     if (screen.view !== 'list') screen.group = null;
@@ -1232,7 +1289,13 @@
   }
   function back() {
     var was = screen.group;
-    leave(true, function () { if (was) document.querySelector('#nav a[href="#' + was.id + '"]').focus(still()); });
+    // Focus goes back to what opened the screen: the group's name on the list, or, for the
+    // starred phrases, their count in the bar (or the head of the list, once the count is gone).
+    leave(true, function () {
+      if (!was) return;
+      var from = document.querySelector('#nav a[href="#' + was.id + '"]') || ($('more').hidden ? document.querySelector('#nav a') : $('more'));
+      from.focus(still());
+    });
     unstep();
   }
   // The groups' names and the ways back are links, so that they work without scripts. With
@@ -1249,6 +1312,8 @@
       back();
     });
   });
+  // The count in the starred phrase's bar opens the starred phrases, as a press on a group's name opens the group.
+  $('more').addEventListener('click', function () { pick($('starred'), false, atBack); });
   // The Escape key goes back too, as it closes things elsewhere.
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && screen.group && !$('about').open) back();
@@ -1414,8 +1479,8 @@
     return Math.max(0, batch - begun);
   }
   function fresh(count) {
-    var mine = cards.filter(function (card) { return isNew(card) && card.key === ourKey; });
-    return mine.concat(cards.filter(function (card) { return isNew(card) && card.key !== ourKey; })).slice(0, count);
+    var mine = cards.filter(function (card) { return isNew(card) && starred(card.key); }).sort(function (a, b) { return rank(a.key) - rank(b.key); });
+    return mine.concat(cards.filter(function (card) { return isNew(card) && !starred(card.key); })).slice(0, count);
   }
 
   // How many phrases are waiting today.
@@ -1443,8 +1508,8 @@
       queue[i] = queue[j];
       queue[j] = swap;
     }
-    // The phrase the couple chose as theirs comes first.
-    queue.sort(function (a, b) { return (b.key === ourKey) - (a.key === ourKey); });
+    // The starred phrases come first, in the order of their stars.
+    queue.sort(function (a, b) { return rank(a.key) - rank(b.key); });
     run = { queue: queue, total: queue.length, missed: {}, heard: {}, face: 'ask', lang: root.dataset.learn };
     draw();
   }
@@ -1525,8 +1590,9 @@
 
   set('me', store.get('me'));
   set('you', store.get('you'));
-  setOurs(ourKey, true);
-  if (ourKey !== store.get('ours')) store.set('ours', ourKey);
+  showStars();
+  // (What was kept under the old name, or under a phrase's old id, is kept as it now stands.)
+  if ((store.get('stars') || '') !== (stars.length ? JSON.stringify(stars) : '')) { store.set('stars', stars.length ? JSON.stringify(stars) : ''); store.set('ours', ''); }
   speak();
 
   // Over the web, keep the page and its clips on the device, so the kit works with no connection.
@@ -1539,7 +1605,7 @@
   // front whether what is published is still what it is, and if not it starts again as the new
   // one: that is the one moment a reader expects an app to open afresh, and nothing is playing.
   // It tries once for each version, so a network that still hands out the old page is not asked twice.
-  var version = '1931.1620';
+  var version = '1835.9390';
   function renew() {
     if (!/^https?:$/.test(location.protocol) || document.hidden) return;
     fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (now) {

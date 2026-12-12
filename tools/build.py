@@ -323,9 +323,8 @@ def kit_html():
         # A step says which of the three it is, at the end of the line under its name.
         place = '<small class="step">%d / %d</small>' % (step, len(steps)) if step else ''
         out.append('      <h2>%s%s</h2>' % (x('groups.%s.title' % gid), place))
-        if step == 1:
-            # The line on when the three steps are for is said once, at the first of them. (On the
-            # list it would push the last group off a phone's screen.)
+        if step:
+            # What the three steps are for is said under each of them: it is the one line a step's screen has.
             out.append('      <p class="note">%s</p>' % t('part_note'))
         if packs[codes[0]]['groups'][gid].get('note'):
             out.append('      <p class="note">%s</p>' % t('groups.%s.note' % gid))
@@ -335,6 +334,14 @@ def kit_html():
             nxt = steps[step]['id']
             out.append('      <p class="next"><button type="button" data-go="%s">%s</button></p>' % (nxt, t('groups.%s.next' % nxt)))
         out.append('    </section>')
+    # The starred phrases have a screen of their own, laid out as a group's. It is not on the
+    # list: the count in the starred phrase's bar opens it, and the script fills it.
+    out.append('    <section class="group" id="starred">')
+    out.append('      <p class="top"><a class="back" href="#top">%s</a>'
+               '<button type="button" class="chip" data-slow><span>1×</span></button>%s</p>' % (t('ui.groups'), signs_html()))
+    out.append('      <h2>%s</h2>' % x('starred'))
+    out.append('      <ul></ul>')
+    out.append('    </section>')
     return '\n'.join(out)
 
 
@@ -343,7 +350,7 @@ def page():
     # The page is one file when built; its parts are kept apart so each can be read and reviewed alone.
     for name, part in (('boot', 'src/boot.js'), ('style', 'src/style.css'), ('app', 'src/app.js')):
         template = template.replace('{{%s}}' % name, read(part))
-    for_script = {code: {'name': p['name'], 'short': p['short'], 'title': p['title'], 'audio': p['audio'], 'ui': p['ui']} for code, p in packs.items()}
+    for_script = {code: {'name': p['name'], 'short': p['short'], 'title': p['title'], 'starred': p['starred'], 'audio': p['audio'], 'ui': p['ui']} for code, p in packs.items()}
     fills = {
         'kit': kit_html(),
         'nav': nav_html(),

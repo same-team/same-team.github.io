@@ -130,7 +130,7 @@ const shifts = page => page.evaluate(() => new Promise(done => {
     await flip(page, 'opening a group moves neither the bar nor the tabs', () => document.querySelector('#nav a[href="#calm"]').click(), 'main');
     await touch(page, 'a group');
     await flip(page, 'a phrase playing moves nothing', () => document.querySelector('.group.on li .play').click());
-    for (const pace of ['0.75×', '0.5×', '1×']) await flip(page, 'nor does stepping the pace to ' + pace, () => document.querySelector('.group.on [data-slow]').click());
+    for (const pace of ['0.75×', '1×']) await flip(page, 'nor does stepping the pace to ' + pace, () => document.querySelector('.group.on [data-slow]').click());
     await page.evaluate(() => document.querySelector('.group.on li .play').click());
     await flip(page, 'starring a phrase moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours ul, .ours .none');
     await flip(page, 'taking the star off moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours ul, .ours .none');

@@ -52,8 +52,8 @@
   // this one, and is ignored.
   var playing = null;
   // The pace is one choice for every phrase, made where the phrases are and kept between visits.
-  // The button says what it is (1×) and a press steps to the next: slower, slower still, and back.
-  var paces = [1, 0.75, 0.5], rate = parseFloat(store.get('pace')) || (store.get('slow') ? 0.75 : 1);
+  // The button says what it is (1×) and a press turns it to the other: slower, and back.
+  var paces = [1, 0.75], rate = parseFloat(store.get('pace')) || (store.get('slow') ? 0.75 : 1);
   if (paces.indexOf(rate) < 0) rate = 1;
   function pace() {
     all('[data-slow]').forEach(function (b) {
@@ -234,10 +234,17 @@
   var icon = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
   var star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
   var ours = $('ours');
-  // The starred phrase, known before any pad is drawn, so its star is drawn filled and does not
-  // turn. A star on a phrase that was replaced moves to the phrase that took its place.
-  var replaced = {{replaced}}, ourKey = store.get('ours');
-  if (replaced[ourKey]) ourKey = replaced[ourKey];
+  // The starred phrases, in the order their stars were given, known before any pad is drawn, so
+  // each star is drawn filled and does not turn. They belong to the device: whoever uses it
+  // shares them. (When there could be only one it was kept as 'ours'.) A star on a phrase that
+  // was replaced moves to the phrase that took its place.
+  var replaced = {{replaced}}, stars = [];
+  try { stars = JSON.parse(store.get('stars')) || []; } catch (e) {}
+  if (!stars.length && store.get('ours')) stars = [store.get('ours')];
+  stars = stars.map(function (key) { return replaced[key] || key; }).filter(function (key, i, list) { return list.indexOf(key) === i; });
+  function starred(key) { return stars.indexOf(key) >= 0; }
+  // Where a phrase stands among the starred ones: the first star first, and the unstarred after them all.
+  function rank(key) { var at = stars.indexOf(key); return at < 0 ? 1e9 : at; }
 
   function keyOf(li) { return li.dataset.id; }
 
@@ -255,8 +262,8 @@
     pin.type = 'button';
     pin.className = 'pin';
     pin.innerHTML = star;
-    pin.setAttribute('aria-pressed', String(keyOf(li) === ourKey));
-    pin.addEventListener('click', function () { setOurs(keyOf(li) === ourKey ? null : keyOf(li)); });
+    pin.setAttribute('aria-pressed', String(starred(keyOf(li))));
+    pin.addEventListener('click', function () { turn(keyOf(li)); });
     li.appendChild(pin);
 
     // Play leads the row, beside the words it says.
@@ -265,6 +272,8 @@
     b.className = 'play';
     b.innerHTML = icon;
     b.addEventListener('click', function () { play(li, b); });
+    // Reached with keys, the whole pad comes into view, since the ring goes round the whole pad.
+    b.addEventListener('focus', function () { if (root.classList.contains('keys') && li.closest('.group')) li.scrollIntoView({ block: 'nearest' }); });
     li.insertBefore(b, li.firstChild);
     // A press anywhere on a pad plays it: the mark at its head is the control, and the pad is
     // the room around it. Not a press on the star, and not one made to select the words. The
@@ -292,21 +301,47 @@
   });
   rows.forEach(wire);
 
-  // Our phrase: one agreed line, kept in view
-  function setOurs(key, quiet) {
+  rows.forEach(function (li, i) { li.dataset.at = i; });
+  // A star on a phrase the kit no longer has is dropped.
+  stars = stars.filter(function (key) { return cards.some(function (card) { return card.key === key; }); });
+
+  // The starred phrases. The first of them is the one kept in view, in the bar at the foot of
+  // every screen; when there are more, the bar counts them, and a press on the count opens them
+  // all on a screen of their own. Nothing is moved under the reader when a star is given or
+  // taken: a group puts its starred phrases first the next time it is opened.
+  function showStars() {
+    var first = stars[0] || null, held = ours.firstElementChild;
+    if ((held ? keyOf(held) : null) !== first) {
+      ours.textContent = '';
+      cards.forEach(function (card) { if (card.key === first) wire(ours.appendChild(card.blank.cloneNode(true))); });
+    }
+    ours.parentNode.classList.toggle('empty', !first);
+    all('.pin').forEach(function (pin) { pin.setAttribute('aria-pressed', String(starred(keyOf(pin.parentNode)))); });
+    $('more').hidden = stars.length < 2;
+    $('more-count').textContent = stars.length;
+    $('more').setAttribute('aria-label', P[root.dataset.ui].starred + ': ' + stars.length);
+    seat();
+  }
+  // A press on a star gives it or takes it away.
+  function turn(key) {
     stop();
-    ourKey = null;
-    ours.textContent = '';
-    cards.forEach(function (card) {
-      if (card.key !== key) return;
-      ourKey = key;
-      wire(ours.appendChild(card.blank.cloneNode(true)));
-    });
-    ours.parentNode.classList.toggle('empty', !ourKey);
-    all('.pin').forEach(function (pin) {
-      pin.setAttribute('aria-pressed', String(keyOf(pin.parentNode) === ourKey));
-    });
-    if (!quiet) { store.set('ours', ourKey); seat(); }
+    var at = stars.indexOf(key);
+    if (at < 0) stars.push(key); else stars.splice(at, 1);
+    store.set('stars', stars.length ? JSON.stringify(stars) : '');
+    store.set('ours', '');
+    showStars();
+  }
+  // A group as it opens: its starred phrases first, in the order of their stars, then the rest
+  // in the kit's own order. The starred phrases' own screen is written afresh each time.
+  function arrange(g) {
+    var list = g.querySelector('ul');
+    if (g.id === 'starred') {
+      list.textContent = '';
+      stars.forEach(function (key) { cards.forEach(function (card) { if (card.key === key) wire(list.appendChild(card.blank.cloneNode(true))); }); });
+      return;
+    }
+    [].slice.call(list.children).sort(function (a, b) { return rank(keyOf(a)) - rank(keyOf(b)) || a.dataset.at - b.dataset.at; })
+      .forEach(function (li) { list.appendChild(li); });
   }
   // The bar keeps one height, so a star can be given or taken without anything moving: two
   // lines. A starred phrase of one line has its meaning under it; a longer one has both lines
@@ -369,6 +404,7 @@
   if (document.startViewTransition) root.classList.add('vt');
   function go(change, then) {
     for (var key in change) screen[key] = change[key];
+    if (change.group) arrange(change.group);
     // Two combinations are not screens: another view before going in, and a group open under another view.
     if (!screen.entered) screen.view = 'list';
     if (screen.view !== 'list') screen.group = null;
@@ -415,7 +451,13 @@
   }
   function back() {
     var was = screen.group;
-    leave(true, function () { if (was) document.querySelector('#nav a[href="#' + was.id + '"]').focus(still()); });
+    // Focus goes back to what opened the screen: the group's name on the list, or, for the
+    // starred phrases, their count in the bar (or the head of the list, once the count is gone).
+    leave(true, function () {
+      if (!was) return;
+      var from = document.querySelector('#nav a[href="#' + was.id + '"]') || ($('more').hidden ? document.querySelector('#nav a') : $('more'));
+      from.focus(still());
+    });
     unstep();
   }
   // The groups' names and the ways back are links, so that they work without scripts. With
@@ -432,6 +474,8 @@
       back();
     });
   });
+  // The count in the starred phrase's bar opens the starred phrases, as a press on a group's name opens the group.
+  $('more').addEventListener('click', function () { pick($('starred'), false, atBack); });
   // The Escape key goes back too, as it closes things elsewhere.
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && screen.group && !$('about').open) back();
@@ -597,8 +641,8 @@
     return Math.max(0, batch - begun);
   }
   function fresh(count) {
-    var mine = cards.filter(function (card) { return isNew(card) && card.key === ourKey; });
-    return mine.concat(cards.filter(function (card) { return isNew(card) && card.key !== ourKey; })).slice(0, count);
+    var mine = cards.filter(function (card) { return isNew(card) && starred(card.key); }).sort(function (a, b) { return rank(a.key) - rank(b.key); });
+    return mine.concat(cards.filter(function (card) { return isNew(card) && !starred(card.key); })).slice(0, count);
   }
 
   // How many phrases are waiting today.
@@ -626,8 +670,8 @@
       queue[i] = queue[j];
       queue[j] = swap;
     }
-    // The phrase the couple chose as theirs comes first.
-    queue.sort(function (a, b) { return (b.key === ourKey) - (a.key === ourKey); });
+    // The starred phrases come first, in the order of their stars.
+    queue.sort(function (a, b) { return rank(a.key) - rank(b.key); });
     run = { queue: queue, total: queue.length, missed: {}, heard: {}, face: 'ask', lang: root.dataset.learn };
     draw();
   }
@@ -708,8 +752,9 @@
 
   set('me', store.get('me'));
   set('you', store.get('you'));
-  setOurs(ourKey, true);
-  if (ourKey !== store.get('ours')) store.set('ours', ourKey);
+  showStars();
+  // (What was kept under the old name, or under a phrase's old id, is kept as it now stands.)
+  if ((store.get('stars') || '') !== (stars.length ? JSON.stringify(stars) : '')) { store.set('stars', stars.length ? JSON.stringify(stars) : ''); store.set('ours', ''); }
   speak();
 
   // Over the web, keep the page and its clips on the device, so the kit works with no connection.

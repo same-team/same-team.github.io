@@ -6,9 +6,6 @@ Every phrase in the kit, in Українська, English. Each language is on i
 
 ### Я відчуваю<br>I feel
 
-Ти завжди можеш сказати, коли щось було не так. Тебе мають почути.  
-You can always say when something did not feel right. That should be heard.
-
 **Мені боляче.**  
 *Mení bolyáche.*  
 I feel hurt.
@@ -38,9 +35,6 @@ I don’t feel heard.
 I’m worried.
 
 ### Вибач<br>Sorry
-
-Сказати, за що просиш вибачення. Без «але».  
-Say what you are sorry for. Leave out the “but”.
 
 **Вибач, я був неправий. / Вибач, я була неправа.**  
 *Výbach, ya buv neprávyi. / Výbach, ya bulá nepráva.*  
@@ -72,8 +66,8 @@ Please forgive me.
 
 ### Дійти згоди<br>Finding agreement
 
-Знайти те, з чим можеш погодитися, і сказати це.  
-Find the part you can agree with, and say it.
+Щоб знайти те, у чому ви згодні.  
+For finding the part you agree on.
 
 **Тут ти маєш рацію.**  
 *Tut ty máyesh rátsiyu.*  
@@ -105,9 +99,6 @@ Let’s find a way together.
 
 ### Мені потрібно заспокоїтися<br>I need to calm down
 
-Попросити паузу для себе. Казати іншому «заспокойся» не допомагає.  
-Ask for the pause for yourself. Telling the other person to calm down does not work.
-
 **Мені потрібна хвилинка.**  
 *Mení potríbna khvylýnka.*  
 I need a moment.
@@ -138,8 +129,8 @@ I want to talk about this calmly.
 
 ### Зупинімось<br>Let’s pause
 
-Зупинитися, поки не стало гірше. До цього можна повернутися згодом.  
-Call a stop before it gets worse. You can come back to it later.
+До розмови можна повернутися пізніше.  
+You can come back to it later.
 
 **Зупинімось на хвилинку.**  
 *Zupynímos na khvylýnku.*  
@@ -171,8 +162,8 @@ I need to step away. I will come back.
 
 ### Я ціную<br>I appreciate
 
-Сказати про хороше, навіть коли важко. Це нагадує вам обом, що саме ви бережете.  
-Say what is good, even while it is hard. It reminds you both what you are protecting.
+Навіть у важкий день.  
+Even on a hard day.
 
 **Дякую тобі.**  
 *Dyákuyu tobí.*  
@@ -204,8 +195,8 @@ I’m proud of you.
 
 ### Ніжні слова<br>Tender words
 
-На кожен день, а не лише після важкої розмови.  
-For every day, not only after a hard moment.
+На кожен день.  
+For any day.
 
 **Ти дуже гарний. / Ти дуже гарна.**  
 *Ty dúzhe hárnyi. / Ty dúzhe hárna.*  
@@ -237,13 +228,10 @@ I love your smile.
 
 ## Повернення одне до одного<br>Coming back together
 
-Коли напруга спадає, можна повернутися ось так.  
-When the tension eases, you can come back this way.
+На потім, коли стане спокійніше.  
+For afterwards, when things are calmer.
 
 ### 1. Визнати свою провину<br>Own my part
-
-Сказати, що сталося, і вибачитися без виправдань.  
-Name what happened, and apologize without excuses.
 
 **Це була моя провина.**  
 *Tse bulá moyá provýna.*  
@@ -275,9 +263,6 @@ I understand that it hurt you.
 
 ### 2. Почути тебе<br>Hear you
 
-Вислухати, як було іншій людині, і побути поруч.  
-Listen to how it felt for them, and stay with it.
-
 **Я тебе чую.**  
 *Ya tebé chúyu.*  
 I hear you.
@@ -307,9 +292,6 @@ Your feelings matter to me.
 Take your time. I’m listening.
 
 ### 3. Знову зблизитися<br>Come back close
-
-Повернутися одне до одного з теплом.  
-Come back to each other with warmth.
 
 **Давай помиримось.**  
 *Daváy pomýrymos.*  
