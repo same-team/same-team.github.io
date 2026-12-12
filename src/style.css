@@ -178,7 +178,9 @@
   /* The list of groups: a grid of pads, two to a row on a phone and three where there is room.
      A press on one opens it, and the chevron at its edge says so (a phrase's pad has a play
      mark instead: it speaks). The three steps come last, under their own name. */
-  .nav { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; padding-top: 1rem; }
+  /* A column is half the list whatever its longest word: where letters run wide a word breaks, and the list never
+     grows past the window. */
+  .nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; padding-top: 1rem; overflow-wrap: anywhere; }
   .nav a { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 3.75rem; padding: .45rem 1.6rem .45rem .8rem; border-radius: 14px; background: var(--panel); color: inherit; text-decoration: none; font-size: var(--t1); line-height: 1.3; }
   .nav .tgt { font-weight: 600; }
   .nav .nat { color: var(--soft); }
@@ -188,7 +190,7 @@
   .nav .label { grid-column: 1 / -1; display: flex; flex-direction: column; margin-top: .4rem; padding: .6rem 0 .1rem; border-top: 1px solid var(--line); font-size: var(--t1); line-height: 1.3; color: var(--soft); }
   .nav .label .tgt { color: var(--ink); }
   @media (min-width: 40rem) {
-    .nav { grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+    .nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
     .nav a.odd { grid-column: auto; }
     .nav a.third { grid-column: 1 / -1; }
     .nav a { min-height: 5rem; padding-left: 1.1rem; font-size: var(--t2); }
