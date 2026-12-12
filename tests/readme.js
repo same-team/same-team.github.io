@@ -20,7 +20,8 @@ const out = path.join(ROOT, 'docs', 'images');
   };
   // A group is opened by a press on its name, and one of its pads is pressed.
   const bring = async (page, id) => { await page.evaluate(id => document.querySelector(`#nav a[href="#${id}"]`).click(), id); await sleep(500); };
-  const play = async (page, id, pad, ms) => { await page.click(`#${id} li:nth-child(${pad}) .ph.tgt`); await sleep(ms); };
+  // (The pointer leaves the pad afterwards, so the picture shows it as a phone does, with nothing hovering.)
+  const play = async (page, id, pad, ms) => { await page.click(`#${id} li:nth-child(${pad}) .ph.tgt`); await page.mouse.move(2, 2); await sleep(ms); };
 
   await shoot('phone-groups', { w: 390, h: 780, dpr: 2, ls: pair }, () => sleep(200));
   await shoot('phone-group', { w: 390, h: 780, dpr: 2, ls: pair }, async page => {
@@ -32,11 +33,11 @@ const out = path.join(ROOT, 'docs', 'images');
     await sleep(700);
   });
   // The picture a link to the site shows when it is shared, and the icon a phone uses for a bookmark.
-  const rings = size => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="${size}" height="${size}"><circle cx="12.5" cy="16" r="7" fill="none" stroke="#96462a" stroke-width="2.6"/><circle cx="19.5" cy="16" r="7" fill="none" stroke="#96462a" stroke-width="2.6"/></svg>`;
+  const rings = size => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="${size}" height="${size}"><circle cx="12.5" cy="16" r="7" fill="none" stroke="#7a2e14" stroke-width="2.6"/><circle cx="19.5" cy="16" r="7" fill="none" stroke="#7a2e14" stroke-width="2.6"/></svg>`;
   const draw = async (file, w, h, html) => {
     const page = await browser.newPage();
     await page.setViewport({ width: w, height: h });
-    await page.setContent(`<!doctype html><meta charset="utf-8"><body style="margin:0;width:${w}px;height:${h}px;background:#faefe9;color:#2b1d19;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">${html}`);
+    await page.setContent(`<!doctype html><meta charset="utf-8"><body style="margin:0;width:${w}px;height:${h}px;background:#f6f0eb;color:#1f1411;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">${html}`);
     await page.screenshot({ path: path.join(ROOT, file) });
     await page.close();
     console.log('wrote ' + file);
@@ -47,14 +48,14 @@ const out = path.join(ROOT, 'docs', 'images');
         ${rings(104)}
         <div>
           <div style="font-size:66px;font-weight:700;letter-spacing:-.015em;line-height:1.1">Same Team</div>
-          <div style="font-size:38px;color:#6d574f;line-height:1.2" lang="uk">Одна команда</div>
+          <div style="font-size:38px;color:#4f3f38;line-height:1.2" lang="uk">Одна команда</div>
         </div>
       </div>
-      <div style="margin:auto 0;background:#f3e0d6;border-radius:28px;padding:36px 48px">
-        <div style="font-size:92px;font-weight:700;letter-spacing:-.01em;line-height:1.15" lang="uk"><span style="color:#96462a">Ми одна</span> команда.</div>
+      <div style="margin:auto 0;background:#ffffff;border-radius:28px;padding:36px 48px">
+        <div style="font-size:92px;font-weight:700;letter-spacing:-.01em;line-height:1.15" lang="uk"><span style="color:#7a2e14">Ми одна</span> команда.</div>
         <div style="font-size:50px;margin-top:14px">We’re on the same team.</div>
       </div>
-      <div style="font-size:38px;font-weight:600;color:#2b1d19">For couples who speak different languages.</div>
+      <div style="font-size:38px;font-weight:600;color:#1f1411">For couples who speak different languages.</div>
     </div>`);
   for (const [file, size] of [['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]]) {
     await draw(file, size, size, `<div style="height:100%;display:grid;place-items:center">${rings(Math.round(size * 0.78))}</div>`);

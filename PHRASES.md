@@ -21,6 +21,22 @@ I’m sad.
 *Mení tse buló nepryiémno.*  
 That didn’t feel good.
 
+**Мені зараз самотньо.**  
+*Mení záraz samótno.*  
+I feel alone right now.
+
+**Мені страшно.**  
+*Mení stráshno.*  
+I’m scared.
+
+**Мені здається, мене не чують.**  
+*Mení zdayétsya, mené ne chúyut.*  
+I don’t feel heard.
+
+**Я хвилююся.**  
+*Ya khvylyúiusya.*  
+I’m worried.
+
 ### Вибач<br>Sorry
 
 Сказати, за що просиш вибачення. Без «але».  
@@ -37,6 +53,22 @@ I’m sorry I hurt you.
 **Вибач, тут є й моя провина.**  
 *Výbach, tut ye y moyá provýna.*  
 I’m sorry for my part in this.
+
+**Вибач, що підвищив голос. / Вибач, що підвищила голос.**  
+*Výbach, shcho pidvýshchyv hólos. / Výbach, shcho pidvýshchyla hólos.*  
+I’m sorry I raised my voice.
+
+**Пробач, що не слухав. / Пробач, що не слухала.**  
+*Probách, shcho ne slúkhav. / Probách, shcho ne slúkhala.*  
+I’m sorry I didn’t listen.
+
+**Я не хотів тебе образити. / Я не хотіла тебе образити.**  
+*Ya ne khotív tebé obrázyty. / Ya ne khotíla tebé obrázyty.*  
+I didn’t mean to hurt you.
+
+**Пробач мені, будь ласка.**  
+*Probách mení, bud láska.*  
+Please forgive me.
 
 ### Дійти згоди<br>Finding agreement
 
@@ -55,6 +87,22 @@ Let’s meet in the middle.
 *Mení zdayétsya, my ne zrozumíly odné ódnoho.*  
 I think we misunderstood each other.
 
+**Тепер я бачу це інакше.**  
+*Tepér ya báchu tse inákshe.*  
+I see it differently now.
+
+**Я розумію, чому ти так почуваєшся.**  
+*Ya rozumíyu, chomú ty tak pochuváyeshsya.*  
+I understand why you feel that way.
+
+**Ми хочемо того самого.**  
+*My khóchemo tohó sámoho.*  
+We want the same thing.
+
+**Давай знайдемо вихід разом.**  
+*Daváy znáydemo výkhid rázom.*  
+Let’s find a way together.
+
 ### Мені потрібно заспокоїтися<br>I need to calm down
 
 Попросити паузу для себе. Казати іншому «заспокойся» не допомагає.  
@@ -71,6 +119,22 @@ This is too much for me right now.
 **Мені треба ще трохи часу.**  
 *Mení tréba shche trókhy chásu.*  
 I need a little more time.
+
+**Дай мені перевести подих.**  
+*Day mení perevestý pódykh.*  
+Let me catch my breath.
+
+**Я зараз не можу ясно думати.**  
+*Ya záraz ne mózhu yásno dúmaty.*  
+I can’t think clearly right now.
+
+**Я починаю нервувати.**  
+*Ya pochynáyu nervuváty.*  
+I’m starting to get upset.
+
+**Я хочу поговорити про це спокійно.**  
+*Ya khóchu pohovorýty pro tse spokíyno.*  
+I want to talk about this calmly.
 
 ### Зупинімось<br>Let’s pause
 
@@ -89,6 +153,22 @@ Give me twenty minutes. Then we’ll work it out.
 *My odná kománda.*  
 We’re on the same team.
 
+**Я не хочу, щоб ми так розмовляли.**  
+*Ya ne khóchu, shchob my tak rozmovlyály.*  
+I don’t want us to talk like this.
+
+**Давай повернемось до цього пізніше.**  
+*Daváy povérnemos do tsóho pizníshe.*  
+Let’s come back to this later.
+
+**Я не хочу з тобою сваритися.**  
+*Ya ne khóchu z tobóyu svarýtysya.*  
+I don’t want to fight with you.
+
+**Мені треба відійти. Я повернуся.**  
+*Mení tréba vidiytý. Ya povernúsya.*  
+I need to step away. I will come back.
+
 ### Я ціную<br>I appreciate
 
 Сказати про хороше, навіть коли важко. Це нагадує вам обом, що саме ви бережете.  
@@ -106,6 +186,22 @@ I like being with you.
 *Dyákuyu, shcho ty ye.*  
 Thank you for being in my life.
 
+**Дякую, що стараєшся.**  
+*Dyákuyu, shcho staráyeshsya.*  
+Thank you for trying.
+
+**Я бачу, як багато ти робиш.**  
+*Ya báchu, yak baháto ty róbysh.*  
+I see how much you do.
+
+**Я ціную твоє терпіння.**  
+*Ya tsinúyu tvoyé terpínnya.*  
+I appreciate your patience.
+
+**Я тобою пишаюся.**  
+*Ya tobóyu pysháyusya.*  
+I’m proud of you.
+
 ### Ніжні слова<br>Tender words
 
 На кожен день, а не лише після важкої розмови.  
@@ -122,6 +218,22 @@ You’re my sunshine.
 **Мені з тобою пощастило.**  
 *Mení z tobóyu poshchastýlo.*  
 I’m so lucky to have you.
+
+**Я сумую за тобою.**  
+*Ya sumúyu za tobóyu.*  
+I miss you.
+
+**Хочу тебе обійняти.**  
+*Khóchu tebé obiynyáty.*  
+I want to hold you.
+
+**Ти моє все.**  
+*Ty moyé vse.*  
+You’re my everything.
+
+**Я люблю твою усмішку.**  
+*Ya lyublyú tvoyú úsmishku.*  
+I love your smile.
 
 ## Повернення одне до одного<br>Coming back together
 
@@ -145,6 +257,22 @@ I shouldn’t have said that.
 *Ya khóchu tse výpravyty.*  
 I want to make this right.
 
+**Я повівся несправедливо. / Я повелася несправедливо.**  
+*Ya povívsya nespravedlývo. / Ya povelásya nespravedlývo.*  
+I was unfair to you.
+
+**Я зреагував занадто різко. / Я зреагувала занадто різко.**  
+*Ya zreahuváv zanádto rízko. / Ya zreahuvála zanádto rízko.*  
+I overreacted.
+
+**Мені треба було тебе вислухати.**  
+*Mení tréba buló tebé výslukhaty.*  
+I should have listened to you.
+
+**Я розумію, що тобі було боляче.**  
+*Ya rozumíyu, shcho tobí buló bolyáche.*  
+I understand that it hurt you.
+
 ### 2. Почути тебе<br>Hear you
 
 Вислухати, як було іншій людині, і побути поруч.  
@@ -162,6 +290,22 @@ I’m right here.
 *Dyákuyu, shcho skazáv. / Dyákuyu, shcho skazála.*  
 Thank you for telling me.
 
+**Розкажи мені більше.**  
+*Rozkazhý mení bílshe.*  
+Tell me more.
+
+**Я хочу зрозуміти.**  
+*Ya khóchu zrozumíty.*  
+I want to understand.
+
+**Мені важливі твої почуття.**  
+*Mení vazhlývi tvoyí pochuttyá.*  
+Your feelings matter to me.
+
+**Не поспішай. Я слухаю.**  
+*Ne pospisháy. Ya slúkhayu.*  
+Take your time. I’m listening.
+
 ### 3. Знову зблизитися<br>Come back close
 
 Повернутися одне до одного з теплом.  
@@ -178,3 +322,19 @@ I love you.
 **Давай почнемо спочатку.**  
 *Daváy pochnemó spochátku.*  
 Can we start over?
+
+**Можна тебе обійняти?**  
+*Mózhna tebé obiynyáty?*  
+Can I hug you?
+
+**Ми важливіші за цю сварку.**  
+*My vazhlyvíshi za tsyu svárku.*  
+We matter more than this argument.
+
+**Я радий, що ми поговорили. / Я рада, що ми поговорили.**  
+*Ya rádyi, shcho my pohovorýly. / Ya ráda, shcho my pohovorýly.*  
+I’m glad we talked.
+
+**У нас усе буде добре.**  
+*U nas usé búde dóbre.*  
+We’re going to be okay.

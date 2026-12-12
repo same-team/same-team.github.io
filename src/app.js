@@ -51,20 +51,27 @@
   // word from an earlier one (that it was cut short, that it ended) can be told from word about
   // this one, and is ignored.
   var playing = null;
-  // Slower is one choice for every phrase, made where the phrases are and kept between visits.
-  var slowed = !!store.get('slow');
+  // The pace is one choice for every phrase, made where the phrases are and kept between visits.
+  // The button says what it is (1×) and a press steps to the next: slower, slower still, and back.
+  var paces = [1, 0.75, 0.5], rate = parseFloat(store.get('pace')) || (store.get('slow') ? 0.75 : 1);
+  if (paces.indexOf(rate) < 0) rate = 1;
   function pace() {
-    all('[data-slow]').forEach(function (b) { b.setAttribute('aria-pressed', String(slowed)); });
-    player.playbackRate = slowed ? 0.75 : 1;
+    all('[data-slow]').forEach(function (b) {
+      b.firstElementChild.textContent = rate + '×';
+      b.classList.toggle('slowed', rate !== 1);
+      b.title = t('speed');
+      b.setAttribute('aria-label', t('speed') + ' ' + rate + '×');
+    });
+    player.playbackRate = rate;
   }
   all('[data-slow]').forEach(function (b) {
     b.addEventListener('click', function () {
-      slowed = !slowed;
-      store.set('slow', slowed ? '1' : '');
+      rate = paces[(paces.indexOf(rate) + 1) % paces.length];
+      store.set('pace', rate === 1 ? '' : String(rate));
+      store.set('slow', '');
       pace();
     });
   });
-  pace();
 
   // The device voice for the language being learned, if it has one.
   function deviceVoice(locale) {
@@ -83,7 +90,7 @@
   }
   function checkVoice() { root.classList.toggle('novoice', !voiced()); }
   if (tts && speechSynthesis.addEventListener) {
-    speechSynthesis.addEventListener('voiceschanged', function () { checkVoice(); lay(); });
+    speechSynthesis.addEventListener('voiceschanged', checkVoice);
   }
 
   // While a phrase plays, its words light up as they are said: whole words, in the phrase itself
@@ -164,15 +171,17 @@
     if (tts) speechSynthesis.cancel();
     if (was) was.button.classList.remove('playing');
   }
-  // A clip that fails while it is the one playing gets a short message. Stopping one
-  // clip to start another is not a failure.
-  var toast = $('toast'), hiding = 0;
+  // A clip that fails while it is the one playing gets a short message, in the starred phrase's
+  // bar, which is where playing is shown. Stopping one clip to start another is not a failure.
+  // The message stays until the reader closes it or moves on (plays something, changes screen):
+  // it is never taken away on a timer.
+  var toast = $('toast');
   function tell(text) {
-    toast.textContent = text;
+    $('toast-text').textContent = text;
     toast.hidden = false;
-    clearTimeout(hiding);
-    hiding = setTimeout(function () { toast.hidden = true; }, 5000);
   }
+  function untell() { toast.hidden = true; }
+  $('toast-close').addEventListener('click', untell);
   player.addEventListener('ended', stop);
   player.addEventListener('error', function () {
     if (playing) tell(t('noaudio'));
@@ -182,14 +191,18 @@
   function play(li, b) {
     // Pressing a phrase that is playing starts it again: it is how a line gets repeated.
     stop();
+    untell();
     var audio = P[root.dataset.learn].audio, said = target(li), mine = { button: b };
     if (audio.kind === 'clips') {
       // The voice follows the speaker.
       var voice = root.dataset.me === 'm' ? 'male' : 'female';
       player.src = 'audio/' + root.dataset.learn + '/' + voice + '/' + said.dataset.clip + '.mp3';
-      player.playbackRate = slowed ? 0.75 : 1;
+      player.playbackRate = rate;
       lead = audio.lead[voice];
       tail = audio.tail;
+      if ('mediaSession' in navigator && window.MediaMetadata) {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: said.textContent, artist: P[root.dataset.ui].title, artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
+      }
       light(said);
       followClip();
       // A clip that cannot start says so. Being cut short by the next phrase is not a failure.
@@ -203,7 +216,7 @@
       var u = new SpeechSynthesisUtterance(said.textContent), v = deviceVoice(audio.locale);
       u.lang = audio.locale;
       if (v) u.voice = v;
-      u.rate = slowed ? 0.7 : 0.95;
+      u.rate = 0.95 * rate;
       u.onend = function () { if (playing === mine) stop(); };
       u.onerror = function (e) {
         if (playing !== mine) return;
@@ -269,7 +282,7 @@
   // The starred phrase's bar is one thing to press: its margins play the phrase too.
   ours.parentNode.addEventListener('click', function (e) {
     var li = ours.firstElementChild;
-    if (!li || !e.target.closest || e.target.closest('li, button') || String(getSelection()) || root.classList.contains('novoice')) return;
+    if (!li || !toast.hidden || !e.target.closest || e.target.closest('li, button') || String(getSelection()) || root.classList.contains('novoice')) return;
     play(li, li.querySelector('.play'));
   });
 
@@ -293,8 +306,27 @@
     all('.pin').forEach(function (pin) {
       pin.setAttribute('aria-pressed', String(keyOf(pin.parentNode) === ourKey));
     });
-    if (!quiet) { store.set('ours', ourKey); lay(); }
+    if (!quiet) { store.set('ours', ourKey); seat(); }
   }
+  // The bar keeps one height, so a star can be given or taken without anything moving: two
+  // lines. A starred phrase of one line has its meaning under it; a longer one has both lines
+  // to itself (.two; the meaning is on the phrase's own pad), and one that would need a third
+  // is set a size smaller (.small). Only in a window too narrow for a screen can that still
+  // not be enough, and there the bar grows sooner than cut a phrase short.
+  function seat() {
+    var box = ours.parentNode, li = ours.firstElementChild;
+    box.classList.remove('two', 'small');
+    if (!li) return;
+    var said = target(li);
+    function lines() { return Math.round(said.scrollHeight / parseFloat(getComputedStyle(said).lineHeight)); }
+    if (lines() > 1) box.classList.add('two');
+    if (lines() > 2) box.classList.add('small');
+  }
+  var waiting = 0;
+  window.addEventListener('resize', function () {
+    cancelAnimationFrame(waiting);
+    waiting = requestAnimationFrame(seat);
+  });
 
   // The groups. The first screen lists them; a press on one opens it on a screen of its own, as
   // an app does, and Back returns to the list.
@@ -324,66 +356,74 @@
     try { history[step ? 'pushState' : 'replaceState'](step || held() ? { group: g.id } : null, '', '#' + g.id); } catch (e) {}
   }
 
-  // The screen. Four facts say what is showing, and go() writes every class and attribute the
+  // The screen. Three facts say what is showing, and go() writes every class and attribute the
   // styles read from them. Nothing else sets those.
   //   entered  past the first visit's choices (boot.js sets it from the saved ones)
-  //   editing  the choices are open again, over whichever view was showing
   //   view     'list' for the phrases, 'practice' for the cards
   //   group    the group that is open, or none: the list of groups
-  var screen = { entered: root.classList.contains('chosen'), editing: false, view: 'list', group: null };
-  function go(change) {
+  var screen = { entered: root.classList.contains('chosen'), view: 'list', group: null };
+  // A group opened or left by a press is drawn as a phone draws it: the old screen and the new
+  // one move together (a view transition), where the browser can do that and the reader has
+  // not asked for less motion. `then` runs once the new screen is there: it is where focus moves.
+  var calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
+  if (document.startViewTransition) root.classList.add('vt');
+  function go(change, then) {
     for (var key in change) screen[key] = change[key];
-    // Two combinations are not screens: choosing again before going in, and a group open under Practice.
-    if (!screen.entered) screen.editing = false;
-    if (screen.view === 'practice') screen.group = null;
-    root.classList.toggle('chosen', screen.entered);
-    root.classList.toggle('editing', screen.editing);
-    root.classList.toggle('in', !!screen.group);
-    root.dataset.view = screen.view;
-    all('button[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === screen.view)); });
-    groups.forEach(function (g) { g.classList.toggle('on', g === screen.group); });
+    // Two combinations are not screens: another view before going in, and a group open under another view.
+    if (!screen.entered) screen.view = 'list';
+    if (screen.view !== 'list') screen.group = null;
+    function show() {
+      untell();
+      root.classList.toggle('chosen', screen.entered);
+      root.classList.toggle('in', !!screen.group);
+      root.dataset.view = screen.view;
+      all('button[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === screen.view)); });
+      groups.forEach(function (g) { g.classList.toggle('on', g === screen.group); });
+      // Every screen opens at its top.
+      board.scrollTop = 0;
+      seat();
+      if (then) then();
+    }
     // The address names the group that is open. On the list it names nothing.
     if (!screen.group && !leaving && !held() && location.hash) {
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     }
-    // Every screen opens at its top.
-    board.scrollTop = 0;
-    lay();
+    if (document.startViewTransition && root.dataset.move && !calm.matches) document.startViewTransition(show); else show();
   }
   // After a change that leaves the reader where they were: write the card again if one is showing.
   function settle() {
-    if (screen.view === 'practice') draw(); else lay();
+    if (screen.view === 'practice') draw();
+    seat();
   }
 
   // Open a group. A press opens it with a step in the history and has it come in from the
   // side; the browser's own back and forward open it as they find it (quiet).
-  function pick(g, quiet) {
+  function pick(g, quiet, then) {
     stop();
     if (!quiet) address(g, !screen.group);
     root.dataset.move = quiet ? '' : 'in';
-    go({ view: 'list', group: g });
+    go({ view: 'list', group: g }, then);
   }
+  // Once a group is there, focus is on its way back.
+  function atBack() { screen.group.querySelector('.back').focus(still()); }
   // Back to the list of groups: by a press (which has the list come in from its side), or as
   // the browser's own back finds it.
-  function leave(pressed) {
-    var was = screen.group;
+  function leave(pressed, then) {
     stop();
     root.dataset.move = pressed ? 'out' : '';
-    go({ group: null });
-    return was;
+    go({ group: null }, then);
   }
   function back() {
-    var was = leave(true);
+    var was = screen.group;
+    leave(true, function () { if (was) document.querySelector('#nav a[href="#' + was.id + '"]').focus(still()); });
     unstep();
-    if (was) document.querySelector('#nav a[href="#' + was.id + '"]').focus(still());
   }
   // The groups' names and the ways back are links, so that they work without scripts. With
   // scripts a press on one changes the screen here and goes nowhere.
   all('#nav a').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      pick(groupNamed(a.hash.slice(1)));
-      screen.group.querySelector('.back').focus(still());
+      pick(groupNamed(a.hash.slice(1)), false, atBack);
     });
   });
   all('.back').forEach(function (a) {
@@ -394,12 +434,11 @@
   });
   // The Escape key goes back too, as it closes things elsewhere.
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && screen.group && !screen.editing && !$('about').open) back();
+    if (e.key === 'Escape' && screen.group && !$('about').open) back();
   });
   all('[data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
-      pick($(b.dataset.go));
-      screen.group.querySelector('.back').focus(still());
+      pick($(b.dataset.go), false, atBack);
     });
   });
   window.addEventListener('popstate', function (e) {
@@ -418,43 +457,20 @@
   try { if (history.state) history.replaceState(null, ''); } catch (e) {}
   go({ group: groupNamed(location.hash.slice(1)) });
 
-  // The top of the screen: the starred phrase's seat in its bar, and the colour of the browser's own bar.
-  function lay() { seat(); tint(); }
-  // The browser's own bar takes the colour of whatever is at the top of the page: the starred
-  // phrase's bar where it shows, the page itself on a first visit and among the choices.
-  function tint() {
-    var bar = ours.parentNode, at = bar.getBoundingClientRect();
-    var top = bar.offsetParent !== null && at.top < 1 && at.left < 1 && at.height > 0;
-    var colour = getComputedStyle(root).getPropertyValue(top ? '--panel' : '--bg').trim();
-    all('meta[name="theme-color"]').forEach(function (m) { if (!m.media || window.matchMedia(m.media).matches) m.content = colour; });
-  }
-  if (window.matchMedia) {
-    var scheme = window.matchMedia('(prefers-color-scheme: dark)');
-    if (scheme.addEventListener) scheme.addEventListener('change', tint);
-  }
-  // In its bar the starred phrase has two lines to itself. It is set as large as fits them, and
-  // a phrase of one line leaves the other to its meaning.
-  function seat() {
-    var box = ours.parentNode, li = ours.firstElementChild;
-    box.classList.remove('small', 'two', 'tall');
-    if (!li) return;
-    var said = target(li);
-    function lines() { return Math.round(said.scrollHeight / parseFloat(getComputedStyle(said).lineHeight)); }
-    if (lines() > 2) box.classList.add('small');
-    if (lines() > 2) box.classList.add('tall');
-    if (lines() > 1) box.classList.add('two');
-  }
-  var waiting = 0;
-  window.addEventListener('resize', function () {
-    cancelAnimationFrame(waiting);
-    waiting = requestAnimationFrame(lay);
-  });
-
   // The words that depend on the choices: who is speaking, and the labels.
   function describe() {
     var me = root.dataset.me, you = root.dataset.you;
-    $('as').textContent = me && you ? t('as_' + me + you) : '';
-    all('[data-slow]').forEach(function (b) { b.setAttribute('aria-label', t('slower')); b.title = t('slower'); });
+    pace();
+    // The choices in the corner of a screen. Each is a mark; said aloud, and held under a
+    // pointer, it is the words: what the choice is, and what it stands at now.
+    all('.signs').forEach(function (el) { el.title = me && you ? t('as_' + me + you) : ''; });
+    all('[data-toggle]').forEach(function (b) {
+      var which = b.dataset.toggle;
+      var words = which === 'ui' ? t('i_speak') + ': ' + P[root.dataset.ui].name : which === 'me' ? t('i_am') + ' ' + (me ? t('me_' + me) : '') : t('speaking_to') + ' ' + (you ? t('you_' + you) : '');
+      b.setAttribute('aria-label', words);
+      if (which === 'ui') b.title = words;
+    });
+    all('.pick .short').forEach(function (el) { el.textContent = P[root.dataset.ui].short; });
     $('view').setAttribute('aria-label', t('view'));
     $('practice').setAttribute('aria-label', t('practice'));
     $('nav').setAttribute('aria-label', t('groups'));
@@ -515,37 +531,36 @@
     });
   });
 
-  $('change').addEventListener('click', function () {
-    // (The list came in from its side if Back brought it; coming back from the choices it just shows.)
-    root.dataset.move = '';
-    go({ editing: true });
-    $('ui').focus(still());
+  // After the first visit the choices live in the top right of a screen, as marks. A press
+  // on one turns it to the other: a woman or a man speaking, a woman or a man spoken to, and
+  // the reader's own language (the next of them, where there are more than two).
+  all('[data-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var which = b.dataset.toggle;
+      if (which === 'ui') {
+        var codes = Object.keys(P);
+        $('ui').value = codes[(codes.indexOf(root.dataset.ui) + 1) % codes.length];
+        $('ui').dispatchEvent(new Event('change'));
+        return;
+      }
+      var turned = root.dataset[which] === 'f' ? 'm' : 'f';
+      set(which, turned);
+      store.set(which, turned);
+    });
   });
+  // The first visit's button: the choices are kept, and the list of groups opens.
   $('done').addEventListener('click', function () {
-    go({ entered: true, editing: false });
+    root.dataset.move = '';
+    go({ entered: true, view: 'list' }, function () { document.querySelector('#nav a').focus(still()); });
     store.set('me', root.dataset.me);
     store.set('you', root.dataset.you);
-    settle();
-    $('change').focus(still());
   });
 
   var about = $('about');
-  var pages = all('.about .pg'), at = 0;
-  function turn(to) {
-    at = Math.max(0, Math.min(pages.length - 1, to));
-    pages.forEach(function (pg, i) { pg.classList.toggle('on', i === at); });
-    $('about-at').textContent = (at + 1) + ' / ' + pages.length;
-    $('about-prev').setAttribute('aria-label', t('back'));
-    $('about-next').setAttribute('aria-label', t('next'));
-    $('about-prev').disabled = at === 0;
-    $('about-next').disabled = at === pages.length - 1;
-  }
-  $('about-prev').addEventListener('click', function () { turn(at - 1); });
-  $('about-next').addEventListener('click', function () { turn(at + 1); });
   $('about-open').addEventListener('click', function () {
     stop();
-    turn(0);
     about.showModal ? about.showModal() : about.setAttribute('open', '');
+    $('about-text').scrollTop = 0;
   });
   about.addEventListener('click', function (e) { if (e.target === about && about.close) about.close(); });
 
@@ -634,7 +649,6 @@
       $('p-ask').hidden = $('p-show').hidden = $('p-hear').hidden = answer;
       $('p-again').hidden = $('p-good').hidden = !answer;
     }
-    lay();
   }
   $('p-hear').addEventListener('click', function () {
     if (!asking()) return;
@@ -680,12 +694,15 @@
   all('button[data-view]').forEach(function (b) {
     b.addEventListener('click', function () {
       stop();
-      // Phrases opens on the list of groups, as a tab in an app goes back to its first screen.
+      // A tab opens on its first screen: Phrases on the list of groups, as a tab in an app does.
       // The step that opening a group added to the history goes too, so back is never a dead press.
       if (screen.group) unstep();
       root.dataset.move = '';
       go({ view: b.dataset.view, group: null });
-      if (screen.view === 'practice') deal();
+      // Practice goes on from where it was, as a tab in an app keeps its place: a look at a
+      // phrase does not start the cards over. A run that is finished, or that
+      // was for another language, is dealt again.
+      if (screen.view === 'practice') { if (run.queue.length && run.lang === root.dataset.learn) draw(); else deal(); }
     });
   });
 
@@ -700,4 +717,23 @@
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }
+  // A new version. A page that is opened is always the newest the network has (sw.js asks the
+  // network first). A page left open, as an app on a phone is, asks when it comes back to the
+  // front whether what is published is still what it is, and if not it starts again as the new
+  // one: that is the one moment a reader expects an app to open afresh, and nothing is playing.
+  // It tries once for each version, so a network that still hands out the old page is not asked twice.
+  var version = '{{version}}';
+  function renew() {
+    if (!/^https?:$/.test(location.protocol) || document.hidden) return;
+    fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (now) {
+      now = now.trim();
+      var tried = null;
+      try { tried = sessionStorage.getItem('renewed'); } catch (e) {}
+      if (!/^\d{4}\.\d{4}$/.test(now) || now === version || now === tried || document.hidden) return;
+      try { sessionStorage.setItem('renewed', now); } catch (e) {}
+      location.reload();
+    }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', renew);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) renew(); });
 })();

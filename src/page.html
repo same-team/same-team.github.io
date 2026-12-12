@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Same Team: words for making peace, for couples who speak different languages</title>
 <link rel="canonical" href="{{url}}">
-<meta name="theme-color" content="#faefe9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1d1513" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f0eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#140e0c" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Words for making peace, for couples who speak different languages. Audio and practice for every phrase.">
 <meta property="og:title" content="Same Team: Words for making peace">
 <meta property="og:description" content="Words for making peace, for couples who speak different languages. Audio and practice for every phrase.">
@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="Same Team">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="uk_UA">
-<meta property="og:image" content="{{url}}og.png?v=3">
+<meta property="og:image" content="{{url}}og.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Same Team. Words for making peace, for couples who speak different languages. A Ukrainian phrase and its English meaning.">
@@ -24,21 +24,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Same Team">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23faefe9'/%3E%3Ccircle cx='12.5' cy='16' r='7' fill='none' stroke='%2396462a' stroke-width='2.6'/%3E%3Ccircle cx='19.5' cy='16' r='7' fill='none' stroke='%2396462a' stroke-width='2.6'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f6f0eb'/%3E%3Ccircle cx='12.5' cy='16' r='7' fill='none' stroke='%237a2e14' stroke-width='2.6'/%3E%3Ccircle cx='19.5' cy='16' r='7' fill='none' stroke='%237a2e14' stroke-width='2.6'/%3E%3C/svg%3E">
 <script>
 {{boot}}</script>
 <style>
 {{style}}</style>
 </head>
 <body>
-<section class="ours empty">
-  <h2>{{x:our_phrase}}</h2>
-  <p class="none">{{t:ui.none_yet}}</p>
-  <ul id="ours"></ul>
-</section>
-
 <main>
   <header id="top">
+    <p class="corner">{{corner}}</p>
     <h1>{{x:title}}</h1>
     <p class="sub">{{x:title}}</p>
   </header>
@@ -68,24 +63,24 @@
         <button type="button" data-set="you" data-value="m" aria-pressed="false">{{t:ui.you_m}}</button>
       </span>
     </div>
-    <p class="foot"><span class="hint">{{t:ui.hint}}</span><button type="button" class="btn main" id="done" disabled><span class="first">{{t:ui.start}}</span><span class="later">{{t:ui.done}}</span></button></p>
+    <p class="foot"><span class="hint">{{t:ui.hint}}</span><button type="button" class="btn main" id="done" disabled>{{t:ui.start}}</button></p>
   </fieldset>
-  <p class="fine"><small class="credit">{{t:ui.credit}}</small><small class="credit">{{t:ui.draft}} <a href="review.html">{{t:ui.help_check}}</a></small></p>
+  <p class="fine"><small class="credit">{{t:ui.credit}}</small></p>
 
   <nav class="nav" id="nav">
 {{nav}}
   </nav>
-
-  <p class="as"><span id="as"></span><button type="button" id="change">{{t:ui.change}}</button></p>
-  <p class="tools"><span class="by">{{t:ui.credit}} </span><button type="button" id="about-open">{{t:ui.about}}</button></p>
+  <p class="tools"><button type="button" id="about-open">{{t:ui.about}}</button></p>
 
   <div class="kit">
 {{kit}}
   </div>
 
   <section class="practice" id="practice">
+    <p class="corner">{{corner}}</p>
+    <h2 class="heading">{{t:ui.practice}}</h2>
     <div id="p-play">
-      <p class="prog"><span id="p-count"></span><span id="p-group"></span><span class="bar"><i id="p-bar"></i></span><button type="button" class="chip" data-slow aria-pressed="false">0.75×</button></p>
+      <p class="prog"><span id="p-count"></span><span id="p-group"></span><span class="bar"><i id="p-bar"></i></span><button type="button" class="chip" data-slow><span>1×</span></button></p>
       <div class="card" aria-live="polite">
         <p class="p-prompt" id="p-prompt"></p>
         <p class="p-ask" id="p-ask">{{t:ui.say_it}}</p>
@@ -106,46 +101,38 @@
   </section>
 </main>
 
-<div class="view seg" role="group" id="view">
-  <button type="button" data-view="list" aria-pressed="true">{{t:ui.phrases}}</button>
-  <button type="button" data-view="practice" aria-pressed="false">{{t:ui.practice}}<span class="due" id="due" hidden></span></button>
+<section class="ours empty">
+  <h2>{{x:our_phrase}}</h2>
+  <p class="none">{{t:ui.none_yet}}</p>
+  <ul id="ours"></ul>
+  <p class="toast" id="toast" hidden><span id="toast-text" role="status"></span><button type="button" id="toast-close">{{t:ui.close}}</button></p>
+</section>
+
+<div class="view" role="group" id="view">
+  <button type="button" data-view="list" aria-pressed="true">{{icon:phrases}}<span>{{t:ui.phrases}}</span></button>
+  <button type="button" data-view="practice" aria-pressed="false">{{icon:practice}}<span>{{t:ui.practice}}</span><span class="due" id="due" hidden></span></button>
 </div>
-<p class="toast" id="toast" role="status" hidden></p>
 
 <dialog class="about" id="about" aria-labelledby="about-title">
+  <div class="sheet-top">
     <h2 id="about-title">{{t:ui.about_title}}</h2>
-    <div class="pages">
-      <div class="pg">
-        <p>{{t:about.purpose}}</p>
-      </div>
-      <div class="pg">
-        <p>{{t:about.use}}</p>
-      </div>
-      <div class="pg">
-        <p>{{t:about.flooding}}</p>
-      </div>
-      <div class="pg">
-        <p>{{t:about.gottman}}</p>
-      </div>
-      <div class="pg">
-        <p>{{t:about.languages}}</p>
-      </div>
-      <div class="pg">
-        <p>{{t:about.audio}}</p>
-        <p class="links" lang="en"><a href="https://github.com/patriotyk/HolosTTS">HolosTTS</a><a href="https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0">HolosTTS Ukrainian CC0 Voices</a><a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a></p>
-      </div>
-      <div class="pg">
-        <p>{{t:about.practice}}</p>
-      </div>
-      <div class="pg">
-        <p>{{t:about.practice_more}}</p>
-      </div>
-      <div class="pg">
-        <p>{{t:about.license}}</p>
-        <p class="links" lang="en"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
-      </div>
-    </div>
-    <form method="dialog" class="acts"><button type="button" class="btn" id="about-prev"></button><span id="about-at"></span><button type="button" class="btn" id="about-next"></button><button class="btn main">{{t:ui.close}}</button></form>
+    <form method="dialog"><button class="btn">{{t:ui.close}}</button></form>
+  </div>
+  <div class="pages" id="about-text" tabindex="0" role="region" aria-labelledby="about-title">
+    <p>{{t:about.purpose}}</p>
+    <p>{{t:about.use}}</p>
+    <p>{{t:about.flooding}}</p>
+    <p>{{t:about.gottman}}</p>
+    <p>{{t:about.languages}}</p>
+    <p>{{t:about.audio}}</p>
+    <p class="links" lang="en"><a href="https://github.com/patriotyk/HolosTTS">HolosTTS</a><a href="https://huggingface.co/datasets/Morkon/holos-voices-uk-cc0">HolosTTS Ukrainian CC0 Voices</a><a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a></p>
+    <p>{{t:about.practice}}</p>
+    <p>{{t:about.practice_more}}</p>
+    <p>{{t:about.license}}</p>
+    <p class="links" lang="en"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    <p class="links"><a href="review.html">{{t:ui.help_check}}</a></p>
+    <p class="build">{{t:ui.version}} <span id="version">{{version}}</span></p>
+  </div>
 </dialog>
 
 <script type="application/json" id="packs">{{packs}}</script>

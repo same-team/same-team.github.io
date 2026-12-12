@@ -2,9 +2,9 @@
 // on changes colour at most: never the weight or size of type, and never where anything sits.
 //   - loading the page causes no layout shift
 //   - hover, press and focus on every control leave every box and every font as they were
-//   - switching something on (the star, a phrase playing, a practice answer, an About page)
-//     moves nothing outside the part whose content it changes; opening a group changes the
-//     screen between the bar and the tabs and moves neither of those
+//   - switching something on (the star, a phrase playing, the pace, a practice answer, a choice
+//     in the corner, a message) moves nothing outside the part whose content it changes; opening a
+//     group changes the screen over the bar and the tabs and moves neither of those
 // Usage: node still.js          SHOW=1 lists every moved element
 const lib = require('./lib'), { launch, sleep } = lib;
 // This check is about motion: it loads the page with its moving moments on, to see that none of
@@ -130,8 +130,7 @@ const shifts = page => page.evaluate(() => new Promise(done => {
     await flip(page, 'opening a group moves neither the bar nor the tabs', () => document.querySelector('#nav a[href="#calm"]').click(), 'main');
     await touch(page, 'a group');
     await flip(page, 'a phrase playing moves nothing', () => document.querySelector('.group.on li .play').click());
-    await flip(page, 'nor does choosing slower', () => document.querySelector('.group.on [data-slow]').click());
-    await flip(page, 'slower, off', () => document.querySelector('.group.on [data-slow]').click());
+    for (const pace of ['0.75×', '0.5×', '1×']) await flip(page, 'nor does stepping the pace to ' + pace, () => document.querySelector('.group.on [data-slow]').click());
     await page.evaluate(() => document.querySelector('.group.on li .play').click());
     await flip(page, 'starring a phrase moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours ul, .ours .none');
     await flip(page, 'taking the star off moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours ul, .ours .none');
@@ -142,12 +141,12 @@ const shifts = page => page.evaluate(() => new Promise(done => {
     await touch(page, 'a practice answer');
     await flip(page, 'the next card leaves the card and its buttons where they were', () => document.querySelector('#p-good').click(), '.card > *, .acts > *, .prog');
     await flip(page, 'back to Phrases leaves the bar and the tabs where they were', () => document.querySelector('button[data-view=list]').click(), 'main');
-    await page.evaluate(() => document.querySelector('#change').click());
-    await touch(page, 'choosing again');
-    await page.evaluate(() => document.querySelector('#done').click());
+    await flip(page, 'a message takes the place of the starred phrase and moves nothing else', () => { document.querySelector('#toast-text').textContent = 'That clip did not play. Check your connection and try again.'; document.querySelector('#toast').hidden = false; }, '.ours > *');
+    await flip(page, 'closing it puts the bar back as it was', () => document.querySelector('#toast-close').click(), '.ours > *');
+    await flip(page, 'a choice made in the corner moves nothing but the words it changes', () => document.querySelector('header [data-toggle=you]').click(), '.sign, .ours ul');
     await page.evaluate(() => document.querySelector('#about-open').click());
+    await sleep(450);
     await touch(page, 'About');
-    for (let i = 1; i < 9; i++) await flip(page, 'About, page ' + (i + 1) + ': the buttons stay put', () => document.querySelector('#about-next').click(), '.pages');
     await page.done();
 
     page = await open(browser, { w, h, ls: me });

@@ -1,11 +1,15 @@
 // With no connection, after one visit: the page opens, every clip is there, and a clip plays.
 // A page opened from a folder cannot keep anything, so this check serves the folder over http
 // from inside itself, visits once, then shuts the server and visits again.
+// While the server is up it also publishes a new version, to see that a page left open starts
+// again as that version when it comes back to the front, once and not over and over.
 // Usage: node offline.js
 const fs = require('fs'), path = require('path'), http = require('http');
 const { ROOT, launch, sleep } = require('./lib');
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8' };
+// The version the server says is published, when it is not the one in the folder.
+let published = null;
 let failures = 0;
 function expect(what, ok, got) {
   if (!ok) failures++;
@@ -16,6 +20,7 @@ function expect(what, ok, got) {
   const server = http.createServer((req, res) => {
     const name = decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html');
     const file = path.join(ROOT, name);
+    if (name === '/version.txt' && published) { res.writeHead(200, { 'Content-Type': TYPES['.txt'] }); return res.end(published + '\n'); }
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
@@ -37,6 +42,8 @@ function expect(what, ok, got) {
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   await page.setViewport({ width: 390, height: 844 });
+  // (As in the other checks: with less motion asked for, a press changes the screen at once.)
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await page.evaluateOnNewDocument(() => { if (!localStorage.getItem('me')) { localStorage.setItem('me', 'm'); localStorage.setItem('you', 'f'); localStorage.setItem('ui', 'en'); localStorage.setItem('learn', 'uk'); } });
 
   console.log('A first visit keeps the kit on the device');
@@ -52,6 +59,20 @@ function expect(what, ok, got) {
     return 0;
   }, clips.length);
   expect('the page and all ' + clips.length + ' clips are kept', kept >= clips.length + 3, kept);
+
+  console.log('A page left open, when a new version is published');
+  const front = () => page.evaluate(() => { window.__same = true; document.dispatchEvent(new Event('visibilitychange')); });
+  const mine = await page.evaluate(() => document.querySelector('#version').textContent);
+  expect('the page says which version it is, and it is the one in version.txt', mine === fs.readFileSync(path.join(ROOT, 'version.txt'), 'utf8').trim() && /^\d{4}\.\d{4}$/.test(mine), mine);
+  await front(); await sleep(700);
+  expect('coming to the front with nothing new published changes nothing', await page.evaluate(() => window.__same === true));
+  published = '0000.0001';
+  await front();
+  let again = await page.waitForFunction(() => !window.__same && document.readyState === 'complete', { timeout: 8000 }).then(() => true, () => false);
+  expect('coming to the front after a new version is published starts the page again', again);
+  await front(); await sleep(900);
+  expect('and it asks once for each version: a network that still hands out the old page is not asked twice', await page.evaluate(() => window.__same === true));
+  published = null;
 
   await new Promise(r => server.close(r));
   server.closeAllConnections && server.closeAllConnections();

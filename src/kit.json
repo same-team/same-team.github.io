@@ -16,58 +16,100 @@
   "groups": [
     {
       "id": "feel",
+      "icon": "bubble",
+      "hue": 305,
       "phrases": [
         "i-feel-hurt",
         "i-am-sad",
-        "that-didnt-feel-good"
+        "that-didnt-feel-good",
+        "i-feel-alone",
+        "im-scared",
+        "i-dont-feel-heard",
+        "im-worried"
       ]
     },
     {
       "id": "sorry",
+      "icon": "mend",
+      "hue": 260,
       "phrases": [
         "i-was-wrong",
         "forgive-me-for-hurting-you",
-        "my-part"
+        "my-part",
+        "sorry-i-raised-my-voice",
+        "sorry-i-didnt-listen",
+        "i-didnt-mean-to-hurt-you",
+        "please-forgive-me"
       ]
     },
     {
       "id": "yes",
+      "icon": "agree",
+      "hue": 150,
       "phrases": [
         "youre-right-about-that",
         "meet-you-halfway",
-        "we-misunderstood"
+        "we-misunderstood",
+        "i-see-it-differently-now",
+        "i-understand-why",
+        "we-want-the-same-thing",
+        "lets-find-a-way-together"
       ]
     },
     {
       "id": "calm",
+      "icon": "breath",
+      "hue": 215,
       "phrases": [
         "i-need-a-moment",
         "too-much-right-now",
-        "more-time"
+        "more-time",
+        "let-me-catch-my-breath",
+        "i-cant-think-clearly",
+        "im-getting-upset",
+        "i-want-to-talk-calmly"
       ]
     },
     {
       "id": "stop",
+      "icon": "pause",
+      "hue": 55,
       "phrases": [
         "lets-stop",
         "twenty-and-back",
-        "same-team"
+        "same-team",
+        "not-like-this",
+        "come-back-to-this-later",
+        "i-dont-want-to-fight",
+        "i-will-come-back"
       ]
     },
     {
       "id": "appreciate",
+      "icon": "spark",
+      "hue": 95,
       "phrases": [
         "thank-you",
         "good-with-you",
-        "thankful-for-you"
+        "thankful-for-you",
+        "thank-you-for-trying",
+        "i-see-how-much-you-do",
+        "i-appreciate-your-patience",
+        "im-proud-of-you"
       ]
     },
     {
       "id": "tender",
+      "icon": "heart",
+      "hue": 350,
       "phrases": [
         "youre-beautiful",
         "my-sunshine",
-        "lucky-to-have-you"
+        "lucky-to-have-you",
+        "i-miss-you",
+        "i-want-to-hold-you",
+        "my-everything",
+        "i-love-your-smile"
       ]
     },
     {
@@ -76,7 +118,11 @@
       "phrases": [
         "my-fault",
         "shouldnt-have-said-that",
-        "make-it-right"
+        "make-it-right",
+        "i-was-unfair",
+        "i-overreacted",
+        "i-should-have-listened",
+        "i-understand-that-hurt"
       ]
     },
     {
@@ -85,7 +131,11 @@
       "phrases": [
         "i-hear-you",
         "im-right-here",
-        "thank-you-for-telling-me"
+        "thank-you-for-telling-me",
+        "tell-me-more",
+        "i-want-to-understand",
+        "your-feelings-matter",
+        "take-your-time"
       ]
     },
     {
@@ -94,7 +144,11 @@
       "phrases": [
         "lets-make-up",
         "i-love-you",
-        "begin-again"
+        "begin-again",
+        "can-i-hug-you",
+        "we-matter-more",
+        "im-glad-we-talked",
+        "we-will-be-okay"
       ]
     }
   ]

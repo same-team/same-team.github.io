@@ -1,7 +1,7 @@
-// The starred phrase is a bar across the top of the screen. Two promises, checked for every
-// phrase in the kit, in both directions, at every size, and again with wider letters:
-//   - the bar is at the top of every screen and keeps one height, whatever is starred and when
-//     nothing is, so giving or taking a star moves nothing
+// The starred phrase is a bar under the screen, on top of the tabs. Two promises, checked for
+// every phrase in the kit, in both directions, at every size, and again with wider letters:
+//   - the bar sits on the tabs on every screen and keeps one height, whatever is starred and
+//     when nothing is, so giving or taking a star moves nothing
 //   - the phrase in it is never cut short
 // A window too narrow for a screen may let the bar grow; it still never cuts the phrase.
 // Usage: node ours.js
@@ -28,7 +28,8 @@ function expect(what, ok, got) {
       const bar = q('.ours'), height = () => Math.round(bar.getBoundingClientRect().height * 10) / 10;
       const said = () => qa('.ours .ph.tgt').find(e => getComputedStyle(e).display !== 'none');
       const cut = () => { const s = said(); return !s || s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1; };
-      const out = { moved: [], cut: [], count: 0 }, top = () => Math.round(bar.getBoundingClientRect().top);
+      // (How far the bar's foot is from the top of the tabs, and the tabs' foot from the window's: nothing, both.)
+      const out = { moved: [], cut: [], count: 0 }, top = () => Math.round(Math.abs(q('#view').getBoundingClientRect().top - bar.getBoundingClientRect().bottom) + Math.abs(innerHeight - q('#view').getBoundingClientRect().bottom));
       // Nothing starred: the bar is there all the same, and this is the height it keeps.
       out.empty = height();
       out.prompt = getComputedStyle(q('.ours .none')).display !== 'none';
@@ -47,10 +48,10 @@ function expect(what, ok, got) {
         if (height() !== out.empty) out.moved.push('the list ' + height());
         if (cut()) out.cut.push('the list');
       }
-      // A phrase whose words change with the listener: after "Change", it is seated again.
+      // A phrase whose words change with the listener: after a change in the corner, it is seated again.
       q('.kit li[data-id="youre-beautiful"] .pin').click(); await wait();
       const before = said().textContent;
-      q('#change').click(); q('[data-set=you][data-value=m]').click(); q('#done').click(); await wait();
+      q('header [data-toggle=you]').click(); await wait();
       out.regendered = said().textContent !== before && !cut() && height() === out.empty;
       // Taking the star away leaves the bar where it was.
       q('.kit li[data-id="youre-beautiful"] .pin').click(); await wait();
@@ -65,7 +66,7 @@ function expect(what, ok, got) {
       return out;
     });
     checked += r.count;
-    expect(`${where}: the bar is at the top of every screen`, r.top.every(t => t === 0) && r.top.length > 10, r.top);
+    expect(`${where}: the bar sits on the tabs, at the foot of every screen`, r.top.every(t => t === 0) && r.top.length > 10, r.top);
     expect(`${where}: no phrase is cut short in the bar`, !r.cut.length, r.cut.slice(0, 4));
     expect(`${where}: the bar says what it is for when nothing is starred`, r.prompt && r.emptied, r);
     if (!tooSmall(w, h)) {

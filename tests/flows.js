@@ -31,7 +31,7 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
   await page.goForward(); await sleep(100); s = await state(page);
   expect('going forward opens the group again', s.in && s.group === 'sorry', s);
   await press(page, '.group.on .back'); await sleep(100); s = await state(page);
-  expect('"All groups" returns to the list', !s.in && s.list && s.hash === '', s);
+  expect('the way back ("Groups") returns to the list', !s.in && s.list && s.hash === '', s);
   s = await page.evaluate(() => history.state);
   expect('and the step the group added is gone: back from the list leaves the kit, and never opens the group again', !s, s);
   await page.done();
@@ -56,8 +56,31 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
   expect('the Escape key goes back to the list, and takes the group\'s step with it', !s.in && s.list && s.hash === '' && !(await page.evaluate(() => history.state)), s);
   await press(page, '#nav a[href="#calm"]');
   await press(page, '.group.on .back'); await sleep(100);
-  await press(page, '#change'); await press(page, '#done'); s = await state(page);
-  expect('"Change" and "Done" come back to the list', !s.in && s.list, s);
+  // The choices in the top right: the reader's language by a short name, then who is speaking, an arrow, who is listening. (Here a man to a woman.)
+  const corner = () => page.evaluate(() => [...document.querySelectorAll('.signs')].filter(b => b.offsetParent).map(b => ({
+    shown: [...b.querySelectorAll('[data-speaker], [data-listener]')].filter(el => el.offsetParent).map(el => el.dataset.speaker ? 'speaker ' + el.dataset.speaker : 'listener ' + el.dataset.listener).join(', '),
+    said: b.title, words: [...b.querySelectorAll('button')].map(x => x.getAttribute('aria-label')).join('; '),
+    lang: (b.parentElement.querySelector('.lang .short') || {}).textContent || null,
+    right: Math.round(document.querySelector('main').getBoundingClientRect().right - b.getBoundingClientRect().right), top: Math.round(b.getBoundingClientRect().top) })));
+  s = await corner();
+  expect('the list says who is speaking to whom, with two signs in its top right, and the language beside them', s.length === 1 && s[0].shown === 'speaker m, listener f' && s[0].said === 'A man speaking to a woman.' && s[0].words === 'I am a man; speaking to a woman' && s[0].lang === 'ENG' && s[0].right === 16 && s[0].top < 60, s);
+  await press(page, '#nav a[href="#sorry"]'); s = await corner();
+  expect('so does a group, in the same corner', s.length === 1 && s[0].shown === 'speaker m, listener f' && s[0].right === 16 && s[0].top < 60, s);
+  // A press on a mark turns it to the other choice, and counts at once.
+  const pick = (scope, which, value) => page.evaluate((scope, which, value) => { if (document.documentElement.dataset[which] !== value) document.querySelector(scope + ' [data-toggle=' + which + ']').click(); }, scope, which, value);
+  const form = () => page.evaluate(() => [...document.querySelectorAll('#sorry li:first-child .ph.tgt')].filter(p => p.offsetParent).map(p => p.dataset.speaker).join());
+  s = { before: await form() };
+  await pick('.group.on', 'me', 'f'); s.after = await form(); s.kept = await page.evaluate(() => localStorage.getItem('me')); s.still = (await state(page)).group;
+  expect('a press on the first sign turns it to a woman: the words change to her form, the choice is kept, and the group stays open', s.before === 'm' && s.after === 'f' && s.kept === 'f' && s.still === 'sorry', s);
+  await pick('.group.on', 'you', 'm'); await press(page, 'button[data-view=practice]'); s = await corner();
+  expect('and the signs follow, on every screen (here on Practice)', s.length === 1 && s[0].shown === 'speaker f, listener m' && s[0].said === 'A woman speaking to a man.', s);
+  await pick('.practice', 'ui', 'uk'); s = await page.evaluate(() => ({ ui: document.documentElement.dataset.ui, learn: document.documentElement.dataset.learn, short: document.querySelector('.practice .short').textContent, kept: localStorage.getItem('ui') }));
+  expect('a press on the language turns it to the other one, and the one being learned with it', s.ui === 'uk' && s.learn === 'en' && s.short === 'УКР' && s.kept === 'uk', s);
+  await pick('.practice', 'ui', 'en'); await pick('.practice', 'me', 'm'); await pick('.practice', 'you', 'f');
+  await press(page, 'button[data-view=list]');
+  await press(page, '#about-open'); s = await page.evaluate(() => ({ open: document.querySelector('#about').open, version: document.querySelector('#version').textContent, shown: !!document.querySelector('.build').offsetParent }));
+  expect('About opens from the foot of the list, and says which version this is', s.open && /^\d{4}\.\d{4}$/.test(s.version) && s.shown && s.version === require('fs').readFileSync(require('path').join(__dirname, '..', 'version.txt'), 'utf8').trim(), s);
+  await page.evaluate(() => document.querySelector('#about').close());
   expect('no script errors', !page.errors.length, page.errors);
   await page.done();
   for (const [w, h] of [[390, 844], [1440, 900]]) {
@@ -65,9 +88,26 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
     await page.goto(page.url().split('#')[0] + '#attach'); await page.reload(); s = await state(page);
     expect(`at ${w}x${h}, a link to #attach opens that group`, s.in && s.group === 'attach', s);
     await press(page, '.group.on .back'); await sleep(100); s = await state(page);
-    expect('and "All groups" still leads to the list', !s.in && s.list, s);
+    expect('and the way back still leads to the list', !s.in && s.list, s);
     await page.done();
   }
+
+  console.log('With motion on, a group opens and closes as one picture, and focus lands where it should');
+  page = await open(browser, { w: 390, h: 844, ls: me, motion: true });
+  s = await page.evaluate(() => document.querySelector('#nav a[href="#sorry"]').getBoundingClientRect().toJSON());
+  await page.mouse.click(s.x + 40, s.y + 20); await sleep(600);
+  s = await page.evaluate(() => ({ group: (document.querySelector('.group.on') || {}).id, focus: document.activeElement.className, hash: location.hash, moving: document.documentElement.dataset.move }));
+  expect('a press opens the group, with focus on its way back', s.group === 'sorry' && s.focus === 'back' && s.hash === '#sorry' && s.moving === 'in', s);
+  s = await page.evaluate(() => document.querySelector('.group.on .back').getBoundingClientRect().toJSON());
+  await page.mouse.click(s.x + 30, s.y + 20); await sleep(60);
+  await page.evaluate(() => document.querySelector('#nav a[href="#calm"]').click()); await sleep(700);
+  s = await page.evaluate(() => ({ group: (document.querySelector('.group.on') || {}).id, hash: location.hash, state: history.state }));
+  expect('back and then another group, pressed before the picture ends, leaves that group open with one step behind it', s.group === 'calm' && s.hash === '#calm' && s.state && s.state.group === 'calm', s);
+  await page.evaluate(() => document.querySelector('.group.on .back').click()); await sleep(500);
+  s = await page.evaluate(() => ({ list: !!document.querySelector('#nav').offsetParent, focus: document.activeElement.getAttribute('href') }));
+  expect('back returns to the list, with focus on the group that was open', s.list && s.focus === '#calm', s);
+  expect('no script errors', !page.errors.length, page.errors);
+  await page.done();
 
   console.log('Practice and the browser\'s history');
   page = await open(browser, { w: 390, h: 844, ls: me });
@@ -131,14 +171,17 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
     q('#p-good').click(); q('#p-again').click();
     out.guarded = q('#p-count').textContent;
     q('#p-show').click(); q('#p-good').click(); q('#p-show').click();
-    q('#change').click(); q('[data-set=me][data-value=f]').click(); q('#done').click();
+    q('.practice [data-toggle=me]').click();
     out.kept = q('#p-count').textContent; out.face = !q('#p-good').hidden && !!q('#p-row li');
-    q('#change').click(); q('#learn').value = 'en'; q('#learn').dispatchEvent(new Event('change')); q('#done').click();
+    q('button[data-view=list]').click(); q('#nav a').click(); q('button[data-view=practice]').click();
+    out.looked = q('#p-count').textContent; out.stillUp = !q('#p-good').hidden && !!q('#p-row li');
+    q('#learn').value = 'en'; q('#learn').dispatchEvent(new Event('change'));
     out.dealt = q('#p-count').textContent;
     return out;
   });
   expect('a button for the other side of the card does nothing', s.guarded === '1 / 5', s);
-  expect('changing who is speaking keeps the card, its side and the count', s.kept === '2 / 5' && s.face, s);
+  expect('changing who is speaking, in the corner, keeps the card, its side and the count', s.kept === '2 / 5' && s.face, s);
+  expect('so does a look at a group: Practice goes on from where it was', s.looked === '2 / 5' && s.stillUp, s);
   expect('changing the language being learned starts a new run', s.dealt === '1 / 5', s);
   expect('no script errors', !page.errors.length, page.errors);
   await page.done();
@@ -150,8 +193,8 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
   expect('its practice record is dropped, and the others are kept', s.practice.join() === 'uk:thank-you', s.practice);
   await page.done();
 
-  console.log('The browser\'s own bar takes the colour of the top of the page');
-  for (const [name, o, want] of [['a phone, once in: the starred phrase\'s bar', { w: 390, h: 844, ls: me }, '--panel'], ['a phone, first visit: the page', { w: 390, h: 844 }, '--bg'], ['a wide screen: the bar there too', { w: 1440, h: 900, ls: me }, '--panel'], ['a phone in the dark: the bar', { w: 390, h: 844, ls: me, dark: true }, '--panel']]) {
+  console.log('The browser\'s own bar takes the colour of the page, which is what is at the top of every screen');
+  for (const [name, o, want] of [['a phone, once in', { w: 390, h: 844, ls: me }, '--bg'], ['a phone, first visit', { w: 390, h: 844 }, '--bg'], ['a wide screen', { w: 1440, h: 900, ls: me }, '--bg'], ['a phone in the dark', { w: 390, h: 844, ls: me, dark: true }, '--bg']]) {
     page = await open(browser, o);
     s = await page.evaluate(want => { const m = [...document.querySelectorAll('meta[name="theme-color"]')].find(m => matchMedia(m.media).matches); return [m.content, getComputedStyle(document.documentElement).getPropertyValue(want).trim()]; }, want);
     expect(name, s[0] === s[1] && /^#/.test(s[0]), s);
@@ -179,21 +222,25 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
   expect('no script errors', !page.errors.length, page.errors);
   await page.done();
 
-  console.log('About: every page fits without scrolling, in every language');
+  console.log('About: one sheet inside the window, which scrolls to its end, in every language');
   // Again with wider letters, as on a system whose fonts run wider than this one's (not on CI, which is one).
   for (const wide of process.env.CI ? [false] : [false, true]) for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1440, 900]]) for (const ui of kit.languages) {
     page = await open(browser, { w, h, wide, ls: { ...me, ui, learn: kit.languages.find(c => c !== ui) } });
     s = await page.evaluate(() => {
-      const q = sel => document.querySelector(sel), box = q('#about'), over = [];
+      const q = sel => document.querySelector(sel), box = q('#about'), text = q('#about-text'), out = {};
       q('#about-open').click();
-      for (let i = 0; i < box.querySelectorAll('.pg').length; i++) {
-        if (box.scrollHeight > box.clientHeight + 1) over.push((i + 1) + ': ' + (box.scrollHeight - box.clientHeight) + 'px');
-        if (q('#about-next').disabled || !q('#about-next').offsetParent) break;
-        q('#about-next').click();
-      }
-      return over;
+      const r = box.getBoundingClientRect(), close = box.querySelector('.sheet-top button').getBoundingClientRect();
+      out.open = box.open; out.inside = r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1;
+      out.close = close.top >= r.top && close.bottom <= r.bottom && close.height >= 44;
+      out.sideways = text.scrollWidth > text.clientWidth + 1;
+      text.scrollTop = text.scrollHeight;
+      const last = [...text.children].pop().getBoundingClientRect(), t = text.getBoundingClientRect();
+      out.end = last.bottom <= t.bottom + 1 && last.bottom <= innerHeight + 1;
+      box.querySelector('.sheet-top button').click();
+      out.closed = !box.open;
+      return out;
     });
-    expect(`${w}x${h} ${ui}${wide ? ' (wider letters)' : ''}`, !s.length, s);
+    expect(`${w}x${h} ${ui}${wide ? ' (wider letters)' : ''}`, s.open && s.inside && s.close && !s.sideways && s.end && s.closed, s);
     await page.done();
   }
 
@@ -232,9 +279,9 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
   let most = 0, whole = 0;
   let latin = 0, litPad = false;
   for (let i = 0; i < 16; i++) { await sleep(150); const [said, words] = await lit(); most = Math.max(most, said); whole = Math.max(whole, words); latin = Math.max(latin, await page.evaluate(() => document.querySelectorAll('.tr .ch').length));
-    if (said && said < words) litPad = litPad || await page.evaluate(() => { const pad = document.querySelector('#attune li:nth-child(2)'), s = getComputedStyle(pad), r = getComputedStyle(document.documentElement); const probe = document.createElement('i'); probe.style.color = r.getPropertyValue('--act'); document.body.appendChild(probe); const act = getComputedStyle(probe).color; probe.remove(); return s.backgroundColor === act; }); }
+    if (said && said < words) litPad = litPad || await page.evaluate(() => { const pad = document.querySelector('#attune li:nth-child(2)'), r = getComputedStyle(document.documentElement); const probe = document.createElement('i'); probe.style.color = r.getPropertyValue('--tint'); document.body.appendChild(probe); const tint = getComputedStyle(probe).color; probe.remove(); const word = getComputedStyle(pad.querySelector('.ch.said')), rest = getComputedStyle(pad.querySelector('.ch:not(.said)')); return getComputedStyle(pad).boxShadow !== 'none' && getComputedStyle(pad.querySelector('.play')).backgroundColor === tint && word.backgroundColor !== rest.backgroundColor && /underline/.test(word.textDecorationLine) && !/underline/.test(rest.textDecorationLine) && word.color === rest.color; }); }
   expect('pressing the phrase plays it, and every word is lit by the end', most === whole && whole > 1, [most, whole]);
-  expect('while it plays, its pad is lit', litPad, litPad);
+  expect('while it plays, its pad wears a ring, its mark is filled, and the words said so far are tinted and underlined, in their own colour', litPad, litPad);
   expect('only the phrase lights, not its transliteration', latin === 0, latin);
   s = await lit();
   expect('the text is whole again once it stops', s[1] === 0, s);
@@ -255,15 +302,16 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
     const row = document.querySelector('#attune li:nth-child(2)'), rates = [];
     const real = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () { rates.push(this.playbackRate); return real.call(this); };
-    document.querySelector('#attune [data-slow]').click();
-    row.querySelector('.play').click(); await new Promise(r => setTimeout(r, 300));
-    const pressed = [...document.querySelectorAll('[data-slow]')].every(b => b.getAttribute('aria-pressed') === 'true');
-    document.querySelector('#attune [data-slow]').click();
-    row.querySelector('.play').click(); await new Promise(r => setTimeout(r, 300));
+    const chip = document.querySelector('#attune [data-slow]'), says = [chip.textContent], width = [Math.round(chip.getBoundingClientRect().width)];
+    for (let i = 0; i < 3; i++) {
+      chip.click(); says.push(chip.textContent + (localStorage.getItem('pace') || '')); width.push(Math.round(chip.getBoundingClientRect().width));
+      row.querySelector('.play').click(); await new Promise(r => setTimeout(r, 300));
+    }
+    const all = [...document.querySelectorAll('[data-slow]')].every(b => b.textContent === chip.textContent);
     HTMLMediaElement.prototype.play = real;
-    return { rates, pressed, first: row.firstElementChild.className, saved: localStorage.getItem('slow') };
+    return { rates, says, all, width, first: row.firstElementChild.className };
   });
-  expect('play leads the pad, and Slower says every phrase at three quarters of the pace until it is switched off', /^play\b/.test(s.first) && s.pressed && s.rates.join() === '0.75,1' && !s.saved, s);
+  expect('play leads the pad; the pace says 1× and a press steps it to 0.75×, to 0.5× and back, for every phrase, keeps it, and never changes size', /^play\b/.test(s.first) && s.says.join() === '1×,0.75×0.75,0.5×0.5,1×' && s.rates.join() === '0.75,0.5,1' && s.all && new Set(s.width).size === 1, s);
   await sleep(2500);
   s = await page.evaluate(async () => {
     document.querySelector('#attune li:nth-child(1) .ph.tgt').dataset.clip = 'no-such-clip';

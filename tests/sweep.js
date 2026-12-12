@@ -1,10 +1,11 @@
 // The page's promises, checked at every window size, for every pair of languages, in every state:
 //   - the screen is laid out as an app's: the window itself never scrolls and nothing scrolls
-//     sideways; the starred phrase's bar stays at the top and the two tabs at the foot
+//     sideways; the three tabs stay at the foot, and the starred phrase's bar sits on them
 //   - a press on a group's name opens that group alone, at its top, and Back returns to the list
 //   - what has to be at hand is in view without scrolling: every group's name on the list (in
-//     a window as tall as a phone held upright), a practice card's buttons, and the button that
-//     closes the choices (except in the few windows too small to hold a screen)
+//     a window as tall as a phone held upright, or wide and as tall as a laptop's), a practice
+//     card's buttons, and the choices in the top right of a screen (except in the few windows
+//     too small to hold a screen)
 //   - no line mixes two languages' scripts
 //   - a gendered phrase shows exactly the form that fits the speaker and the listener
 //   - no control is off screen to the side, and the script throws no errors
@@ -16,7 +17,7 @@ const only = process.env.ONLY && process.env.ONLY.split('x').map(Number);
 // 375x553 and 390x664 are phones as a browser shows them, with its bars taking some of the height.
 const sizes = [[320, 568], [360, 640], [375, 553], [375, 667], [390, 664], [390, 844], [430, 932], [568, 320], [667, 375], [844, 390], [768, 1024],
   [820, 1180], [1024, 768], [1180, 820], [1288, 666], [1280, 720], [1500, 780], [1366, 768], [1440, 900], [1920, 1080]];
-// In windows this small a card or the choices may need the board scrolled: a 320 px wide phone, or a phone on its side.
+// In windows this small a card or the choices may need the screen scrolled: a 320 px wide phone, or a phone on its side.
 const tooSmall = (w, h) => w < 352 || h < 400;
 const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(b => [a, b]));
 
@@ -37,19 +38,19 @@ const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(
         await wait();
         if (root.scrollHeight > innerHeight + 1 || scrollY || document.body.scrollTop) out.push(['the window scrolls', name]);
         if (root.scrollWidth > innerWidth || board.scrollWidth > board.clientWidth + 1) out.push(['scrolls sideways', name]);
-        if (seen(q('.ours')) && Math.abs(box('.ours').top) > 1) out.push(['the bar left the top', name]);
         if (seen(q('#view')) && Math.abs(box('#view').bottom - innerHeight) > 1) out.push(['the tabs left the foot', name]);
+        if (seen(q('.ours')) && (Math.abs(box('.ours').bottom - box('#view').top) > 1 || Math.abs(box('.ours').top - box('main').bottom) > 1)) out.push(['the bar left its place over the tabs', name]);
         if (mixed().length) out.push(['mixed', name + ': ' + mixed()[0]]);
         if (qa('button, select, a').filter(seen).some(el => { const r = el.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; })) out.push(['off screen', name]);
       };
-      // In view without scrolling the board: all of it between the bar and the tabs.
+      // In view without scrolling the screen: all of it inside the screen's own box, over the bar.
       const atHand = (sel, name) => {
-        const r = box(sel), floor = seen(q('#view')) ? box('#view').top : innerHeight;
-        if (board.scrollTop || r.top < box('main').top - 1 || r.bottom > floor + 1) out.push(['needs scrolling', name + ': ' + sel + ' ends ' + Math.round(r.bottom - floor) + 'px below']);
+        const r = box(sel), m = box('main');
+        if (board.scrollTop || r.top < m.top - 1 || r.bottom > m.bottom + 1) out.push(['needs scrolling', name + ': ' + sel + ' ends ' + Math.round(r.bottom - m.bottom) + 'px below']);
       };
       await check('the list of groups');
-      // Tall enough to be a phone held upright, or wider: every group's name is in view at once.
-      if (innerHeight >= 800 || innerWidth >= 640) atHand('#nav', 'the list of groups');
+      // Tall enough to be a phone held upright, or wide and as tall as a laptop's window: every group's name is in view at once.
+      if (innerHeight >= 800 || (innerWidth >= 704 && innerHeight >= 600)) atHand('#nav', 'the list of groups');
       for (const link of qa('#nav a')) {
         const group = q(link.getAttribute('href'));
         link.click();
@@ -69,10 +70,11 @@ const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(
       atHand('#p-all', 'practice, done');
       q('#p-all').click();
       while (!q('#p-play').hidden) { q('#p-show').click(); await check('practice answer: ' + q('#p-prompt').textContent); atHand('.acts', 'practice answer: ' + q('#p-prompt').textContent); q('#p-good').click(); }
-      q('#change').click(); await check('choosing'); atHand('#done', 'choosing'); q('#done').click();
-      q('button[data-view=list]').click();
+      q('button[data-view=list]').click(); await check('the list again'); atHand('header .corner', 'the list');
+      // The choices are the marks in the corner: a press turns one to the other.
+      const pick = (which, value) => { if (root.dataset[which] !== value) q('header [data-toggle=' + which + ']').click(); };
       for (const me of 'mf') for (const you of 'mf') {
-        q('#change').click(); q(`[data-set=me][data-value=${me}]`).click(); q(`[data-set=you][data-value=${you}]`).click(); q('#done').click();
+        pick('me', me); pick('you', you);
         await wait();
         for (const li of qa('.kit li[data-id]')) {
           const shown = [...li.querySelectorAll('.ph.tgt')].filter(p => getComputedStyle(p).display !== 'none');

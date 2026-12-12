@@ -116,6 +116,7 @@ def fail(message):
 
 
 kit = json.loads(read('src/kit.json'))
+icons = json.loads(read('src/icons.json'))
 codes = kit['languages']
 packs = {code: json.loads(read('lang/%s.json' % code)) for code in codes}
 
@@ -245,21 +246,63 @@ def row(pid):
     return '        <li data-id="%s"><div>%s</div></li>' % (pid, ''.join(lines))
 
 
+# Where the page's version goes, until it is known: it is worked out from the finished page.
+VERSION = '@@version@@'
+
+
+def icon(name, where='src/page.html'):
+    """A drawing from src/icons.json, as a picture that says nothing aloud: the words beside it do."""
+    if name not in icons:
+        fail('%s asks for the drawing "%s", which src/icons.json does not have' % (where, name))
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">%s</svg>' % icons[name]
+
+
+def signs_html():
+    """Who is speaking and to whom, for the top right of a screen: the sign for the one, an
+    arrow, the sign for the other. Each sign is a button of its own, and a press on it turns it
+    to the other sign. Both signs are in each button; the styles show the one that fits."""
+    def sign(attr, which):
+        marks = ''.join('<span %s="%s">%s</span>' % (attr, value, icon(name)) for value, name in (('f', 'woman'), ('m', 'man')))
+        return '<button type="button" class="pick sign" data-toggle="%s">%s</button>' % (which, marks)
+    return '<span class="signs">' + sign('data-speaker', 'me') + '<span class="to">' + icon('to') + '</span>' + sign('data-listener', 'you') + '</span>'
+
+
+def corner_html():
+    """The top right of the list and of Practice: the reader's language, by its short name (a
+    press turns it to the next language), then the signs."""
+    return '<button type="button" class="pick lang" data-toggle="ui"><span class="short"></span></button>' + signs_html()
+
+
+def hued(group):
+    """A group's own hue, where it has one (an angle on the colour wheel): the styles make its tint from it."""
+    hue = group.get('hue')
+    if hue is None:
+        return ''
+    if not isinstance(hue, (int, float)) or not 0 <= hue < 360:
+        fail('src/kit.json: group "%s": "hue" is an angle from 0 to 360' % group['id'])
+    return ' style="--h: %g"' % hue
+
+
 def nav_html():
-    """The first screen: the groups' names, each a link to its group. The three steps come last,
-    under their shared name. A name that would end its part alone in a row is marked, and takes
-    the whole row."""
+    """The first screen: the groups' names, as a list, each a link to its group. The everyday
+    groups come first, each with its drawing; the three steps come last, under their shared
+    name, each with its number."""
     out = []
     steps = [g for g in kit['groups'] if g.get('step')]
     plain = [g for g in kit['groups'] if not g.get('step')]
     for part in (plain, steps):
-        if part and part is steps:
-            out.append('    <p class="label">%s</p>' % x('part'))
+        if not part:
+            continue
+        if part is steps:
+            out.append('    <h2 class="label">%s</h2>' % x('part'))
+        out.append('    <ul>')
         for i, group in enumerate(part):
-            # The last name of a part, where it would sit alone in its row: two to a row, or three.
-            last = i == len(part) - 1
-            alone = ' '.join(name for name, per in (('odd', 2), ('third', 3)) if last and len(part) % per == 1)
-            out.append('    <a href="#%s"%s>%s</a>' % (group['id'], ' class="%s"' % alone if alone else '', x('groups.%s.title' % group['id'])))
+            if part is steps:
+                mark = '<span class="ico num" aria-hidden="true">%d</span>' % (i + 1)
+            else:
+                mark = '<span class="ico"%s aria-hidden="true">%s</span>' % (hued(group), icon(group.get('icon'), 'src/kit.json: group "%s"' % group['id']))
+            out.append('      <li><a href="#%s">%s<span class="name">%s</span></a></li>' % (group['id'], mark, x('groups.%s.title' % group['id'])))
+        out.append('    </ul>')
     return '\n'.join(out)
 
 
@@ -272,13 +315,14 @@ def kit_html():
         if step == 1:
             # The three steps' shared name: a heading on the long page without scripts and in print.
             out.append('    <p class="part">%s</p>' % x('part'))
-        out.append('    <section class="group" id="%s">' % gid)
+        out.append('    <section class="group" id="%s"%s>' % (gid, hued(group)))
         # A group's screen, as an app lays one out: the way back and the pace across the top,
         # then the group's name, large, and one line on what it is for.
         out.append('      <p class="top"><a class="back" href="#top">%s</a>'
-                   '<button type="button" class="chip" data-slow aria-pressed="false">0.75×</button></p>' % t('ui.all_groups'))
-        count = '<small class="step">%d / %d</small>' % (step, len(steps)) if step else ''
-        out.append('      <h2>%s%s</h2>' % (x('groups.%s.title' % gid), count))
+                   '<button type="button" class="chip" data-slow><span>1×</span></button>%s</p>' % (t('ui.groups'), signs_html()))
+        # A step says which of the three it is, at the end of the line under its name.
+        place = '<small class="step">%d / %d</small>' % (step, len(steps)) if step else ''
+        out.append('      <h2>%s%s</h2>' % (x('groups.%s.title' % gid), place))
         if step == 1:
             # The line on when the three steps are for is said once, at the first of them. (On the
             # list it would push the last group off a phone's screen.)
@@ -299,15 +343,17 @@ def page():
     # The page is one file when built; its parts are kept apart so each can be read and reviewed alone.
     for name, part in (('boot', 'src/boot.js'), ('style', 'src/style.css'), ('app', 'src/app.js')):
         template = template.replace('{{%s}}' % name, read(part))
-    for_script = {code: {'name': p['name'], 'title': p['title'], 'audio': p['audio'], 'ui': p['ui']} for code, p in packs.items()}
+    for_script = {code: {'name': p['name'], 'short': p['short'], 'title': p['title'], 'audio': p['audio'], 'ui': p['ui']} for code, p in packs.items()}
     fills = {
         'kit': kit_html(),
         'nav': nav_html(),
+        'corner': corner_html(),
         'codes': json.dumps(codes),
         'replaced': json.dumps(kit.get('replaced', {})),
         'url': kit['url'],
         'packs': json.dumps(for_script, ensure_ascii=False).replace('</', '<\\/'),
         'lang-css': ', '.join('.js[data-ui="%s"] .t[data-l="%s"]' % (c, c) for c in codes) + ' { display: revert; }',
+        'version': VERSION,
         'options': ''.join('<option value="%s" lang="%s">%s</option>' % (c, c, esc(packs[c]['name'])) for c in codes),
     }
 
@@ -317,6 +363,8 @@ def page():
             return t(key)
         if kind == 'x':
             return x(key)
+        if kind == 'icon':
+            return icon(key)
         if match.group(1) in fills:
             return fills[match.group(1)]
         fail('src/page.html uses {{%s}}, which the build does not know' % match.group(1))
@@ -466,10 +514,18 @@ def worker():
         with open(os.path.join(ROOT, name), 'rb') as f:
             mark.update(f.read())
     files = ['./', 'index.html', 'review.html'] + kept
+    # The version is worked out from everything the page is made of, so it changes when any of
+    # it does and at no other time. The page shows it under Settings as a number (digits read
+    # the same in every language), and asks version.txt whether it is still the one published.
+    number = '%08d' % (int(mark.hexdigest()[:12], 16) % 10 ** 8)
+    version = number[:4] + '.' + number[4:]
+    outputs['index.html'] = outputs['index.html'].replace(VERSION, version)
+    outputs['version.txt'] = version + '\n'
     return read('src/sw.js').replace('{{version}}', mark.hexdigest()[:12]).replace('{{files}}', json.dumps(files, indent=1))
 
 
 outputs['sw.js'] = worker()
+version = outputs['version.txt'].strip()
 # A text change can be written before its clip is remade, so stale audio stops only the check.
 audio_note = 'audio out of date (remake with tools/generate_audio.py):\n  ' + '\n  '.join(stale) if stale else ''
 if '--check' in sys.argv:
@@ -478,11 +534,11 @@ if '--check' in sys.argv:
         fail('out of date: %s. Run python3 tools/build.py' % ', '.join(old))
     if stale:
         fail(audio_note)
-    print('up to date')
+    print('up to date (version %s)' % version)
 else:
     if stale:
         print('build: ' + audio_note, file=sys.stderr)
     for name, text in outputs.items():
         with open(os.path.join(ROOT, name), 'w', encoding='utf-8') as f:
             f.write(text)
-    print('built index.html, review.html, PHRASES.md and README.md for %s' % ', '.join(codes))
+    print('built index.html, review.html, PHRASES.md and README.md for %s (version %s)' % (', '.join(codes), version))

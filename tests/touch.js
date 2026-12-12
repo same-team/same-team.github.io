@@ -56,7 +56,7 @@ const feel = () => {
     // how far from its middle a press still lands on it
     const reach = (dx, dy) => { let n = 0; for (let k = 1; k <= 30; k++) { if (mine(el, cx + dx * k, cy + dy * k)) n = k; else break; } return n; };
     const wide = reach(-1, 0) + reach(1, 0) + 1, tall = reach(0, -1) + reach(0, 1) + 1;
-    if (Math.min(wide, tall) < 43) small.push([name(el), wide, tall]);
+    if (Math.min(wide, tall) < 44) small.push([name(el), wide, tall]);
     // its own picture is its own to press: the middle, and just inside the middle of each side
     // (not the corners, which a round button does not have)
     const inset = Math.min(4, r.width / 4, r.height / 4);
@@ -80,7 +80,7 @@ const feel = () => {
       ['a group', [`document.querySelector('#nav a[href="#stop"]').click()`]],
       ['a step with a way on to the next', [`document.querySelector('#nav a[href="#attune"]').click()`]],
       ['practice, answer showing', [`document.querySelector('button[data-view=practice]').click()`, `document.querySelector('#p-show').click()`]],
-      ['the choices', [`document.querySelector('#change').click()`]],
+      ['the foot of the list', [`document.querySelector('main').scrollTop = 99999`]],
       ['About', [`document.querySelector('#about-open').click()`]],
     ];
     for (const [screen, acts] of screens) {
@@ -88,7 +88,7 @@ const feel = () => {
       for (const act of acts) { await page.evaluate(act); await sleep(120); }
       await sleep(250);
       const s = await page.evaluate(feel), where = `${w}x${h} ${ui}>${learn}${wide ? ' (wider letters)' : ''}, ${screen}`;
-      const tooSmall = s.small.filter(([n, wide, tall]) => Math.min(wide, tall) < FINGER - 1);
+      const tooSmall = s.small.filter(([n, wide, tall]) => Math.min(wide, tall) < FINGER);
       expect(`${where}: every control is large enough to press`, !tooSmall.length, tooSmall.slice(0, 4));
       expect(`${where}: no control lies over another`, !s.covered.length, s.covered.slice(0, 4));
       expect(`${where}: a pad can be pressed from its left edge to its star`, !s.edge.length, s.edge.slice(0, 4));
@@ -122,7 +122,9 @@ const feel = () => {
     await page.mouse.click(star[0], star[1]);
     expect(`${where}: a press on the star gives the star, and plays nothing`, !(await playing()).length && await page.evaluate(() => document.querySelector('#sorry li .pin').getAttribute('aria-pressed')) === 'true', await playing());
     // the bar: its words, and its empty corner
-    p = await at('.ours li .ph.tgt');
+    // (as on a pad, the line that is showing is the one to press)
+    await page.evaluate(() => { const ph = [...document.querySelectorAll('.ours li .ph.tgt')].find(el => el.offsetParent); ph.id = 'bar-words-to-press'; });
+    p = await at('#bar-words-to-press');
     await page.mouse.click(p[0], p[1]);
     expect(`${where}: a press on the bar's words plays the starred phrase`, (await playing()).join() === 'bar', await playing());
     const bar = await at('.ours');
@@ -147,11 +149,16 @@ const feel = () => {
     await sleep(300);
     let s = await ring();
     expect('after a touch the control that took focus (the way back) has no ring', /back/.test(s.on) && s.width === 0, s);
-    // Keys walk on from there: the pace, then the first pad.
+    // Keys walk on from there: the pace, the signs for who is speaking, then the first pad.
     await page.keyboard.press('Tab');
     s = await ring();
     expect('after the Tab key the focused control has its ring', s.width >= 2 && /chip/.test(s.on), s);
     await page.keyboard.press('Tab');
+    for (const which of ['me', 'you']) {
+      s = await page.evaluate(() => { const el = document.activeElement; return { on: el.dataset.toggle, ring: getComputedStyle(el).outlineStyle === 'none' ? 0 : parseFloat(getComputedStyle(el).outlineWidth) }; });
+      expect('the sign for "' + which + '" takes a ring too', s.on === which && s.ring >= 2, s);
+      await page.keyboard.press('Tab');
+    }
     s = await page.evaluate(() => { const el = document.activeElement, pad = el.closest('li'); return { on: el.className, group: (el.closest('.group') || {}).id, pad: pad ? parseFloat(getComputedStyle(pad).outlineWidth) : 0, own: getComputedStyle(el).outlineStyle }; });
     expect('on a pad the ring goes round the whole pad', s.on === 'play' && s.group === 'yes' && s.pad >= 2 && s.own === 'none', s);
     const star = await page.evaluate(() => { const r = document.querySelector('#yes li .pin').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
