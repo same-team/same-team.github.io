@@ -13,6 +13,8 @@
   // and without scrolling anything into view.
   document.addEventListener('keydown', function (e) { if (!e.metaKey && !e.ctrlKey && !e.altKey) root.classList.add('keys'); }, true);
   document.addEventListener('pointerdown', function () { root.classList.remove('keys'); }, true);
+  // A pad darkens while it is pressed. Safari on a phone shows that only where something listens for a touch.
+  document.addEventListener('touchstart', function () {}, { passive: true });
   function still() { return { preventScroll: !root.classList.contains('keys') }; }
 
   // The language packs: for each language its name, how it is spoken aloud, and the
@@ -81,7 +83,7 @@
   }
   function checkVoice() { root.classList.toggle('novoice', !voiced()); }
   if (tts && speechSynthesis.addEventListener) {
-    speechSynthesis.addEventListener('voiceschanged', function () { checkVoice(); fit(); });
+    speechSynthesis.addEventListener('voiceschanged', function () { checkVoice(); lay(); });
   }
 
   // While a phrase plays, its words light up as they are said: whole words, in the phrase itself
@@ -219,7 +221,10 @@
   var icon = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
   var star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
   var ours = $('ours');
-  var ourKey = null;
+  // The starred phrase, known before any pad is drawn, so its star is drawn filled and does not
+  // turn. A star on a phrase that was replaced moves to the phrase that took its place.
+  var replaced = {{replaced}}, ourKey = store.get('ours');
+  if (replaced[ourKey]) ourKey = replaced[ourKey];
 
   function keyOf(li) { return li.dataset.id; }
 
@@ -248,10 +253,9 @@
     b.innerHTML = icon;
     b.addEventListener('click', function () { play(li, b); });
     li.insertBefore(b, li.firstChild);
-    // A press anywhere on a row plays it, as a row in an app would: the round button is the
-    // control, and the row is the room around it. Not a press on the star, and not one made
-    // to select the words. The practice card holds more than a row does, so there only a
-    // press on the phrase itself plays.
+    // A press anywhere on a pad plays it: the mark at its head is the control, and the pad is
+    // the room around it. Not a press on the star, and not one made to select the words. The
+    // practice card holds more than a pad does, so there only a press on the phrase itself plays.
     li.addEventListener('click', function (e) {
       if (!e.target.closest || e.target.closest('button') || String(getSelection()) || root.classList.contains('novoice')) return;
       var on = e.target.closest('.ph');
@@ -289,75 +293,20 @@
     all('.pin').forEach(function (pin) {
       pin.setAttribute('aria-pressed', String(keyOf(pin.parentNode) === ourKey));
     });
-    if (!quiet) { store.set('ours', ourKey); fit(); }
+    if (!quiet) { store.set('ours', ourKey); lay(); }
   }
 
-  // The groups: a menu, and one group showing at a time so the page never has to scroll.
-  var groups = all('.group'), nav = $('nav');
-  groups.forEach(function (g) {
-    if (g.hasAttribute('data-step') && !nav.querySelector('.label')) {
-      var p = document.createElement('p');
-      p.className = 'label';
-      p.innerHTML = document.querySelector('.part').innerHTML;
-      nav.appendChild(p);
-    }
-    var b = g.button = document.createElement('button');
-    b.type = 'button';
-    [].forEach.call(g.querySelectorAll('h2 .x'), function (name) { b.appendChild(name.cloneNode(true)); });
-    b.addEventListener('click', function () { pick(g, true); $('back').focus(still()); });
-    nav.appendChild(b);
-  });
-  // In each part of the menu, the last of an odd number of groups is marked, to take a row of its own.
-  [false, true].forEach(function (step) {
-    var part = groups.filter(function (g) { return g.hasAttribute('data-step') === step; });
-    if (part.length % 2) part[part.length - 1].button.classList.add('odd');
-  });
-  function showGroup(g) {
-    groups.forEach(function (other) {
-      other.classList.toggle('on', other === g);
-      other.button.setAttribute('aria-current', String(other === g));
-    });
-  }
+  // The groups. The first screen lists them; a press on one opens it on a screen of its own, as
+  // an app does, and Back returns to the list.
+  var board = document.querySelector('main'), groups = all('.group');
   function groupNamed(id) {
     var g = id ? $(id) : null;
     return g && g.classList.contains('group') ? g : null;
   }
 
-  // The screen. Five facts say what is showing, and paint() writes every class and attribute
-  // the styles read from them. Nothing else sets those.
-  //   entered  past the first visit's choices (boot.js sets it from the saved ones)
-  //   editing  the choices are open again, over whichever view was showing
-  //   view     'list' for the phrases, 'practice' for the cards
-  //   open     a group is open: where the menu has a screen of its own, this is the group's
-  //   group    the group that shows
-  var screen = { entered: root.classList.contains('chosen'), editing: false, view: 'list', open: false, group: groups[0] };
-  function go(change) {
-    for (var key in change) screen[key] = change[key];
-    // Two combinations are not screens: choosing again before going in, and a group open under Practice.
-    if (!screen.entered) screen.editing = false;
-    if (screen.view === 'practice') screen.open = false;
-    paint();
-    // The address names the group that is open. On the menu it names nothing.
-    if (!screen.open && !leaving && !held() && location.hash) {
-      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-    }
-  }
-  function paint() {
-    root.classList.toggle('chosen', screen.entered);
-    root.classList.toggle('editing', screen.editing);
-    root.classList.toggle('in', screen.open);
-    root.dataset.view = screen.view;
-    all('button[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === screen.view)); });
-    showGroup(screen.group);
-  }
-  // After a change that leaves the reader where they were: lay the screen out again.
-  function settle() {
-    if (screen.view === 'practice') draw(true); else fit();
-  }
-
-  // Each group has an address (#sorry). Where a group takes the whole screen, opening one adds
-  // a step to the browser's history, so the phone's back gesture returns to the menu, not to
-  // wherever the reader was before the kit. The history is in one of three states:
+  // Each group has an address (#sorry). Opening one adds a step to the browser's history, so the
+  // phone's back gesture returns to the list, not to wherever the reader was before the kit.
+  // The history is in one of three states:
   //   level    no step of ours: back leaves the kit
   //   held     the step a group added is the current one (the browser keeps this, in history.state)
   //   leaving  we have asked to step back and the browser has not yet done it
@@ -374,21 +323,85 @@
     if (leaving) { queued = step ? g : null; return; }
     try { history[step ? 'pushState' : 'replaceState'](step || held() ? { group: g.id } : null, '', '#' + g.id); } catch (e) {}
   }
-  function pick(g, enter, quiet) {
-    var from = screen.view;
-    stop();
-    if (!quiet) address(g, enter && taking.matches && !screen.open);
-    go({ view: 'list', group: g, open: screen.open || !!enter });
-    store.set('group', g.id);
-    if ((enter && taking.matches) || from !== 'list') fit();
+
+  // The screen. Four facts say what is showing, and go() writes every class and attribute the
+  // styles read from them. Nothing else sets those.
+  //   entered  past the first visit's choices (boot.js sets it from the saved ones)
+  //   editing  the choices are open again, over whichever view was showing
+  //   view     'list' for the phrases, 'practice' for the cards
+  //   group    the group that is open, or none: the list of groups
+  var screen = { entered: root.classList.contains('chosen'), editing: false, view: 'list', group: null };
+  function go(change) {
+    for (var key in change) screen[key] = change[key];
+    // Two combinations are not screens: choosing again before going in, and a group open under Practice.
+    if (!screen.entered) screen.editing = false;
+    if (screen.view === 'practice') screen.group = null;
+    root.classList.toggle('chosen', screen.entered);
+    root.classList.toggle('editing', screen.editing);
+    root.classList.toggle('in', !!screen.group);
+    root.dataset.view = screen.view;
+    all('button[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === screen.view)); });
+    groups.forEach(function (g) { g.classList.toggle('on', g === screen.group); });
+    // The address names the group that is open. On the list it names nothing.
+    if (!screen.group && !leaving && !held() && location.hash) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+    // Every screen opens at its top.
+    board.scrollTop = 0;
+    lay();
   }
-  function leave() {
-    stop();
-    go({ open: false });
-    fit();
-    if (screen.group.button.offsetParent) screen.group.button.focus(still());
+  // After a change that leaves the reader where they were: write the card again if one is showing.
+  function settle() {
+    if (screen.view === 'practice') draw(); else lay();
   }
-  $('back').addEventListener('click', function () { leave(); unstep(); });
+
+  // Open a group. A press opens it with a step in the history and has it come in from the
+  // side; the browser's own back and forward open it as they find it (quiet).
+  function pick(g, quiet) {
+    stop();
+    if (!quiet) address(g, !screen.group);
+    root.dataset.move = quiet ? '' : 'in';
+    go({ view: 'list', group: g });
+  }
+  // Back to the list of groups: by a press (which has the list come in from its side), or as
+  // the browser's own back finds it.
+  function leave(pressed) {
+    var was = screen.group;
+    stop();
+    root.dataset.move = pressed ? 'out' : '';
+    go({ group: null });
+    return was;
+  }
+  function back() {
+    var was = leave(true);
+    unstep();
+    if (was) document.querySelector('#nav a[href="#' + was.id + '"]').focus(still());
+  }
+  // The groups' names and the ways back are links, so that they work without scripts. With
+  // scripts a press on one changes the screen here and goes nowhere.
+  all('#nav a').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      pick(groupNamed(a.hash.slice(1)));
+      screen.group.querySelector('.back').focus(still());
+    });
+  });
+  all('.back').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      back();
+    });
+  });
+  // The Escape key goes back too, as it closes things elsewhere.
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && screen.group && !screen.editing && !$('about').open) back();
+  });
+  all('[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      pick($(b.dataset.go));
+      screen.group.querySelector('.back').focus(still());
+    });
+  });
   window.addEventListener('popstate', function (e) {
     if (leaving) {
       leaving = false;
@@ -397,69 +410,18 @@
       return;
     }
     // A step that names a group opens it, whichever view is showing: one of ours that the
-    // reader came back to, or an address they typed. Any other step is the menu.
+    // reader came back to, or an address they typed. Any other step is the list.
     var g = groupNamed(e.state && e.state.group) || groupNamed(location.hash.slice(1));
-    if (g) pick(g, true, true); else if (screen.open) leave();
+    if (g) pick(g, true); else if (screen.group) leave();
   });
-  all('[data-go]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      pick($(b.dataset.go), true);
-      $('back').focus(still());
-    });
-  });
-  // Open on the group in the address, or the last one opened, or the first.
-  // An address opens straight onto its group, as a link to one should.
-  var named = groupNamed(location.hash.slice(1));
+  // An address that names a group opens straight onto it, as a link to one should.
   try { if (history.state) history.replaceState(null, ''); } catch (e) {}
-  go({ group: named || groupNamed(store.get('group')) || groups[0], open: !!named });
-  store.set('group', screen.group.id);
+  go({ group: groupNamed(location.hash.slice(1)) });
 
-  // Fitting: try the roomiest layout first, then step down until nothing has to scroll.
-  // The groups are judged together, so the layout does not change from one group to the
-  // next. Where the menu has a screen of its own, it is judged on its own.
-  // (lean is a phone's step between fit1 and fit2: it gives up the small things first, so that
-  // the menu keeps both languages for as long as it can.)
-  var levels = [['roomy'], ['cosy'], ['fit1'], ['fit1', 'lean'], ['fit1', 'lean', 'fit2'], ['fit1', 'lean', 'fit2', 'fit3']], level = 0;
-  var taking = window.matchMedia('(max-width: 43.99rem), (max-width: 71.99rem) and (max-height: 51.99rem)');
-  var boxes = [document.querySelector('main'), document.querySelector('.side'), document.querySelector('.body')];
-  function holds() {
-    return boxes.every(function (el) { return el.scrollHeight <= el.clientHeight + 1; });
-  }
-  function holdsAll() {
-    var good = true;
-    if (taking.matches && !screen.open) return holds();
-    // Each group is tried in turn, as if it were open; paint() then puts back what is showing.
-    root.classList.add('in');
-    for (var i = 0; good && i < groups.length; i++) { showGroup(groups[i]); good = holds(); }
-    paint();
-    return good;
-  }
-  function fit(from) {
-    var phrases = screen.entered && !screen.editing && screen.view !== 'practice';
-    // Trying a layout is not a change the reader made, so nothing fades or slides while it is tried.
-    root.classList.add('measuring');
-    seat();
-    // The credit keeps its place while the layout only loses air (roomy to fit1). From lean on,
-    // where the layout starts to lose words, it is the first to go, and comes back only if
-    // there is room left once a layout is chosen. Within one run of cards it can go but not
-    // come back, so it does not flicker.
-    var credit = screen.entered && !screen.editing, lean = 3;
-    if (!from) root.classList.toggle('credited', credit);
-    for (var i = from || 0; i < levels.length; i++) {
-      level = i;
-      root.classList.remove('roomy', 'cosy', 'fit1', 'lean', 'fit2', 'fit3');
-      levels[i].forEach(function (name) { root.classList.add(name); });
-      if (!from && i === lean) root.classList.remove('credited');
-      if (phrases ? holdsAll() : holds()) break;
-    }
-    if (!from && level >= lean) root.classList.toggle('credited', credit);
-    if (root.classList.contains('credited') && !(phrases ? holdsAll() : holds())) root.classList.remove('credited');
-    void root.offsetWidth;
-    root.classList.remove('measuring');
-    tint();
-  }
+  // The top of the screen: the starred phrase's seat in its bar, and the colour of the browser's own bar.
+  function lay() { seat(); tint(); }
   // The browser's own bar takes the colour of whatever is at the top of the page: the starred
-  // phrase's bar where it runs across the top, the page itself where it does not.
+  // phrase's bar where it shows, the page itself on a first visit and among the choices.
   function tint() {
     var bar = ours.parentNode, at = bar.getBoundingClientRect();
     var top = bar.offsetParent !== null && at.top < 1 && at.left < 1 && at.height > 0;
@@ -470,10 +432,8 @@
     var scheme = window.matchMedia('(prefers-color-scheme: dark)');
     if (scheme.addEventListener) scheme.addEventListener('change', tint);
   }
-  // In its bar on a phone the starred phrase has two lines to itself. It is set as large as fits
-  // them, and a phrase of one line leaves the other to its meaning. This is settled before a
-  // layout is tried: the bar then has its one height at every level, and the size of the type in
-  // it does not depend on the level, so the two cannot unsettle each other.
+  // In its bar the starred phrase has two lines to itself. It is set as large as fits them, and
+  // a phrase of one line leaves the other to its meaning.
   function seat() {
     var box = ours.parentNode, li = ours.firstElementChild;
     box.classList.remove('small', 'two', 'tall');
@@ -487,7 +447,7 @@
   var waiting = 0;
   window.addEventListener('resize', function () {
     cancelAnimationFrame(waiting);
-    waiting = requestAnimationFrame(function () { fit(); });
+    waiting = requestAnimationFrame(lay);
   });
 
   // The words that depend on the choices: who is speaking, and the labels.
@@ -497,7 +457,7 @@
     all('[data-slow]').forEach(function (b) { b.setAttribute('aria-label', t('slower')); b.title = t('slower'); });
     $('view').setAttribute('aria-label', t('view'));
     $('practice').setAttribute('aria-label', t('practice'));
-    nav.setAttribute('aria-label', t('groups'));
+    $('nav').setAttribute('aria-label', t('groups'));
     document.title = P[root.dataset.ui].title;
     all('li[data-id]').forEach(label);
     countDue();
@@ -556,8 +516,9 @@
   });
 
   $('change').addEventListener('click', function () {
+    // (The list came in from its side if Back brought it; coming back from the choices it just shows.)
+    root.dataset.move = '';
     go({ editing: true });
-    fit();
     $('ui').focus(still());
   });
   $('done').addEventListener('click', function () {
@@ -653,10 +614,9 @@
     // The phrase the couple chose as theirs comes first.
     queue.sort(function (a, b) { return (b.key === ourKey) - (a.key === ourKey); });
     run = { queue: queue, total: queue.length, missed: {}, heard: {}, face: 'ask', lang: root.dataset.learn };
-    draw(true);
+    draw();
   }
-  // Within one run of cards the layout only ever gets tighter, so it does not jump about.
-  function draw(fresh) {
+  function draw() {
     var card = run.queue[0], answer = answering(), row = $('p-row');
     stop();
     $('p-play').hidden = !card;
@@ -674,7 +634,7 @@
       $('p-ask').hidden = $('p-show').hidden = $('p-hear').hidden = answer;
       $('p-again').hidden = $('p-good').hidden = !answer;
     }
-    fit(fresh ? 0 : level);
+    lay();
   }
   $('p-hear').addEventListener('click', function () {
     if (!asking()) return;
@@ -720,20 +680,18 @@
   all('button[data-view]').forEach(function (b) {
     b.addEventListener('click', function () {
       stop();
-      // Where the menu and a group do not fit together, Phrases opens on the menu. The step
-      // that opening the group added to the history goes too, so back is never a dead press.
-      if (screen.open) unstep();
-      go({ view: b.dataset.view, open: false });
-      if (screen.view === 'practice') deal(); else fit();
+      // Phrases opens on the list of groups, as a tab in an app goes back to its first screen.
+      // The step that opening a group added to the history goes too, so back is never a dead press.
+      if (screen.group) unstep();
+      root.dataset.move = '';
+      go({ view: b.dataset.view, group: null });
+      if (screen.view === 'practice') deal();
     });
   });
 
   set('me', store.get('me'));
   set('you', store.get('you'));
-  // A star on a phrase that was replaced moves to the phrase that took its place.
-  var starred = store.get('ours'), replaced = {{replaced}};
-  if (replaced[starred]) starred = replaced[starred];
-  setOurs(starred, true);
+  setOurs(ourKey, true);
   if (ourKey !== store.get('ours')) store.set('ours', ourKey);
   speak();
 

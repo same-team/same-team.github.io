@@ -58,7 +58,7 @@ function expect(what, ok, got) {
 
   console.log('With the server gone');
   await page.reload({ waitUntil: 'load' }).catch(() => {});
-  let s = await page.evaluate(() => ({ groups: document.querySelectorAll('#nav button').length, chosen: document.documentElement.classList.contains('chosen') }));
+  let s = await page.evaluate(() => ({ groups: document.querySelectorAll('#nav a').length, chosen: document.documentElement.classList.contains('chosen') }));
   expect('the page opens', s.groups > 0 && s.chosen, s);
   s = await page.evaluate(async list => {
     const missing = [];
@@ -71,7 +71,7 @@ function expect(what, ok, got) {
     return { status: r.status, range: r.headers.get('Content-Range'), bytes: (await r.arrayBuffer()).byteLength };
   }, clips[0]);
   expect('part of a clip is given as a part, as a phone asks for it', s.status === 206 && /^bytes 100-299\/\d+$/.test(s.range) && s.bytes === 200, s);
-  await page.evaluate(() => { document.querySelectorAll('#nav button')[1].click(); document.querySelector('.group.on li .play').click(); });
+  await page.evaluate(() => { document.querySelector('#nav a[href="#sorry"]').click(); document.querySelector('.group.on li .play').click(); });
   await sleep(900);
   s = await page.evaluate(() => ({ playing: document.querySelectorAll('.play.playing').length, toast: !document.querySelector('#toast').hidden, lit: document.querySelectorAll('.ch.said').length }));
   expect('a phrase plays, and its words light', s.playing === 1 && !s.toast && s.lit > 0, s);

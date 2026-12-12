@@ -18,21 +18,19 @@ const out = path.join(ROOT, 'docs', 'images');
     await page.done();
     console.log('wrote docs/images/' + name + '.png');
   };
-  const play = async (page, row, ms) => { await page.click(`.group.on li:nth-child(${row}) .play`); await sleep(ms); };
+  // A group is opened by a press on its name, and one of its pads is pressed.
+  const bring = async (page, id) => { await page.evaluate(id => document.querySelector(`#nav a[href="#${id}"]`).click(), id); await sleep(500); };
+  const play = async (page, id, pad, ms) => { await page.click(`#${id} li:nth-child(${pad}) .ph.tgt`); await sleep(ms); };
 
-  for (const dark of [false, true]) {
-    await shoot('page-' + (dark ? 'dark' : 'light'), { w: 1280, h: 760, dpr: 2, dark, ls: { ...pair, group: 'sorry' } }, page => play(page, 2, 1500));
-  }
-  await shoot('phone-menu', { w: 390, h: 780, dpr: 2, ls: pair }, () => sleep(200));
+  await shoot('phone-groups', { w: 390, h: 780, dpr: 2, ls: pair }, () => sleep(200));
   await shoot('phone-group', { w: 390, h: 780, dpr: 2, ls: pair }, async page => {
-    await page.evaluate(() => document.querySelectorAll('#nav button')[4].click());
-    await play(page, 3, 900);
+    await bring(page, 'stop');
+    await play(page, 'stop', 2, 1100);
   });
   await shoot('phone-practice', { w: 390, h: 780, dpr: 2, ls: pair }, async page => {
-    await page.evaluate(() => { document.querySelector('[data-view=practice]').click(); document.querySelector('#p-show').click(); });
+    await page.evaluate(() => { document.querySelector('button[data-view=practice]').click(); document.querySelector('#p-show').click(); });
     await sleep(700);
   });
-
   // The picture a link to the site shows when it is shared, and the icon a phone uses for a bookmark.
   const rings = size => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="${size}" height="${size}"><circle cx="12.5" cy="16" r="7" fill="none" stroke="#96462a" stroke-width="2.6"/><circle cx="19.5" cy="16" r="7" fill="none" stroke="#96462a" stroke-width="2.6"/></svg>`;
   const draw = async (file, w, h, html) => {

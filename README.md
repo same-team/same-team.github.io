@@ -6,10 +6,11 @@ Words for making peace, for couples who speak different languages.
 
 [![Check](https://github.com/same-team/same-team.github.io/actions/workflows/check.yml/badge.svg)](https://github.com/same-team/same-team.github.io/actions/workflows/check.yml) [![License: CC BY 4.0](https://img.shields.io/badge/license-CC%20BY%204.0-96462a.svg)](LICENSE)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/page-dark.png">
-  <img src="docs/images/page-light.png" alt="The Same Team page on a wide screen. A menu of ten groups sits beside the group “Sorry”, which shows three Ukrainian phrases, each with a transliteration, its English meaning and a play button. The second phrase is playing, and its first words have changed colour.">
-</picture>
+<p align="center">
+  <img src="docs/images/phone-groups.png" width="250" alt="On a phone: the couple’s starred phrase across the top, then the ten groups as a grid of pads, each named in both languages. The three steps for coming back together sit under their own name.">
+  <img src="docs/images/phone-group.png" width="250" alt="On a phone: the group “Let’s pause”, with a Back button, its name set large, one line on what it is for, and a pad for each of its three phrases. One pad is lit while its phrase plays, and the words said so far are brighter than the rest.">
+  <img src="docs/images/phone-practice.png" width="250" alt="On a phone: a practice card. The English meaning is small at the top and the Ukrainian phrase to say is large beneath it, with Again and Got it buttons.">
+</p>
 
 Same Team is a language tool: a short list of phrases for making peace that a couple agrees on ahead of time, so that when it is hard to think, both already know what to say. Each partner sees the phrases in the language they are learning, with the meaning in their own. It comes in Ukrainian and English, and works in both directions.
 
@@ -17,18 +18,12 @@ When people are flooded or stressed, recall drops, and many bilingual speakers f
 
 ## What is in it
 
-<p align="center">
-  <img src="docs/images/phone-menu.png" width="250" alt="On a phone: the couple’s starred phrase at the top, then the menu of groups, each named in both languages.">
-  <img src="docs/images/phone-group.png" width="250" alt="On a phone: the group “Let’s pause” with three phrases. One is playing, with its first words lit.">
-  <img src="docs/images/phone-practice.png" width="250" alt="On a phone: a practice card. The English meaning is small at the top and the Ukrainian phrase to say is large beneath it, with Again and Got it buttons.">
-</p>
-
-- **Phrases in ten groups.** Six kinds of repair, tender words for every day, and three steps for coming back together. [Read every phrase](PHRASES.md).
-- **Audio for every phrase**, with each word lighting up as it is said, and a slower pace when you want it.
+- **Ten groups.** Six kinds of repair, tender words for every day, and three steps for coming back together. The first screen is the ten of them and nothing else; a press on one opens it. [Read every phrase](PHRASES.md).
+- **Every phrase is a pad.** Press it and the phone says it, with each word lighting up as it is said, and a slower pace when you want it.
 - **The form that fits.** Ukrainian verbs change with the gender of the speaker or the listener. Say who is speaking and to whom, and the page shows the right one.
 - **Our phrase.** Star one phrase as yours. It stays at the top, for the moment when nothing else will come.
 - **Practice.** See the meaning, say the phrase out loud, then check. New phrases come five at a time, and each comes back after a longer gap.
-- **One screen, and private.** Nothing scrolls and nothing leaves your browser. It also prints, and works without JavaScript.
+- **Made for a phone, and private.** It works like an app there, and is the same two screens on a computer with more room. Nothing leaves your browser. It also prints, and works without JavaScript.
 - **Works with no connection.** After the first visit the page and every clip are kept on the device. Add it to your home screen and it opens like an app.
 
 ## Use it

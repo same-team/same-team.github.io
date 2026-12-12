@@ -2,10 +2,14 @@
 // on changes colour at most: never the weight or size of type, and never where anything sits.
 //   - loading the page causes no layout shift
 //   - hover, press and focus on every control leave every box and every font as they were
-//   - switching something on (a group, the star, a phrase playing, a practice
-//     answer, an About page) moves nothing outside the part whose content it changes
+//   - switching something on (the star, a phrase playing, a practice answer, an About page)
+//     moves nothing outside the part whose content it changes; opening a group changes the
+//     screen between the bar and the tabs and moves neither of those
 // Usage: node still.js          SHOW=1 lists every moved element
-const { launch, open, sleep } = require('./lib');
+const lib = require('./lib'), { launch, sleep } = lib;
+// This check is about motion: it loads the page with its moving moments on, to see that none of
+// them runs when the page loads, and then switches them off itself to compare positions.
+const open = (browser, scene) => lib.open(browser, { ...scene, motion: true });
 
 const me = { ui: 'en', learn: 'uk', me: 'm', you: 'f' };
 let failures = 0;
@@ -59,13 +63,14 @@ async function ready(page) {
 const hold = page => page.evaluate(() => { window.__held = window.__snap(); });
 const diff = (page, except) => page.evaluate(e => window.__diff(e), except || null);
 
-// Hover, press and focus on every visible control.
+// Hover, press and focus on every control in view.
 async function touch(page, name) {
   await ready(page);
   await page.mouse.move(1, 1);
   await sleep(250);
   const spots = await page.evaluate(() => [...document.querySelectorAll('button, a, select, li[data-id] .ph.tgt')]
     .filter(el => { const r = el.getBoundingClientRect(); return r.width && r.height && !el.disabled && (!document.querySelector('dialog[open]') || el.closest('dialog')); })
+    .filter(el => { const r = el.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!hit && el.contains(hit); })
     .map((el, i) => { el.dataset.spot = i; const r = el.getBoundingClientRect(); return { i, x: r.left + r.width / 2, y: r.top + r.height / 2, what: (el.id ? '#' + el.id : el.className || el.tagName) }; }));
   const moved = [];
   for (const spot of spots) {
@@ -115,43 +120,39 @@ const shifts = page => page.evaluate(() => new Promise(done => {
     await flip(page, 'nor does choosing who is listening', () => document.querySelector('[data-set=you][data-value=m]').click(), '.seg');
     await page.done();
 
-    page = await open(browser, { w, h, ls: { ...me, group: 'calm', ours: 'same-team', practice: JSON.stringify({ 'uk:thank-you': [1, 1, 1] }) } });
+    page = await open(browser, { w, h, ls: { ...me, ours: 'same-team', practice: JSON.stringify({ 'uk:thank-you': [1, 1, 1] }) } });
     const fading = () => page.evaluate(() => document.getAnimations().map(a => (a.transitionProperty || a.animationName) + ' on ' + (a.effect.target.id || a.effect.target.className || a.effect.target.tagName)));
     expect('a return visit loads with nothing fading: the page is drawn once', await fading());
     expect('and without a shift', await shifts(page));
     await page.evaluate(() => new Promise(r => { window.dispatchEvent(new Event('resize')); requestAnimationFrame(() => requestAnimationFrame(r)); }));
-    expect('fitting the window again fades nothing either', await fading());
-    await touch(page, 'the menu');
-    if (w > 1000) {
-      await flip(page, 'opening another group moves nothing but the group', () => document.querySelectorAll('#nav button')[3].click(), '.kit');
-    } else {
-      await page.evaluate(() => document.querySelectorAll('#nav button')[3].click());
-      await touch(page, 'a group');
-    }
+    expect('laying the window out again fades nothing either', await fading());
+    await touch(page, 'the list of groups');
+    await flip(page, 'opening a group moves neither the bar nor the tabs', () => document.querySelector('#nav a[href="#calm"]').click(), 'main');
+    await touch(page, 'a group');
     await flip(page, 'a phrase playing moves nothing', () => document.querySelector('.group.on li .play').click());
-    await flip(page, 'nor does choosing slower, or going back', () => [...document.querySelectorAll('.kit [data-slow]')].find(b => b.offsetParent).click());
-    await flip(page, 'slower, off', () => [...document.querySelectorAll('.kit [data-slow]')].find(b => b.offsetParent).click());
+    await flip(page, 'nor does choosing slower', () => document.querySelector('.group.on [data-slow]').click());
+    await flip(page, 'slower, off', () => document.querySelector('.group.on [data-slow]').click());
     await page.evaluate(() => document.querySelector('.group.on li .play').click());
-    await flip(page, 'starring a phrase moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours');
-    await flip(page, 'taking the star off moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours');
-    if (w < 1000) await page.evaluate(() => document.querySelector('#back').click());
-    await flip(page, 'going to Practice leaves the controls where they were', () => document.querySelector('button[data-view=practice]').click(), '.body, .ours, header, .as');
+    await flip(page, 'starring a phrase moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours ul, .ours .none');
+    await flip(page, 'taking the star off moves nothing in the group', () => document.querySelector('.group.on li:nth-child(2) .pin').click(), '.ours ul, .ours .none');
+    await flip(page, 'Back moves neither the bar nor the tabs', () => document.querySelector('.group.on .back').click(), 'main');
+    await flip(page, 'going to Practice leaves the bar and the tabs where they were', () => document.querySelector('button[data-view=practice]').click(), 'main');
     await touch(page, 'a practice card');
     await flip(page, 'showing the answer leaves the card and its buttons where they were', () => document.querySelector('#p-show').click(), '#p-row, #p-ask, .acts > *');
     await touch(page, 'a practice answer');
     await flip(page, 'the next card leaves the card and its buttons where they were', () => document.querySelector('#p-good').click(), '.card > *, .acts > *, .prog');
-    await flip(page, 'back to Phrases leaves the controls where they were', () => document.querySelector('button[data-view=list]').click(), '.body, .ours, header, .as');
+    await flip(page, 'back to Phrases leaves the bar and the tabs where they were', () => document.querySelector('button[data-view=list]').click(), 'main');
     await page.evaluate(() => document.querySelector('#change').click());
     await touch(page, 'choosing again');
     await page.evaluate(() => document.querySelector('#done').click());
     await page.evaluate(() => document.querySelector('#about-open').click());
     await touch(page, 'About');
-    if (w < 1000) for (let i = 1; i < 9; i++) await flip(page, 'About, page ' + (i + 1) + ': the buttons stay put', () => document.querySelector('#about-next').click(), '.pages');
+    for (let i = 1; i < 9; i++) await flip(page, 'About, page ' + (i + 1) + ': the buttons stay put', () => document.querySelector('#about-next').click(), '.pages');
     await page.done();
 
     page = await open(browser, { w, h, ls: me });
     await page.evaluate(() => { document.querySelector('button[data-view=practice]').click(); document.querySelector('#p-show').click(); });
-    await flip(page, 'the count of phrases waiting appears without moving the label beside it', () => document.querySelector('#p-good').click(), '.body, #due');
+    await flip(page, 'the count of phrases waiting appears without moving the label beside it', () => document.querySelector('#p-good').click(), 'main, #due');
     await page.done();
   }
   page = await open(browser, { w: 390, h: 844, file: 'review.html', ls: { 'review-lang': 'uk' } });

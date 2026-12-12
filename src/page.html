@@ -31,9 +31,14 @@
 {{style}}</style>
 </head>
 <body>
+<section class="ours empty">
+  <h2>{{x:our_phrase}}</h2>
+  <p class="none">{{t:ui.none_yet}}</p>
+  <ul id="ours"></ul>
+</section>
+
 <main>
-  <div class="side">
-  <header>
+  <header id="top">
     <h1>{{x:title}}</h1>
     <p class="sub">{{x:title}}</p>
   </header>
@@ -66,56 +71,45 @@
     <p class="foot"><span class="hint">{{t:ui.hint}}</span><button type="button" class="btn main" id="done" disabled><span class="first">{{t:ui.start}}</span><span class="later">{{t:ui.done}}</span></button></p>
   </fieldset>
   <p class="fine"><small class="credit">{{t:ui.credit}}</small><small class="credit">{{t:ui.draft}} <a href="review.html">{{t:ui.help_check}}</a></small></p>
-  <div class="view seg" role="group" id="view">
-    <button type="button" data-view="list" aria-pressed="true">{{t:ui.phrases}}</button>
-    <button type="button" data-view="practice" aria-pressed="false">{{t:ui.practice}}<span class="due" id="due" hidden></span></button>
-  </div>
 
-  <section class="ours empty">
-    <h2>{{x:our_phrase}}</h2>
-    <p class="none">{{t:ui.none_yet}}</p>
-    <ul id="ours"></ul>
-  </section>
+  <nav class="nav" id="nav">
+{{nav}}
+  </nav>
 
   <p class="as"><span id="as"></span><button type="button" id="change">{{t:ui.change}}</button></p>
-
   <p class="tools"><span class="by">{{t:ui.credit}} </span><button type="button" id="about-open">{{t:ui.about}}</button></p>
-  </div>
-
-  <div class="body">
-  <nav class="nav" id="nav"></nav>
 
   <div class="kit">
-    <button type="button" class="chip" id="slow" data-slow aria-pressed="false">0.75×</button>
-    <button type="button" class="back" id="back">{{t:ui.all_groups}}</button>
 {{kit}}
   </div>
 
   <section class="practice" id="practice">
-    <div>
-      <div id="p-play">
-        <p class="prog"><span id="p-count"></span><span id="p-group"></span><span class="bar"><i id="p-bar"></i></span><button type="button" class="chip" data-slow aria-pressed="false">0.75×</button></p>
-        <div class="card" aria-live="polite">
-          <p class="p-prompt" id="p-prompt"></p>
-          <p class="p-ask" id="p-ask">{{t:ui.say_it}}</p>
-          <ul id="p-row"></ul>
-        </div>
-        <div class="acts">
-          <button type="button" class="btn" id="p-hear">{{t:ui.hear_first}}</button>
-          <button type="button" class="btn main" id="p-show">{{t:ui.show_answer}}</button>
-          <button type="button" class="btn" id="p-again" hidden>{{t:ui.again}}</button>
-          <button type="button" class="btn main" id="p-good" hidden>{{t:ui.got_it}}</button>
-        </div>
+    <div id="p-play">
+      <p class="prog"><span id="p-count"></span><span id="p-group"></span><span class="bar"><i id="p-bar"></i></span><button type="button" class="chip" data-slow aria-pressed="false">0.75×</button></p>
+      <div class="card" aria-live="polite">
+        <p class="p-prompt" id="p-prompt"></p>
+        <p class="p-ask" id="p-ask">{{t:ui.say_it}}</p>
+        <ul id="p-row"></ul>
       </div>
-      <div class="p-done" id="p-done" hidden>
-        <p>{{t:ui.all_done}}</p>
-        <button type="button" class="btn main" id="p-more" hidden>{{t:ui.more_new}}</button>
-        <button type="button" class="btn" id="p-all">{{t:ui.practice_all}}</button>
+      <div class="acts">
+        <button type="button" class="btn" id="p-hear">{{t:ui.hear_first}}</button>
+        <button type="button" class="btn main" id="p-show">{{t:ui.show_answer}}</button>
+        <button type="button" class="btn" id="p-again" hidden>{{t:ui.again}}</button>
+        <button type="button" class="btn main" id="p-good" hidden>{{t:ui.got_it}}</button>
       </div>
     </div>
+    <div class="p-done" id="p-done" hidden>
+      <p>{{t:ui.all_done}}</p>
+      <button type="button" class="btn main" id="p-more" hidden>{{t:ui.more_new}}</button>
+      <button type="button" class="btn" id="p-all">{{t:ui.practice_all}}</button>
+    </div>
   </section>
-  </div>
 </main>
+
+<div class="view seg" role="group" id="view">
+  <button type="button" data-view="list" aria-pressed="true">{{t:ui.phrases}}</button>
+  <button type="button" data-view="practice" aria-pressed="false">{{t:ui.practice}}<span class="due" id="due" hidden></span></button>
+</div>
 <p class="toast" id="toast" role="status" hidden></p>
 
 <dialog class="about" id="about" aria-labelledby="about-title">

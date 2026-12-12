@@ -8,40 +8,78 @@ function expect(what, ok, got) {
   if (!ok) failures++;
   console.log((ok ? '  ok   ' : '  FAIL ') + what + (ok || got === undefined ? '' : '  (got ' + JSON.stringify(got) + ')'));
 }
+// Which screen shows: a group (and which), or the list; the address; and which of the two views.
 const state = page => page.evaluate(() => ({
   in: document.documentElement.classList.contains('in'),
   group: (document.querySelector('.group.on') || {}).id,
+  list: !!document.querySelector('#nav').offsetParent,
   hash: location.hash,
+  view: document.documentElement.dataset.view,
 }));
+const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).click(), sel);
 
 (async () => {
   let browser = await launch(), page, s;
 
   console.log('A phone: the back gesture leaves a group, not the page');
   page = await open(browser, { w: 390, h: 844, ls: me });
-  await page.evaluate(() => document.querySelectorAll('#nav button')[1].click());
+  await press(page, '#nav a[href="#sorry"]');
   s = await state(page);
-  expect('opening a group shows it and gives it an address', s.in && s.group === 'sorry' && s.hash === '#sorry', s);
+  expect('a press on a group\'s name opens it and gives it an address', s.in && s.group === 'sorry' && !s.list && s.hash === '#sorry', s);
   await page.goBack(); await sleep(100); s = await state(page);
-  expect('going back returns to the menu on the same page', !s.in && /index\.html/.test(page.url()), s);
+  expect('going back returns to the list on the same page', !s.in && s.list && /index\.html/.test(page.url()), s);
   await page.goForward(); await sleep(100); s = await state(page);
   expect('going forward opens the group again', s.in && s.group === 'sorry', s);
-  await page.evaluate(() => document.querySelector('#back').click()); await sleep(100); s = await state(page);
-  expect('"All groups" returns to the menu', !s.in, s);
-  await page.evaluate(() => document.querySelector('#atone').button.click());
-  await page.evaluate(() => document.querySelector('.group.on [data-go]').click());
+  await press(page, '.group.on .back'); await sleep(100); s = await state(page);
+  expect('"All groups" returns to the list', !s.in && s.list && s.hash === '', s);
+  s = await page.evaluate(() => history.state);
+  expect('and the step the group added is gone: back from the list leaves the kit, and never opens the group again', !s, s);
+  await page.done();
+  page = await open(browser, { w: 390, h: 844, ls: me });
+  await press(page, '#nav a[href="#atone"]');
+  await press(page, '.group.on [data-go]');
+  s = await state(page);
+  expect('"Next" opens the next step', s.in && s.group === 'attune' && s.hash === '#attune', s);
   await page.goBack(); await sleep(100); await page.goForward(); await sleep(100); s = await state(page);
   expect('after "Next", back and forward return to the step that was open', s.in && s.group === 'attune', s);
-  const before = await page.evaluate(() => history.length);
-  await page.evaluate(() => document.querySelector('[data-view=practice]').click()); await sleep(100);
+  await press(page, 'button[data-view=practice]'); await sleep(100);
   s = await page.evaluate(() => ({ state: history.state, view: document.documentElement.dataset.view }));
   expect('going to Practice from a group leaves no dead step behind', s.view === 'practice' && !(s.state && s.state.group), s);
   await page.done();
   page = await open(browser, { w: 390, h: 844, ls: me });
-  await page.goto(page.url().split('#')[0] + '#attach'); await page.reload(); s = await state(page);
-  expect('on a phone, a link to #attach opens that group', s.in && s.group === 'attach', s);
-  await page.evaluate(() => document.querySelector('#back').click()); await sleep(100); s = await state(page);
-  expect('and "All groups" still leads to the menu', !s.in, s);
+  await press(page, '#nav a[href="#calm"]');
+  await press(page, 'button[data-view=list]'); await sleep(100); s = await state(page);
+  expect('a press on Phrases, from a group, returns to the list', !s.in && s.list && s.hash === '', s);
+  await press(page, '#nav a[href="#calm"]'); s = await state(page);
+  expect('and the same group can be opened again', s.in && s.group === 'calm', s);
+  await page.keyboard.press('Escape'); await sleep(100); s = await state(page);
+  expect('the Escape key goes back to the list, and takes the group\'s step with it', !s.in && s.list && s.hash === '' && !(await page.evaluate(() => history.state)), s);
+  await press(page, '#nav a[href="#calm"]');
+  await press(page, '.group.on .back'); await sleep(100);
+  await press(page, '#change'); await press(page, '#done'); s = await state(page);
+  expect('"Change" and "Done" come back to the list', !s.in && s.list, s);
+  expect('no script errors', !page.errors.length, page.errors);
+  await page.done();
+  for (const [w, h] of [[390, 844], [1440, 900]]) {
+    page = await open(browser, { w, h, ls: me });
+    await page.goto(page.url().split('#')[0] + '#attach'); await page.reload(); s = await state(page);
+    expect(`at ${w}x${h}, a link to #attach opens that group`, s.in && s.group === 'attach', s);
+    await press(page, '.group.on .back'); await sleep(100); s = await state(page);
+    expect('and "All groups" still leads to the list', !s.in && s.list, s);
+    await page.done();
+  }
+
+  console.log('Practice and the browser\'s history');
+  page = await open(browser, { w: 390, h: 844, ls: me });
+  await press(page, '#nav a[href="#sorry"]');
+  await press(page, 'button[data-view=practice]'); await sleep(100);
+  await page.goForward(); await sleep(100);
+  s = await page.evaluate(() => ({ view: document.documentElement.dataset.view, in: document.documentElement.classList.contains('in'), group: (document.querySelector('.group.on') || {}).id, pressed: document.querySelector('button[data-view=list]').getAttribute('aria-pressed') }));
+  expect('going forward to a group from Practice shows the phrases again', s.view === 'list' && s.in && s.group === 'sorry' && s.pressed === 'true', s);
+  await page.evaluate(() => { location.hash = 'attune'; }); await sleep(100); s = await state(page);
+  expect('an address typed for another group opens that group', s.in && s.group === 'attune', s);
+  await press(page, '.group.on .back'); await sleep(100); s = await state(page);
+  expect('and on the list the address names no group', !s.in && s.hash === '', s);
   await page.done();
 
   console.log('A first visit: choose, press the button, and arrive at the phrases');
@@ -59,12 +97,21 @@ const state = page => page.evaluate(() => ({
   expect('choosing moves nothing until the button is pressed', s.stillChoosing, s);
   expect('the button opens the phrases', s.arrived, s);
   await page.done();
-  for (const [w, h] of [[360, 640], [390, 844], [1440, 900]]) for (const ui of kit.languages) {
-    page = await open(browser, { w, h, ls: { ui, learn: kit.languages.find(c => c !== ui) } });
-    s = await page.evaluate(() => { const m = document.querySelector('main'); return m.scrollHeight - m.clientHeight; });
-    expect(`the first screen fits at ${w}x${h} in ${ui}`, s <= 1, s);
+  // The small print under the button may run below the fold on a small phone; the button may not.
+  // (Again with wider letters, as on a system whose fonts run wider than this one's: not on CI, which is one.)
+  for (const wide of process.env.CI ? [false] : [false, true]) for (const [w, h] of [[375, 553], [360, 640], [390, 844], [1440, 900]]) for (const ui of kit.languages) {
+    page = await open(browser, { w, h, wide, ls: { ui, learn: kit.languages.find(c => c !== ui) } });
+    s = await page.evaluate(() => ({ below: Math.round(document.querySelector('#done').getBoundingClientRect().bottom - innerHeight), scrolled: document.querySelector('main').scrollTop, over: document.querySelector('main').scrollHeight - document.querySelector('main').clientHeight }));
+    expect(`on a first visit the button is in view without scrolling at ${w}x${h} in ${ui}${wide ? ' (wider letters)' : ''}`, s.below <= 0 && !s.scrolled, s);
+    if (h >= 844) expect(`and the whole first screen fits at ${w}x${h} in ${ui}${wide ? ' (wider letters)' : ''}`, s.over <= 1, s);
     await page.done();
   }
+  page = await open(browser, { w: 390, h: 844 });
+  await page.goto(page.url().split('#')[0] + '#calm'); await page.reload();
+  await page.evaluate(() => { document.querySelector('[data-set=me][data-value=f]').click(); document.querySelector('[data-set=you][data-value=m]').click(); document.querySelector('#done').click(); });
+  await sleep(100); s = await state(page);
+  expect('a first visit that came by a link to a group arrives at that group', s.in && s.group === 'calm', s);
+  await page.done();
   page = await open(browser, { w: 390, h: 844, ls: { me: 'f', you: 'm' } });
   s = await page.evaluate(() => document.documentElement.classList.contains('chosen'));
   expect('a return visit goes straight to the phrases', s);
@@ -74,19 +121,6 @@ const state = page => page.evaluate(() => ({
   await page.reload();
   s = await page.evaluate(() => document.documentElement.classList.contains('chosen'));
   expect('choosing without pressing the button, then reloading, is still a first visit', !s);
-  await page.done();
-
-  console.log('Practice and the browser\'s history');
-  page = await open(browser, { w: 390, h: 844, ls: me });
-  await page.evaluate(() => document.querySelectorAll('#nav button')[1].click());
-  await page.evaluate(() => document.querySelector('[data-view=practice]').click()); await sleep(100);
-  await page.goForward(); await sleep(100);
-  s = await page.evaluate(() => ({ view: document.documentElement.dataset.view, in: document.documentElement.classList.contains('in'), group: (document.querySelector('.group.on') || {}).id, pressed: document.querySelector('button[data-view=list]').getAttribute('aria-pressed') }));
-  expect('going forward to a group from Practice shows the phrases again', s.view === 'list' && s.in && s.group === 'sorry' && s.pressed === 'true', s);
-  await page.evaluate(() => { location.hash = 'attune'; }); await sleep(100); s = await state(page);
-  expect('an address typed for another group opens that group', s.in && s.group === 'attune', s);
-  await page.evaluate(() => document.querySelector('#back').click()); await sleep(100); s = await state(page);
-  expect('and on the menu the address names no group', !s.in && s.hash === '', s);
   await page.done();
 
   console.log('Practice keeps its place');
@@ -117,28 +151,22 @@ const state = page => page.evaluate(() => ({
   await page.done();
 
   console.log('The browser\'s own bar takes the colour of the top of the page');
-  for (const [name, o, want] of [['a phone, once in: the starred phrase\'s bar', { w: 390, h: 844, ls: me }, '--panel'], ['a phone, first visit: the page', { w: 390, h: 844 }, '--bg'], ['a wide screen: the page', { w: 1440, h: 900, ls: me }, '--bg'], ['a phone in the dark: the bar', { w: 390, h: 844, ls: me, dark: true }, '--panel']]) {
+  for (const [name, o, want] of [['a phone, once in: the starred phrase\'s bar', { w: 390, h: 844, ls: me }, '--panel'], ['a phone, first visit: the page', { w: 390, h: 844 }, '--bg'], ['a wide screen: the bar there too', { w: 1440, h: 900, ls: me }, '--panel'], ['a phone in the dark: the bar', { w: 390, h: 844, ls: me, dark: true }, '--panel']]) {
     page = await open(browser, o);
     s = await page.evaluate(want => { const m = [...document.querySelectorAll('meta[name="theme-color"]')].find(m => matchMedia(m.media).matches); return [m.content, getComputedStyle(document.documentElement).getPropertyValue(want).trim()]; }, want);
     expect(name, s[0] === s[1] && /^#/.test(s[0]), s);
     await page.done();
   }
 
-  console.log('An address opens its group');
-  page = await open(browser, { w: 1440, h: 900, ls: me });
-  await page.goto(page.url().split('#')[0] + '#attune'); await page.reload(); s = await state(page);
-  expect('#attune opens Attune', s.group === 'attune', s);
-  await page.done();
-
   console.log('Practice: new phrases five at a time, the starred one among the first');
   page = await open(browser, { w: 390, h: 844, ls: { ...me, ours: 'same-team' } });
   s = await page.evaluate(() => {
     const q = sel => document.querySelector(sel), out = {};
     const run = () => { const seen = []; while (!q('#p-play').hidden) { seen.push(q('#p-row li') ? '' : q('#p-prompt').textContent); q('#p-show').click(); q('#p-good').click(); } return seen; };
-    q('[data-view=practice]').click();
+    q('button[data-view=practice]').click();
     out.first = run();
     out.offersMore = !q('#p-more').hidden;
-    q('[data-view=list]').click(); q('[data-view=practice]').click();
+    q('button[data-view=list]').click(); q('button[data-view=practice]').click();
     out.sameDay = q('#p-play').hidden;
     q('#p-more').click(); out.more = run().length;
     out.saved = Object.keys(JSON.parse(localStorage.getItem('practice'))).length;
@@ -197,23 +225,26 @@ const state = page => page.evaluate(() => ({
 
   console.log('Playing a phrase lights its letters, and puts the text back afterwards (muted)');
   browser = await launch({ playback: true });
-  page = await open(browser, { w: 1440, h: 900, ls: { ...me, group: 'attune' } });
-  const lit = () => page.evaluate(() => { const p = [...document.querySelectorAll('.group.on li:nth-child(2) .ph.tgt')].find(e => getComputedStyle(e).display !== 'none'); return [p.querySelectorAll('.ch.said').length, p.querySelectorAll('.ch').length, p.textContent.length]; });
-  await page.click('.group.on li:nth-child(2) .ph.tgt');
+  page = await open(browser, { w: 1440, h: 900, ls: me });
+  await page.evaluate(() => document.querySelector('#nav a[href="#attune"]').click()); await sleep(400);
+  const lit = () => page.evaluate(() => { const p = [...document.querySelectorAll('#attune li:nth-child(2) .ph.tgt')].find(e => getComputedStyle(e).display !== 'none'); return [p.querySelectorAll('.ch.said').length, p.querySelectorAll('.ch').length, p.textContent.length]; });
+  await page.click('#attune li:nth-child(2) .ph.tgt');
   let most = 0, whole = 0;
-  let latin = 0;
-  for (let i = 0; i < 16; i++) { await sleep(150); const [said, words] = await lit(); most = Math.max(most, said); whole = Math.max(whole, words); latin = Math.max(latin, await page.evaluate(() => document.querySelectorAll('.tr .ch').length)); }
+  let latin = 0, litPad = false;
+  for (let i = 0; i < 16; i++) { await sleep(150); const [said, words] = await lit(); most = Math.max(most, said); whole = Math.max(whole, words); latin = Math.max(latin, await page.evaluate(() => document.querySelectorAll('.tr .ch').length));
+    if (said && said < words) litPad = litPad || await page.evaluate(() => { const pad = document.querySelector('#attune li:nth-child(2)'), s = getComputedStyle(pad), r = getComputedStyle(document.documentElement); const probe = document.createElement('i'); probe.style.color = r.getPropertyValue('--act'); document.body.appendChild(probe); const act = getComputedStyle(probe).color; probe.remove(); return s.backgroundColor === act; }); }
   expect('pressing the phrase plays it, and every word is lit by the end', most === whole && whole > 1, [most, whole]);
+  expect('while it plays, its pad is lit', litPad, litPad);
   expect('only the phrase lights, not its transliteration', latin === 0, latin);
   s = await lit();
   expect('the text is whole again once it stops', s[1] === 0, s);
-  await page.click('.group.on li:nth-child(1) .play'); await sleep(500);
-  await page.click('.group.on li:nth-child(1) .play'); await sleep(300);
+  await page.click('#attune li:nth-child(1) .play'); await sleep(500);
+  await page.click('#attune li:nth-child(1) .play'); await sleep(300);
   s = await page.evaluate(() => document.querySelectorAll('.play.playing').length);
   expect('pressing a phrase that is playing starts it again', s === 1, s);
   await sleep(2500);
   s = await page.evaluate(async () => {
-    const b = document.querySelector('.group.on li:nth-child(3) .play');
+    const b = document.querySelector('#attune li:nth-child(3) .play');
     b.click(); b.click();
     await new Promise(r => setTimeout(r, 600));
     return { playing: document.querySelectorAll('.play.playing').length, toast: !document.querySelector('#toast').hidden };
@@ -221,22 +252,22 @@ const state = page => page.evaluate(() => ({
   expect('two presses before the clip starts still play it', s.playing === 1 && !s.toast, s);
   await sleep(2500);
   s = await page.evaluate(async () => {
-    const row = document.querySelector('.group.on li:nth-child(2)'), rates = [];
+    const row = document.querySelector('#attune li:nth-child(2)'), rates = [];
     const real = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () { rates.push(this.playbackRate); return real.call(this); };
-    document.querySelector('.group.on [data-slow]').click();
+    document.querySelector('#attune [data-slow]').click();
     row.querySelector('.play').click(); await new Promise(r => setTimeout(r, 300));
     const pressed = [...document.querySelectorAll('[data-slow]')].every(b => b.getAttribute('aria-pressed') === 'true');
-    document.querySelector('.group.on [data-slow]').click();
+    document.querySelector('#attune [data-slow]').click();
     row.querySelector('.play').click(); await new Promise(r => setTimeout(r, 300));
     HTMLMediaElement.prototype.play = real;
     return { rates, pressed, first: row.firstElementChild.className, saved: localStorage.getItem('slow') };
   });
-  expect('play leads the row, and Slower says every phrase at three quarters of the pace until it is switched off', /^play\b/.test(s.first) && s.pressed && s.rates.join() === '0.75,1' && !s.saved, s);
+  expect('play leads the pad, and Slower says every phrase at three quarters of the pace until it is switched off', /^play\b/.test(s.first) && s.pressed && s.rates.join() === '0.75,1' && !s.saved, s);
   await sleep(2500);
   s = await page.evaluate(async () => {
-    document.querySelector('.group.on li:nth-child(1) .ph.tgt').dataset.clip = 'no-such-clip';
-    document.querySelector('.group.on li:nth-child(1) .play').click();
+    document.querySelector('#attune li:nth-child(1) .ph.tgt').dataset.clip = 'no-such-clip';
+    document.querySelector('#attune li:nth-child(1) .play').click();
     await new Promise(r => setTimeout(r, 800));
     return { shown: !document.querySelector('#toast').hidden, playing: document.querySelectorAll('.play.playing').length };
   });

@@ -1,19 +1,16 @@
 // A phone under a finger. On every phone size, in both directions, on every screen:
 //   - nothing zooms on a double tap (every element asks the browser for taps and scrolling only)
-//   - every control is as large to press as a fingertip, none lies over another, and the
-//     buttons at the sides of a row can be pressed right up to the edge of the screen
-//   - a press anywhere on a phrase's row, or on the starred phrase's bar, plays it; a press on
-//     the star does not
+//   - every control is as large to press as a fingertip, and none lies over another
+//   - a phrase's pad is one thing to press, from its left edge to its star: a press anywhere on
+//     it, or on the starred phrase's bar, plays the phrase; a press on the star does not
 //   - a ring is drawn round the focused control after a key press, and never after a touch
 // A browser on a desk can check the rules the page sets. Only a phone shows how they feel.
 // Usage: node touch.js
 const { kit, launch, open, sleep } = require('./lib');
 
 const sizes = [[320, 568], [375, 553], [390, 664], [390, 844], [430, 932]];
-// A fingertip is about 44px. Where a layout has had to tighten to fit its screen, the menu's
-// and the choices' buttons give up a little height, never more than this; and the two links
-// at the foot of the screen are given 40, which is what the space round them allows.
-const FINGER = 44, TIGHT = 38, FOOT = 40;
+// A fingertip is about 44px.
+const FINGER = 44;
 const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(b => [a, b]));
 let failures = 0;
 function expect(what, ok, got) {
@@ -25,7 +22,9 @@ const feel = () => {
   const W = innerWidth, H = innerHeight;
   const shown = el => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden' && !el.disabled;
   const name = el => (el.id ? '#' + el.id : el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : el.tagName.toLowerCase());
-  const mine = (el, x, y) => { const hit = document.elementFromPoint(x, y); return !!hit && (hit === el || el.contains(hit)); };
+  // A pad's play mark is small, and the pad is what is pressed: everything on it but its star.
+  const pad = el => el.matches('.group li > .play') ? el.parentElement : null;
+  const mine = (el, x, y) => { const hit = document.elementFromPoint(x, y), whole = pad(el) || el; return !!hit && whole.contains(hit) && !(pad(el) && hit.closest('.pin')); };
   // While About is open it is the whole screen: what lies behind it cannot be pressed.
   const over = document.querySelector('dialog[open]');
   // A control partly scrolled out of its box (in a window too small for a screen) is not judged.
@@ -39,13 +38,21 @@ const feel = () => {
     return true;
   };
   const bar = document.querySelector('#view'), barTop = bar && bar.offsetParent !== null && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().top : H;
+  // (A pad is judged when the whole of it is in view, not only its mark.)
   const controls = [...(over || document).querySelectorAll('button, a[href], select')].filter(shown).filter(el => {
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.bottom > 0 && r.top < H && r.right > 0 && r.left < W && whole(el) && (el.closest('#view') || r.bottom <= barTop + 1);
+    const judged = pad(el) || el, r = judged.getBoundingClientRect();
+    return r.width > 0 && r.bottom > 0 && r.top < H && r.right > 0 && r.left < W && whole(judged) && (el.closest('#view') || r.bottom <= barTop + 1);
   });
   const small = [], covered = [], edge = [];
   for (const el of controls) {
     const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    // a pad answers across its whole width: just inside its left edge, and right up to its star
+    if (pad(el)) {
+      const whole = pad(el).getBoundingClientRect(), star = pad(el).querySelector('.pin').getBoundingClientRect(), y = whole.top + whole.height / 2;
+      if (!mine(el, whole.left + 2, y)) edge.push([name(el), 'left']);
+      if (!mine(el, star.left - 2, y)) edge.push([name(el), 'beside the star']);
+      if (!mine(el, whole.left + whole.width / 2, whole.bottom - 3)) edge.push([name(el), 'foot']);
+    }
     // how far from its middle a press still lands on it
     const reach = (dx, dy) => { let n = 0; for (let k = 1; k <= 30; k++) { if (mine(el, cx + dx * k, cy + dy * k)) n = k; else break; } return n; };
     const wide = reach(-1, 0) + reach(1, 0) + 1, tall = reach(0, -1) + reach(0, 1) + 1;
@@ -57,9 +64,6 @@ const feel = () => {
       if (x < 0 || y < 0 || x >= W || y >= H) continue;
       if (!mine(el, x, y)) { const hit = document.elementFromPoint(x, y); covered.push([name(el), hit ? name(hit) : 'nothing']); break; }
     }
-    // a button at the side of a phrase's row is pressable out to the screen's edge
-    if (el.matches('.group.on li .play') && !mine(el, 2, cy)) edge.push([name(el), 'left']);
-    if (el.matches('.group.on li .pin') && !mine(el, W - 2, cy)) edge.push([name(el), 'right']);
   }
   const zooms = [...document.querySelectorAll('body, body *')].filter(el => getComputedStyle(el).touchAction !== 'manipulation').map(name);
   return { small, covered, edge, zooms: [...new Set(zooms)].slice(0, 6), count: controls.length };
@@ -72,10 +76,10 @@ const feel = () => {
   for (const wide of process.env.CI ? [false] : [false, true]) for (const [w, h] of sizes) for (const [ui, learn] of pairs) {
     const ls = { ui, learn, me: 'm', you: 'f', ours: 'twenty-and-back' };
     const screens = [
-      ['the menu', []],
-      ['a group', [`document.querySelectorAll('#nav button')[4].click()`]],
-      ['the last group', [`[...document.querySelectorAll('#nav button')].pop().click()`]],
-      ['practice, answer showing', [`document.querySelector('[data-view=practice]').click()`, `document.querySelector('#p-show').click()`]],
+      ['the list of groups', []],
+      ['a group', [`document.querySelector('#nav a[href="#stop"]').click()`]],
+      ['a step with a way on to the next', [`document.querySelector('#nav a[href="#attune"]').click()`]],
+      ['practice, answer showing', [`document.querySelector('button[data-view=practice]').click()`, `document.querySelector('#p-show').click()`]],
       ['the choices', [`document.querySelector('#change').click()`]],
       ['About', [`document.querySelector('#about-open').click()`]],
     ];
@@ -84,40 +88,39 @@ const feel = () => {
       for (const act of acts) { await page.evaluate(act); await sleep(120); }
       await sleep(250);
       const s = await page.evaluate(feel), where = `${w}x${h} ${ui}>${learn}${wide ? ' (wider letters)' : ''}, ${screen}`;
-      const least = n => /^#(change|about-open)$/.test(n) ? FOOT : /^(button|\.odd|\.on)$/.test(n) ? TIGHT : FINGER;
-      const tooSmall = s.small.filter(([n, wide, tall]) => Math.min(wide, tall) < least(n) - 1);
+      const tooSmall = s.small.filter(([n, wide, tall]) => Math.min(wide, tall) < FINGER - 1);
       expect(`${where}: every control is large enough to press`, !tooSmall.length, tooSmall.slice(0, 4));
       expect(`${where}: no control lies over another`, !s.covered.length, s.covered.slice(0, 4));
-      expect(`${where}: a row's buttons can be pressed out to the screen's edge`, !s.edge.length, s.edge.slice(0, 4));
+      expect(`${where}: a pad can be pressed from its left edge to its star`, !s.edge.length, s.edge.slice(0, 4));
       expect(`${where}: nothing zooms on a double tap`, !s.zooms.length, s.zooms);
       looked += s.count;
       await page.done();
     }
   }
 
-  // Pressing a row, the bar and the star
+  // Pressing a pad, the bar and the star
   for (const [ui, learn] of pairs) {
     const page = await open(browser, { w: 390, h: 844, ls: { ui, learn, me: 'm', you: 'f', ours: 'same-team' } });
     const where = `390x844 ${ui}>${learn}`;
-    await page.evaluate(() => document.querySelectorAll('#nav button')[1].click());
-    await sleep(300);
+    await page.evaluate(() => document.querySelector('#nav a[href="#sorry"]').click());
+    await sleep(400);
     const at = async sel => page.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.left, r.right, r.top, r.bottom]; }, sel);
-    const playing = () => page.evaluate(() => [...document.querySelectorAll('.play.playing')].map(b => b.closest('.ours') ? 'bar' : b.closest('.group') ? 'row ' + [...b.closest('ul').children].indexOf(b.closest('li')) : 'card'));
+    const playing = () => page.evaluate(() => [...document.querySelectorAll('.play.playing')].map(b => b.closest('.ours') ? 'bar' : b.closest('.group') ? 'pad ' + [...b.closest('ul').children].indexOf(b.closest('li')) : 'card'));
     const quiet = () => page.evaluate(() => { const b = document.querySelector('.play.playing'); if (b) b.click(); document.querySelectorAll('.play.playing').length; });
     // the meaning, under the phrase
-    // (a row holds a line for each form of a phrase; the one showing is the one to press)
-    await page.evaluate(() => { const ph = [...document.querySelectorAll('.group.on li:nth-child(2) .ph.nat')].find(el => el.offsetParent); ph.id = 'meaning-to-press'; });
+    // (a pad holds a line for each form of a phrase; the one showing is the one to press)
+    await page.evaluate(() => { const ph = [...document.querySelectorAll('#sorry li:nth-child(2) .ph.nat')].find(el => el.offsetParent); ph.id = 'meaning-to-press'; });
     let p = await at('#meaning-to-press');
     await page.mouse.click(p[0], p[1]);
-    expect(`${where}: a press on a phrase's meaning plays that phrase`, (await playing()).join() === 'row 1', await playing());
-    // the empty part of the row, between the words and the star
+    expect(`${where}: a press on a phrase's meaning plays that phrase`, (await playing()).join() === 'pad 1', await playing());
+    // the empty part of the pad, between the words and the star
     await page.evaluate(() => { const b = document.querySelector('.play.playing'); if (b) b.blur(); });
-    p = await at('.group.on li:nth-child(1)');
-    const star = await at('.group.on li:nth-child(1) .pin');
+    p = await at('#sorry li:nth-child(1)');
+    const star = await at('#sorry li:nth-child(1) .pin');
     await page.mouse.click(star[2] - 6, p[5] - 3);
-    expect(`${where}: a press on the row beside the words plays it`, (await playing()).join() === 'row 0', await playing());
+    expect(`${where}: a press on the pad beside the words plays it`, (await playing()).join() === 'pad 0', await playing());
     await page.mouse.click(star[0], star[1]);
-    expect(`${where}: a press on the star gives the star, and plays nothing`, !(await playing()).length && await page.evaluate(() => document.querySelector('.group.on li .pin').getAttribute('aria-pressed')) === 'true', await playing());
+    expect(`${where}: a press on the star gives the star, and plays nothing`, !(await playing()).length && await page.evaluate(() => document.querySelector('#sorry li .pin').getAttribute('aria-pressed')) === 'true', await playing());
     // the bar: its words, and its empty corner
     p = await at('.ours li .ph.tgt');
     await page.mouse.click(p[0], p[1]);
@@ -129,7 +132,7 @@ const feel = () => {
     // selecting a phrase's words is not a press
     await page.evaluate(() => { const b = document.querySelector('.play.playing'); if (b) b.click(); });
     const before = (await playing()).length;
-    await page.evaluate(() => { const ph = document.querySelector('.group.on li:nth-child(3) .ph.tgt'), range = document.createRange(); range.selectNodeContents(ph); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); ph.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    await page.evaluate(() => { const ph = document.querySelector('#sorry li:nth-child(3) .ph.tgt'), range = document.createRange(); range.selectNodeContents(ph); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); ph.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     expect(`${where}: a press that selected the words plays nothing`, (await playing()).length === before, await playing());
     expect(`${where}: no script errors`, !page.errors.length, page.errors);
     await page.done();
@@ -139,16 +142,20 @@ const feel = () => {
   {
     const page = await open(browser, { w: 390, h: 844, ls: { ui: 'en', learn: 'uk', me: 'm', you: 'f' } });
     const ring = () => page.evaluate(() => { const el = document.activeElement, s = getComputedStyle(el); return { on: el.id || el.className || el.tagName, width: s.outlineStyle === 'none' ? 0 : parseFloat(s.outlineWidth) }; });
-    const b = await page.evaluate(() => { const r = document.querySelectorAll('#nav button')[2].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    const b = await page.evaluate(() => { const r = document.querySelector('#nav a[href="#yes"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     await page.mouse.click(b[0], b[1]);
     await sleep(300);
     let s = await ring();
-    expect('after a touch the control that took focus has no ring', s.on === 'back' && s.width === 0, s);
+    expect('after a touch the control that took focus (the way back) has no ring', /back/.test(s.on) && s.width === 0, s);
+    // Keys walk on from there: the pace, then the first pad.
     await page.keyboard.press('Tab');
     s = await ring();
-    expect('after the Tab key the focused control has its ring', s.width >= 2, s);
-    await page.mouse.click(b[0], 300);
-    await page.evaluate(() => document.querySelector('#back').click());
+    expect('after the Tab key the focused control has its ring', s.width >= 2 && /chip/.test(s.on), s);
+    await page.keyboard.press('Tab');
+    s = await page.evaluate(() => { const el = document.activeElement, pad = el.closest('li'); return { on: el.className, group: (el.closest('.group') || {}).id, pad: pad ? parseFloat(getComputedStyle(pad).outlineWidth) : 0, own: getComputedStyle(el).outlineStyle }; });
+    expect('on a pad the ring goes round the whole pad', s.on === 'play' && s.group === 'yes' && s.pad >= 2 && s.own === 'none', s);
+    const star = await page.evaluate(() => { const r = document.querySelector('#yes li .pin').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    await page.mouse.click(star[0], star[1]);
     await sleep(300);
     s = await ring();
     expect('and after the next touch it is gone again', s.width === 0, s);

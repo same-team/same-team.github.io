@@ -30,13 +30,16 @@ async function launch({ playback = false } = {}) {
 // A fresh visitor with these saved choices, at this window size.
 // `wide` stands in for a system whose letters run wider than this one's (Linux, where the same
 // checks run on every push): text that only just fits here will not fit there.
-async function open(browser, { w, h, dpr = 1, ls = {}, dark = false, nojs = false, print = false, file = 'index.html', wide = false } = {}) {
+// `motion` leaves the page's few moving moments on (a group sliding in, an answer arriving). The
+// checks judge where things come to rest, so they ask for none, as a reader can; a check that
+// is about motion itself asks for it.
+async function open(browser, { w, h, dpr = 1, ls = {}, dark = false, nojs = false, print = false, file = 'index.html', wide = false, motion = false } = {}) {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(String(e)));
   await page.setViewport({ width: w, height: h, deviceScaleFactor: dpr });
-  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }]);
+  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: motion ? 'no-preference' : 'reduce' }]);
   if (print) await page.emulateMediaType('print');
   if (nojs) await page.setJavaScriptEnabled(false);
   if (browser.silent) await page.evaluateOnNewDocument(() => {

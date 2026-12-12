@@ -7,10 +7,13 @@
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
     --t1: 1rem; --t2: 1.125rem; --t3: 1.375rem; --t4: 1.625rem; --t5: 2rem;
     --down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d574f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
+    /* Every screen is one column, as on a phone. In a wider window the column stops at a width
+       that is still easy to read across, and what is left over is shared by its two sides. */
+    --side: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right), calc((100% - 44rem) / 2));
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #1d1513; --panel: #2a1e1a; --ink: #f6ebe5; --soft: #bfa99f; --line: #44352f; --edge: #71635d; --act: #f2aa88;
+    :root { --bg: #1d1513; --panel: #30231e; --ink: #f6ebe5; --soft: #bfa99f; --line: #44352f; --edge: #71635d; --act: #f2aa88;
       --down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bfa99f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E"); }
   }
   /* Under a finger. A double tap is two taps and never a zoom (two fingers still zoom); the page
@@ -34,55 +37,70 @@
   /* Without scripts every language shows, each on its own line. */
   html:not(.js) .t, html:not(.js) .x { display: block; }
   html:not(.js) .sub { display: none; }
-  /* Starring needs scripts, so without them the box for the starred phrase is left out. */
-  html:not(.js) .ours { display: none; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font: 1.125rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
-  main { max-width: 34rem; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }
   p, h1, h2 { margin: 0; text-wrap: pretty; }
   h1, h2 { text-wrap: balance; }
+  ul { list-style: none; margin: 0; padding: 0; }
   a { color: var(--act); text-underline-offset: .15em; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   /* A control is pressed, not selected: a long press on one starts no selection and opens no menu. The phrases can still be selected. */
-  button, select { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  button:focus-visible, a:focus-visible { outline: 3px solid var(--act); outline-offset: 3px; }
+  button, select, .nav a, .back { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid var(--act); outline-offset: 3px; }
   /* The ring round the focused control is for someone using keys. The script marks the page
      while keys are in use; after a touch or a click no ring is drawn. */
   .js:not(.keys) button:focus-visible, .js:not(.keys) a:focus-visible, .js:not(.keys) select:focus-visible { outline: 0; }
-  /* A fingertip is about 44px. The small controls keep their look and are given more to press:
-     the switch for the pace its 44, and the two links at the foot 40, which is what the space
-     round them allows without the added area pushing on the box they sit in (it reaches no
-     further than that box's own padding, so nothing has to scroll for it). */
+  /* A fingertip is about 44px. The small controls keep their look and are given more to press. */
   #change, #about-open, .chip { position: relative; }
-  #change { z-index: 1; }
-  #change::after, #about-open::after, .chip::after { content: ""; position: absolute; left: -.5rem; right: -.5rem; }
-  #change::after { top: -3px; bottom: -3px; }
-  #about-open::after { top: -7px; bottom: -7px; }
-  /* On the first screen and among the choices there is room, so there the link is simply as
-     tall as a fingertip, and needs nothing added. */
-  .js:not(.chosen) #about-open, .js.editing #about-open { min-height: 2.75rem; }
-  .js:not(.chosen) #about-open::after, .js.editing #about-open::after { top: 0; bottom: 0; }
-  .chip::after { top: 50%; height: 2.75rem; transform: translateY(-50%); }
+  #change::after, #about-open::after, .chip::after { content: ""; position: absolute; left: -.5rem; right: -.5rem; top: 50%; height: 2.75rem; transform: translateY(-50%); }
+
+  /* The screen. With scripts it is laid out as an app's: the starred phrase across the top,
+     Phrases and Practice across the foot, and between them one screen at a time, which scrolls
+     only if it has to. Every width gets these same screens; a wider one only gets more room. */
+  .js body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  main { padding: 0 var(--side) 1rem; }
+  header, .practice { padding-top: 1rem; }
+  .js main { flex: 1; min-height: 0; overflow: hidden auto; }
+  html:not(.js) main { max-width: 34rem; margin: 0 auto; padding-inline: 1.25rem; }
+  /* What shows when. A first visit is the introduction and the choices; "Change" brings the
+     choices back. After that there are three screens: the list of groups, one group, and a
+     practice card. */
+  .who, .as, .tools, .practice, .chip, .next, html:not(.js) :is(.ours, .view) { display: none; }
+  .js .tools, .js.chosen .next { display: block; }
+  .js.chosen:not(.editing) .as { display: flex; }
+  .js:not(.chosen) .who, .js.editing .who { display: grid; }
+  .js.chosen .chip { display: flex; }
+  .js:not(.chosen) :is(.ours, .view, .nav, .kit, .by), .js.editing :is(.ours, .view, .nav, .kit, .by) { display: none; }
+  .js.chosen:not(.editing)[data-view="practice"] .practice { display: block; }
+  .js.chosen:not(.editing)[data-view="practice"] :is(header, .as, .nav, .tools, .kit) { display: none; }
+  /* The list of groups and a group take turns, as two screens of an app do. */
+  .js .group, .js .part { display: none; }
+  .js .group.on { display: block; }
+  .js.chosen.in:not(.editing) :is(header, .as, .nav, .tools) { display: none; }
+  /* The introduction and the choices are one narrow column, a little above the middle of a tall window. */
+  .js:not(.chosen) main, .js.editing main { padding: max(.25rem, calc((100dvh - 48rem) / 2)) max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right), calc((100% - 34rem) / 2)) 1.25rem; }
 
   h1 { font-size: var(--t4); line-height: 1.15; letter-spacing: -.015em; }
   .sub { color: var(--soft); }
+  /* The kit's name greets a first visit and heads the choices. On the list of groups it gives
+     way: the groups are what that screen is for, and on a phone all ten of them are in view. */
+  .js.chosen:not(.editing) header { display: none; }
   .lead { margin-top: .75rem; }
   .credit { display: block; margin-top: .5rem; font-size: var(--t1); color: var(--soft); }
   /* The introduction greets a new visitor and comes back while the choices are open; after that it lives in About. */
-  .js.chosen .credit, .js.chosen:not(.editing) .lead { display: none; }
+  .js.chosen .fine, .js.chosen:not(.editing) .lead { display: none; }
 
   /* Who is speaking, and to whom */
-  .who, .as { display: none; margin-top: .75rem; }
+  .who, .as { margin-top: .75rem; }
   .who { border: 0; padding: 0; margin-inline: 0; min-width: 0; gap: .75rem; }
   .who legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .who div { display: grid; gap: .3rem; }
   .who .label { font-size: var(--t1); color: var(--soft); }
-  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border: 1px solid var(--edge); border-radius: 9px; }
-  select { font: inherit; font-size: var(--t1); color: inherit; -webkit-appearance: none; appearance: none; background: transparent var(--down) no-repeat right .85rem center / .85rem; width: 100%; min-height: 2.75rem; padding: 0 2.5rem 0 .75rem; text-overflow: ellipsis; border: 1px solid var(--edge); border-radius: 9px; }
-  select:focus-visible { outline: 3px solid var(--act); outline-offset: 3px; }
-  .seg button { font-size: var(--t1); min-height: 2.75rem; padding: 0 .75rem; border-radius: 6px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border: 1px solid var(--edge); border-radius: 14px; }
+  select { font: inherit; font-size: var(--t1); color: inherit; -webkit-appearance: none; appearance: none; background: transparent var(--down) no-repeat right .85rem center / .85rem; width: 100%; min-height: 2.75rem; padding: 0 2.5rem 0 .75rem; text-overflow: ellipsis; border: 1px solid var(--edge); border-radius: 14px; }
+  .seg button { font-size: var(--t1); min-height: 2.75rem; padding: 0 .75rem; border-radius: 11px; }
   .seg button[aria-pressed="true"] { background: var(--act); color: var(--bg); }
   .who .foot { font-size: var(--t1); color: var(--soft); display: grid; gap: .6rem; margin-top: .25rem; }
   .js.chosen .first, .js:not(.chosen) .later { display: none; }
@@ -90,192 +108,240 @@
   .hint.met { visibility: hidden; }
   .js.chosen .hint { display: none; }
   .btn:disabled { opacity: .4; cursor: default; }
-  .as { font-size: var(--t1); color: var(--soft); }
-  .js.chosen:not(.editing) .as { display: block; }
-  .as button { margin-left: .4rem; }
-  .as button, .tools button, .back, .next button { color: var(--act); text-decoration: underline; text-underline-offset: .15em; padding: .3rem 0; }
-  .js:not(.chosen) .who, .js.editing .who { display: grid; }
-  /* A first visit: the two languages side by side, then who is speaking and to whom. */
+  /* A first visit: who is speaking and to whom, side by side where there is room. */
   .js:not(.chosen) .who { grid-template-columns: 1fr 1fr; gap: .75rem 1rem; }
   .js:not(.chosen) .who .foot { grid-column: 1 / -1; }
   @media (max-width: 29.99rem) { .js:not(.chosen) .who > div:nth-of-type(n+3) { grid-column: 1 / -1; } }
   /* Two languages: the other one needs no asking, and the reader's own takes the row. */
   .pair .who .other { display: none; }
   .js.pair:not(.chosen) .who > div:first-of-type { grid-column: 1 / -1; }
-  /* The small print follows the choices, and on a small screen it gives way: it is all in About. */
   .fine { margin-top: .75rem; }
-  .js.chosen .fine, .js.fit1:not(.chosen) .fine { display: none; }
-  .js.fit2:not(.chosen) .sub { display: none; }
+  /* On a short phone the kit's other name gives way and the choices sit closer, so the button under them is in view without scrolling. */
+  @media (max-height: 37.99rem) {
+    .js:not(.chosen) .sub, .js.editing .sub { display: none; }
+    .js:not(.chosen) .who, .js.editing .who { row-gap: .4rem; }
+    header { padding-top: .5rem; }
+  }
   .js[data-me="m"] [data-speaker="f"], .js[data-me="f"] [data-speaker="m"],
   .js[data-you="m"] [data-listener="f"], .js[data-you="f"] [data-listener="m"] { display: none; }
 
-  .tools { display: none; font-size: var(--t1); line-height: 1.4; color: var(--soft); }
-  /* The link sits in the paragraph's own lines, so the last line is spaced like the rest. */
-  .tools button { color: var(--soft); padding: .1rem 0; }
-  .js .tools { display: block; }
-  /* Whose work the groups follow, said on the page itself and not only in About. */
-  /* It leads into the link to About, as one short paragraph at the foot. */
-  .by { display: none; }
-  .credited .by { display: inline; }
+  /* Under the groups: whose words these are and the way to change that, then whose work the
+     groups follow (said on the page itself and not only in About), which leads into About. */
+  .as { align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1rem; font-size: var(--t1); line-height: 1.4; color: var(--soft); }
+  .tools { margin-top: .6rem; font-size: var(--t1); line-height: 1.4; color: var(--soft); }
+  /* They are small capsules, of the same family as the buttons on a group's screen and quieter. */
+  .as button, .tools button { flex: none; display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 .9rem; border-radius: 2rem; background: var(--panel); color: var(--ink); font-weight: 600; }
+  .tools button { display: flex; margin-top: .6rem; }
+  .js:not(.chosen) .tools button, .js.editing .tools button { margin-top: 0; }
 
-  /* Our phrase */
-  .js:not(.chosen) .ours, .js.editing .ours { display: none; }
-  /* Its buttons sit beside the heading, so the words get the full width. */
-  .ours { position: relative; margin-top: .5rem; padding: .25rem 1rem .7rem; background: var(--panel); border-radius: 14px; }
-  .ours h2 { font-size: var(--t1); line-height: 1.3; font-weight: 400; color: var(--soft); min-height: 2.75rem; padding: .3rem 5.75rem .3rem 0; display: flex; flex-direction: column; justify-content: center; }
-  .ours ul { margin: 0; border: 0; }
-  .ours li { display: block; border-top: 0; padding: 0; }
-  .ours .pin, .ours .play { position: absolute; top: .25rem; right: .75rem; margin: 0; }
-  .ours .pin { right: 3.6rem; }
-  .js .ours li .tr { display: none; }
-  .ours li .ph.tgt { font-size: var(--t2); }
-  .ours li .ph.nat { font-size: var(--t1); }
-  .ours .none { color: var(--soft); font-size: var(--t1); }
-  .ours:not(.empty) .none { display: none; }
-  /* With nothing starred yet the box is one quiet line that says what it is for. */
-  .ours.empty { background: none; outline: 1.5px dashed var(--edge); outline-offset: -1.5px; padding: .6rem 1rem; }
-  .ours.empty h2 { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
-  .ours .none { line-height: 1.4; }
+  /* The starred phrase: a bar across the top of the screen, the one place it always is, as
+     Phrases and Practice are always at the foot. It is the starred row itself: play, then the
+     words. The bar keeps one height whatever is starred, and when nothing is, so a star can be
+     given or taken without anything moving: two lines, no more and no fewer. The script sets
+     the phrase as large as fits them (.small), and a phrase of one line leaves the other to its
+     meaning (.two takes the meaning away). A phrase that needs three lines even at the smallest
+     size (.tall) is given the bar's own top and bottom space as well, which is exactly a third
+     line: the bar still does not grow. Only a window too narrow for a screen can need a fourth,
+     and there the bar grows sooner than cut a phrase short. */
+  .ours {
+    --seat: calc(2.6 * var(--t2)); --pad: .5rem;
+    flex: none; padding: calc(var(--pad) + env(safe-area-inset-top)) var(--side) var(--pad);
+    background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  .ours h2 { font-size: var(--t1); line-height: 1.3; font-weight: 400; color: var(--soft); display: flex; flex-direction: column; }
+  @media screen { .ours h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+  .ours li { align-items: flex-start; gap: .75rem; }
+  .ours li > div { min-height: var(--seat); justify-content: center; }
   /* Its play button is the one that is filled at rest: of everything here, it is the thing to
      press. While it plays it wears a ring, since the fill already means something else. */
-  .ours .play { background: var(--act); color: var(--bg); }
+  .ours .play { margin-top: calc((var(--seat) - 2.75rem) / 2); background: var(--act); color: var(--bg); }
   .ours .play.playing { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--act); }
+  /* The star is given and taken on the phrase's own pad. Here it only says what the bar is. */
+  .ours .pin, .js .ours li .tr { display: none; }
+  .ours li .ph.tgt { font-size: var(--t2); line-height: 1.3; }
+  .ours li .ph.tgt::before { content: ""; display: inline-block; width: .7em; height: .7em; margin-right: .3em; background: var(--act); -webkit-mask: var(--star) center / contain no-repeat; mask: var(--star) center / contain no-repeat; }
+  .ours li .ph.nat { font-size: var(--t1); line-height: 1.4; }
+  /* (The two-line seat is the screen's. On paper the phrase and its meaning take the room they need.) */
+  @media screen {
+    .ours li .ph.tgt { max-height: 2.6em; overflow: hidden; }
+    .ours li .ph.nat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ours.small li .ph.tgt { font-size: var(--t1); }
+    .ours.tall li .ph.tgt { max-height: none; line-height: calc((var(--seat) + 2 * var(--pad)) / 3); }
+    .ours.tall li > div { margin-block: calc(-1 * var(--pad)); min-height: calc(var(--seat) + 2 * var(--pad)); }
+    .ours.tall li .ph.tgt::before, .ours.two li .ph.nat { display: none; }
+  }
+  /* Nothing starred: the same bar, saying what it is for, with a star where play will be. */
+  .ours .none { display: flex; align-items: center; gap: .75rem; min-height: var(--seat); color: var(--soft); font-size: var(--t1); line-height: 1.4; }
+  .ours:not(.empty) .none { display: none; }
+  .ours .none::before { content: ""; flex: none; width: 2.75rem; height: 2.75rem; background: var(--edge); -webkit-mask: var(--star-line) center / 1.5rem no-repeat; mask: var(--star-line) center / 1.5rem no-repeat; }
 
-  /* The groups. Without scripts they are one long page; with scripts, one shows at a time. */
-  .group { border-top: 2px solid var(--ink); margin-top: 1.5rem; }
-  /* Ukrainian on one line, English on the next; the two never share a line. */
-  .group h2 { font-size: var(--t3); line-height: 1.25; padding: .6rem 0 .4rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .6rem; }
-  .group h2 .x { grid-column: 1; }
-  /* The accent sets a group's name apart from the phrases, which are the words to say. */
-  .group h2 .tgt { grid-row: 1; color: var(--act); letter-spacing: -.01em; }
-  .group h2 .nat { grid-row: 2; font-size: var(--t1); font-weight: 400; color: var(--soft); }
-  /* The note is an aside to the heading: smaller than the name's translation, and set a little apart. */
-  .group .note { color: var(--soft); font-size: var(--t1); margin: .3rem 0 .6rem; max-width: 60ch; }
-  .group h2 .step { grid-column: 2; grid-row: 1; font-size: var(--t1); font-weight: 400; color: var(--soft); font-variant-numeric: tabular-nums; }
-  /* The three steps' shared name: a heading on the long page and in print, the menu's label otherwise. */
-  .part { margin-top: 2.5rem; font-weight: 700; }
-  .part, .nav .label { display: flex; flex-direction: column; }
-  .js .part { display: none; }
-  .group ul { margin: 0; border-bottom: 0; }
-  .back, .next { display: none; }
-  /* One chevron, drawn, pointing forward; the back controls flip it. */
-  .back::before, .next button::after, #about-prev::before, #about-next::before {
-    content: ""; display: inline-block; width: .8em; height: .8em; vertical-align: -.06em; background: currentColor;
+  /* The list of groups: a grid of pads, two to a row on a phone and three where there is room.
+     A press on one opens it, and the chevron at its edge says so (a phrase's pad has a play
+     mark instead: it speaks). The three steps come last, under their own name. */
+  .nav { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; padding-top: 1rem; }
+  .nav a { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 3.75rem; padding: .45rem 1.6rem .45rem .8rem; border-radius: 14px; background: var(--panel); color: inherit; text-decoration: none; font-size: var(--t1); line-height: 1.3; }
+  .nav .tgt { font-weight: 600; }
+  .nav .nat { color: var(--soft); }
+  /* A name that would end its part alone in a row takes the whole row, so no part ends beside a hole. */
+  .nav a.odd { grid-column: 1 / -1; }
+  /* A part's name is a label, not a choice: a rule above it, and its words quieter than the groups'. */
+  .nav .label { grid-column: 1 / -1; display: flex; flex-direction: column; margin-top: .4rem; padding: .6rem 0 .1rem; border-top: 1px solid var(--line); font-size: var(--t1); line-height: 1.3; color: var(--soft); }
+  .nav .label .tgt { color: var(--ink); }
+  @media (min-width: 40rem) {
+    .nav { grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+    .nav a.odd { grid-column: auto; }
+    .nav a.third { grid-column: 1 / -1; }
+    .nav a { min-height: 5rem; padding-left: 1.1rem; font-size: var(--t2); }
+    .nav .nat { font-size: var(--t1); }
+  }
+  /* One chevron, drawn, pointing forward; the ways back turn it. */
+  .nav a::after, .back::before, .next button::after, #about-prev::before, #about-next::before {
+    content: ""; display: inline-block; width: 1.1em; height: 1.1em; background: currentColor;
     -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat;
   }
-  .back::before { margin-right: .25em; }
-  .next button::after { margin-left: .25em; }
+  .nav a::after { position: absolute; right: .5rem; top: 50%; width: .9rem; height: .9rem; margin-top: -.45rem; background: var(--edge); }
   .back::before, #about-prev::before { transform: scaleX(-1); }
-  #about-prev::before, #about-next::before { width: 1.1em; height: 1.1em; }
 
-  ul { list-style: none; padding: 0; border-bottom: 1px solid var(--line); }
-  li { display: flex; align-items: center; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--line); }
-  li > div { flex: 1; min-width: 0; }
-  li > div { display: flex; flex-direction: column; }
+  /* A group's screen, as an app lays one out. Across the top, the way back to the list, with
+     its name, and the pace; then the group's name, large, which is what says where this is;
+     one line on what the group is for; and its phrases. */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-top: .6rem; }
+  /* The way back, the pace and the way on are one family of buttons: capsules as tall as a
+     fingertip, filled like everything else here that is pressed, with the accent on their mark. */
+  .back, .next button { display: inline-flex; align-items: center; gap: .2rem; min-height: 2.75rem; border-radius: 2rem; background: var(--panel); color: var(--ink); font-size: var(--t1); font-weight: 600; text-decoration: none; }
+  .back { padding: 0 1.1rem 0 .65rem; }
+  .next button { padding: 0 .7rem 0 1.1rem; }
+  .back::before, .next button::after { background: var(--act); }
+  /* Ukrainian on one line, English on the next; the two never share a line. */
+  .group h2 { margin-top: .7rem; font-size: var(--t5); line-height: 1.15; letter-spacing: -.02em; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .6rem; align-items: baseline; }
+  .group h2 .x { grid-column: 1; }
+  /* The accent sets a group's name apart from the phrases, which are the words to say. */
+  .group h2 .tgt { grid-row: 1; color: var(--act); }
+  .group h2 .nat { grid-row: 2; margin-top: .15rem; font-size: var(--t2); line-height: 1.3; font-weight: 400; letter-spacing: 0; color: var(--soft); }
+  .group h2 .step { grid-column: 2; grid-row: 1; font-size: var(--t1); font-weight: 400; letter-spacing: 0; color: var(--soft); font-variant-numeric: tabular-nums; }
+  /* The note is an aside to the heading: small, and set a little apart. */
+  .note { color: var(--soft); font-size: var(--t1); line-height: 1.4; margin: .5rem 0 0; max-width: 60ch; }
+  /* The three steps' shared name: a heading on the long page without scripts, and in print. */
+  .part { margin-top: 2.5rem; font-weight: 700; display: flex; flex-direction: column; }
+  html:not(.js) .group { margin-top: 2rem; }
+  /* From one step to the next, at the foot of the first two. */
+  .next { margin-top: .9rem; }
+  /* Opened by a press, a group comes in from the side it will go back to, as a screen does in an
+     app, and Back brings the list in from the other. (Not when the phone's own back and forward
+     do it: the phone has its own picture for that.) */
+  @media (prefers-reduced-motion: no-preference) {
+    .js[data-move="in"] .group.on { animation: push .24s cubic-bezier(.2, .8, .2, 1); }
+    .js[data-move="out"]:not(.in) :is(.nav, .as, .tools) { animation: pop .24s cubic-bezier(.2, .8, .2, 1); }
+  }
+  @keyframes push { from { opacity: 0; translate: 1.75rem 0; } }
+  @keyframes pop { from { opacity: 0; translate: -1.75rem 0; } }
+
+  /* A phrase is a pad: the whole of it is the thing to press, and pressing it says the phrase.
+     The mark at its head is the play button itself, for keys and for a screen reader. */
+  .group ul { display: grid; gap: .5rem; margin-top: .9rem; }
+  li { display: flex; gap: .65rem; }
+  li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .group li { --first: calc(var(--t3) * 1.3); align-items: flex-start; padding: .8rem .2rem .85rem .9rem; border-radius: 14px; background: var(--panel); cursor: pointer; }
+  .novoice .group li { cursor: auto; }
   .ph.tgt { font-size: var(--t3); font-weight: 600; line-height: 1.3; }
-  /* Play sits on the first line of the phrase it says. --first is that line's height, set
-     wherever the phrase changes size. */
-  .group li, .card li { --first: calc(var(--t3) * 1.3); --play: 2.75rem; }
-  .group li .play, .card li .play { align-self: flex-start; width: var(--play); height: var(--play); margin-top: calc((var(--first) - var(--play)) / 2); }
-  .js li[data-id] .ph.tgt { cursor: pointer; }
-  .novoice li[data-id] .ph.tgt { cursor: auto; }
   /* The transliteration gets air on both sides, so the three lines read as three. */
-  .tr { font-size: var(--t1); line-height: 1.35; color: var(--soft); font-style: italic; letter-spacing: .01em; margin: .25rem 0 .4rem; }
-
-  /* While a phrase plays, its words take the accent colour as they are said. */
-  .ch.said { color: var(--act); }
-  @media (prefers-reduced-motion: no-preference) { .ch { transition: color .12s; } }
-
-  /* No voice on this device for the language being learned: nothing to play. */
-  .novoice .play, .novoice .chip, .novoice #p-hear { display: none; }
-
-  .pin { flex: none; width: 2.75rem; height: 2.75rem; margin-right: -.5rem; display: grid; place-items: center; color: var(--soft); }
-  .pin svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-  .pin[aria-pressed="true"] { color: var(--act); }
-  .pin[aria-pressed="true"] svg { fill: currentColor; }
+  .tr { font-size: var(--t1); line-height: 1.35; color: var(--soft); font-style: italic; letter-spacing: .01em; margin: .2rem 0 .35rem; }
   .play {
     flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%;
     border: 1.5px solid var(--act); color: var(--act); display: grid; place-items: center;
   }
   .play svg { width: .9rem; height: .9rem; fill: currentColor; }
   .play.playing, .btn.playing { background: var(--act); color: var(--bg); }
-  /* A press anywhere on a row plays it, and shows on the row's play button: in colour only. */
-  .group li:active > .play:not(.playing) { background: var(--panel); }
-  .group li:has(.pin:active) > .play:not(.playing) { background: none; }
-  /* Slower: one small switch at the head of the phrases, for all of them. It names the pace
-     (0.75×), which is short enough to share a line with a group's name on the narrowest phone. */
-  .chip { display: none; float: right; align-items: center; gap: .4rem; min-height: 2.25rem; margin-left: .75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: 2rem; font-size: var(--t1); color: var(--soft); font-variant-numeric: tabular-nums; }
-  .js.chosen .chip { display: flex; }
+  /* On a pad the mark sits on the first line of the phrase it says, and so does the star. */
+  .group li .play { width: 1.1rem; height: var(--first); border: 0; border-radius: 0; background: none; }
+  .pin { flex: none; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; color: var(--soft); }
+  .pin svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+  .pin[aria-pressed="true"] { color: var(--act); }
+  .pin[aria-pressed="true"] svg { fill: currentColor; }
+  .group li .pin { margin-block: calc((var(--first) - 2.75rem) / 2); }
+  /* While a phrase plays its pad is lit, and its words go from dim to full as they are said.
+     Pressed, a pad darkens. Colour is all that changes: nothing on a pad moves. */
+  .group li:active { background: var(--line); }
+  .group li:has(.pin:active) { background: var(--panel); }
+  .group li:has(> .play.playing) { background: var(--act); color: var(--bg); }
+  .group li:has(> .play.playing) :is(.play, .pin, .tr) { color: var(--bg); }
+  .group li:has(> .play.playing) .ch { color: var(--panel); color: color-mix(in srgb, var(--bg) 55%, var(--act)); }
+  .group li:has(> .play.playing) .ch.said { color: var(--bg); }
+  /* For someone using keys the ring goes round the whole pad, since the whole pad is the button. */
+  .group li .play:focus-visible { outline: 0; }
+  .js.keys .group li:has(> .play:focus-visible) { outline: 3px solid var(--act); outline-offset: 3px; }
+  /* Elsewhere (the starred phrase's bar, a practice card) the words take the accent colour as they are said. */
+  .ch.said { color: var(--act); }
+  @media (prefers-reduced-motion: no-preference) { .ch { transition: color .12s; } }
+
+  /* Where a window has room to spare (a tablet, a laptop), a group's screen is set larger: the
+     phrases a step up, with more air in and between the pads, so the three of them fill the
+     column as they fill a phone. */
+  @media (min-width: 40rem) and (min-height: 42rem) {
+    .group ul { gap: .55rem; margin-top: .9rem; }
+    .group li { --first: calc(var(--t4) * 1.25); gap: .8rem; padding: .85rem .45rem .9rem 1.15rem; }
+    .group .ph.tgt { font-size: var(--t4); line-height: 1.25; }
+    .group li .play svg { width: 1.05rem; height: 1.05rem; }
+    .note { font-size: var(--t2); }
+  }
+
+  /* No voice on this device for the language being learned: nothing to play. */
+  .novoice .play, .novoice .chip, .novoice #p-hear { display: none; }
+
+  /* Slower: one small switch at the top of a group's screen, for every phrase in the kit. It names the pace (0.75×). */
+  .chip { flex: none; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 1rem; border-radius: 2rem; background: var(--panel); font-size: var(--t1); color: var(--soft); font-variant-numeric: tabular-nums; }
   /* The play mark says what it slows. */
   .chip::before { content: ""; width: .6rem; height: .6rem; background: currentColor; -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat; }
-  /* Where the menu has its own screen the switch shares the top line with the way back;
-     otherwise each group carries it at the head of its play buttons. */
-  .js.chosen .group .chip { display: none; }
-  .chip[aria-pressed="true"] { background: var(--act); border-color: var(--act); color: var(--bg); }
-  /* Above a card it is a smaller thing, beside the count. */
-  .prog .chip { float: none; flex: none; margin-left: 0; min-height: 2rem; }
+  .chip[aria-pressed="true"] { background: var(--act); color: var(--bg); }
+  /* Above a practice card it is a smaller thing, beside the count. */
+  .prog .chip { min-height: 2.25rem; padding: 0 .8rem; }
 
-  /* With scripts the page is one screen: nothing scrolls unless the window is too small to hold it. */
-  .js body { height: 100vh; height: 100dvh; overflow: hidden; }
-  .js main { height: 100%; display: flex; flex-direction: column; padding-bottom: 1.25rem; overflow-y: auto; }
-  .js .side { flex: none; }
-  /* The half-rem of padding, taken back by the margin, keeps focus rings from being cut off. */
-  .js .body { flex: 1; min-height: 0; overflow-y: auto; margin: .25rem -.5rem -.5rem; padding: .5rem; }
-  .js .group { display: none; margin-top: 0; }
-  @media screen { .js .group { border-top: 0; } .js .group h2 { padding-top: 0; } }
-  .js.chosen .group.on { display: block; }
-  .js.chosen .next { display: block; }
-  .nav { display: none; grid-template-columns: 1fr 1fr; gap: .4rem; }
-  .js.chosen .nav { display: grid; }
-  .nav button { text-align: left; min-height: 2.75rem; padding: .45rem .75rem; border: 1px solid var(--edge); border-radius: 9px; font-size: var(--t1); line-height: 1.3; }
-  .nav button { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
-  /* The group that is open is marked by colour. Weight and size never change with a state:
-     a heavier word is a wider one, and everything beside it would move. */
-  .nav .tgt { font-weight: 600; }
-  .nav [aria-current="true"] .tgt { color: var(--act); }
-  .nav .nat { color: var(--soft); }
-  /* The last of an odd number takes the whole row, so no section ends beside a hole. */
-  .nav button.odd { grid-column: 1 / -1; }
-  /* A part's name is a label, not a choice: a rule above it, and its words quieter than the groups'. */
-  .nav .label { grid-column: 1 / -1; font-size: var(--t1); line-height: 1.3; color: var(--soft); margin-top: .5rem; padding-top: .7rem; border-top: 1px solid var(--line); }
-  .nav .label .tgt { font-weight: 400; }
-
-  /* Phrases or practice */
-  .view, .practice { display: none; }
-  .js.chosen .view { display: grid; margin-top: .75rem; }
-  .view { grid-template-columns: 1fr 1fr; }
-  .view button { font-weight: 600; white-space: nowrap; padding: 0 .4rem; }
-  .side { position: relative; }
+  /* Phrases or practice: the two tabs across the foot of the screen, under the thumb, as wide as the column above them. */
+  .view {
+    flex: none; grid-template-columns: 1fr 1fr; gap: .5rem; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: var(--bg);
+    padding: .5rem var(--side) calc(.5rem + env(safe-area-inset-bottom));
+  }
   /* The count sits on the button's corner, as a badge does: it takes no room, so the word stays
      in the middle of its button whether or not there is anything to count. */
-  .view button { position: relative; }
+  .view button { position: relative; font-weight: 600; white-space: nowrap; padding: 0 .4rem; color: var(--soft); }
+  /* The tab that is showing is marked quietly, by a tint and the accent on its word. A filled
+     block at the foot of every screen would be the loudest thing on it, and it is never the
+     thing to press next. */
+  .view button[aria-pressed="true"] { background: var(--panel); color: var(--act); }
   .due { position: absolute; top: -.5rem; right: -.25rem; min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; border-radius: 1rem; background: var(--ink); color: var(--bg); box-shadow: 0 0 0 2px var(--bg); font-size: var(--t1); font-weight: 600; line-height: 1.5rem; text-align: center; font-variant-numeric: tabular-nums; }
-  .js.chosen[data-view="practice"] .practice { display: block; }
-  .js[data-view="practice"] .kit, .js[data-view="practice"] .nav { display: none; }
-  .practice { max-width: 38rem; margin: 0 auto; }
+
+  /* Practice: one card at a time, in the board's place. */
+  /* Its buttons stay in view under the thumb: where a window is too small for a whole card, the card passes behind them. */
+  .js.chosen[data-view="practice"]:not(.editing) main { padding-bottom: 0; }
+  .practice .acts, .p-done { padding-bottom: 1rem; }
+  .practice .acts { position: sticky; bottom: 0; margin-top: 0; padding-top: .75rem; background: var(--bg); }
   .prog { display: flex; align-items: center; gap: .75rem; font-size: var(--t1); color: var(--soft); font-variant-numeric: tabular-nums; }
   /* A long group name gives way before anything is pushed off the line. */
   #p-count { flex: none; }
   #p-group { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bar { flex: 1 1 2rem; min-width: 1.5rem; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
   .bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--act); }
-  .card { margin-top: .6rem; padding: 1.1rem 1.25rem 1rem; min-height: 15.5rem; background: var(--panel); border-radius: 14px; display: flex; flex-direction: column; }
+  /* The card is as tall as a third of the window, within reason, so its buttons sit under the thumb. */
+  .card { margin-top: .6rem; padding: 1.1rem 1.25rem 1rem; min-height: clamp(8rem, 36dvh, 20rem); background: var(--panel); border-radius: 14px; display: flex; flex-direction: column; }
   .p-prompt { font-size: var(--t4); font-weight: 600; line-height: 1.25; }
   .p-ask { margin-top: .5rem; font-size: var(--t1); color: var(--soft); }
-  .card ul { margin: auto 0 0; border: 0; }
-  .card li { border-top: 1px solid var(--line); margin-top: .75rem; padding: .75rem 0 0; }
-  /* The star follows the answer's words, as it does in a list. */
+  .card ul { margin: auto 0 0; }
+  /* Play sits on the first line of the phrase it says. --first is that line's height. */
+  .card li { --first: calc(var(--t3) * 1.3); align-items: center; gap: .75rem; border-top: 1px solid var(--line); margin-top: .75rem; padding: .75rem 0 0; }
+  .card li .play { align-self: flex-start; margin-top: calc((var(--first) - 2.75rem) / 2); }
+  .card li .ph.tgt { cursor: pointer; }
+  .card li .pin { margin-right: -.5rem; }
+  /* The star follows the answer's words, as it does on a pad. */
   .card li > div { flex: 0 1 auto; }
   .js .card li .ph.nat { display: none; }
   /* Once the answer is showing, it is the thing to read: the meaning that prompted it steps
      back by colour alone, and keeps its size and weight, so it does not move as the answer arrives. */
   .card.shown .p-prompt { color: var(--soft); }
-  .card.shown li { border-top: 0; margin-top: .25rem; padding-top: 0; }
+  .card.shown li { --first: calc(var(--t4) * 1.25); border-top: 0; margin-top: .25rem; padding-top: 0; }
   .card.shown li .ph.tgt { font-size: var(--t4); line-height: 1.25; }
-  .card.shown li { --first: calc(var(--t4) * 1.25); }
   .card.shown ul { margin: auto 0; }
   .acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .75rem; margin-top: .75rem; }
-  .btn { min-height: 3.25rem; padding: 0 1rem; border-radius: 10px; border: 1.5px solid var(--act); color: var(--act); font-weight: 600; line-height: 1.2; }
+  .btn { min-height: 3.25rem; padding: 0 1rem; border-radius: 14px; border: 1.5px solid var(--act); color: var(--act); font-weight: 600; line-height: 1.2; }
   .btn.main { background: var(--act); color: var(--bg); }
   .p-done .btn { margin-top: 1rem; width: 100%; }
 
@@ -293,8 +359,8 @@
   .about .btn { min-height: 2.75rem; }
   .about #about-prev, .about #about-next { padding: 0; }
   .about .btn:disabled { opacity: .35; cursor: default; }
-  /* One page of it at a time, so the box never scrolls either. The pages lie one over another
-     and one shows, so the box is as tall as the longest and its buttons stay where they are. */
+  /* One page of it at a time, so the box never scrolls. The pages lie one over another and one
+     shows, so the box is as tall as the longest and its buttons stay where they are. */
   .js .about .pages { display: grid; }
   .js .about .pg { grid-area: 1 / 1; visibility: hidden; }
   .js .about .pg.on { visibility: visible; }
@@ -306,307 +372,48 @@
   @media (max-width: 26rem) {
     .about { padding: 1rem; width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); }
   }
-  @media (min-width: 64rem) and (min-height: 44rem) {
-    .about { max-width: 60rem; }
-    .js .about .pg { visibility: visible; }
-    .js .about .pages { display: block; columns: 2; column-gap: 2.5rem; }
-    .about .pages p, .about .pg { break-inside: avoid; }
-    .about .pg:first-child p:first-child { margin-top: 0; }
-    .about .pages { margin-top: .75rem; }
-    /* With every page showing, closing is a button of its own size at the end, not a bar across the box. */
-    .about .acts { grid-template-columns: 1fr; justify-items: end; }
-    .about .acts .btn.main { min-width: 12rem; }
-    .about #about-prev, .about #about-next, .about #about-at { display: none; }
-  }
-  /* Wider still, and it is all in three columns, so it fits where letters run wide. */
-  @media (min-width: 84rem) and (min-height: 44rem) {
-    .about { max-width: 78rem; }
-    .js .about .pages { columns: 3; }
-  }
   html:not(.js) .about { display: block; position: static; border: 0; width: auto; max-width: none; max-height: none; margin: 2.5rem 0 0; padding: 0; color: var(--soft); }
 
   @media (hover: hover) {
-    .play:hover:not(.playing), .back:hover, .chip:hover:not([aria-pressed="true"]), .seg button:hover:not([aria-pressed="true"]), .btn:hover:not(.main):not(.playing):not(:disabled), .nav button:hover { background: var(--panel); }
+    .play:hover:not(.playing), .seg button:hover:not([aria-pressed="true"]), .btn:hover:not(.main):not(.playing):not(:disabled) { background: var(--panel); }
+    .nav a:hover, .back:hover, .next button:hover, .as button:hover, .tools button:hover, .chip:hover:not([aria-pressed="true"]), .group li:hover:not(:has(> .play.playing)) { background: var(--line); }
+    .group li .play:hover:not(.playing) { background: none; }
     .pin:hover { color: var(--act); }
-    .as button:hover, .tools button:hover, .back:hover, .next button:hover { text-decoration-thickness: 2px; }
     .btn.main:hover { filter: brightness(1.08); }
     .ours .play:hover:not(.playing) { background: var(--act); filter: brightness(1.08); }
   }
-  .play:active, .pin:active, .back:active { transform: scale(.94); }
-  .btn:active:not(:disabled), .seg button:active, .nav button:active { transform: scale(.985); }
+  .nav a:active, .back:active, .next button:active, .as button:active, .tools button:active { background: var(--line); }
+  .play:active, .pin:active { transform: scale(.94); }
+  .btn:active:not(:disabled), .seg button:active, .nav a:active { transform: scale(.985); }
+  .back:active, .next button:active, .chip:active, .as button:active, .tools button:active { transform: scale(.96); }
   @media (prefers-reduced-motion: no-preference) {
-    .play, .chip, .back, .btn, .seg button, .nav button, .pin { transition: background .15s, color .15s, transform .1s; }
+    .play, .chip, .back, .next button, .as button, .tools button, .btn, .seg button, .nav a, .pin, .group li { transition: background .15s, color .15s, transform .1s; }
     /* The one authored moment: the answer arriving. It starts visible, so nothing waits on it. */
     .card li { animation: arrive .32s cubic-bezier(.16, 1, .3, 1); }
     .toast { animation: arrive .2s cubic-bezier(.16, 1, .3, 1); }
   }
 
-  .measuring *, .measuring *::before, .measuring *::after { transition: none !important; }
-
   @keyframes arrive { from { opacity: 0; translate: 0 -.35rem; } }
 
-  /* A clip that would not play says so, briefly. */
-  .toast { position: fixed; z-index: 3; left: 0; right: 0; bottom: 1.25rem; width: fit-content; max-width: calc(100% - 2rem); margin: 0 auto; padding: .6rem 1rem; border-radius: 9px; background: var(--ink); color: var(--bg); font-size: var(--t1); }
+  /* A clip that would not play says so, briefly, above the two tabs. */
+  .toast { position: fixed; z-index: 3; left: 0; right: 0; bottom: calc(5rem + env(safe-area-inset-bottom)); width: fit-content; max-width: calc(100% - 2rem); margin: 0 auto; padding: .6rem 1rem; border-radius: 9px; background: var(--ink); color: var(--bg); font-size: var(--t1); }
 
-  /* Too small for the menu and a group together: the menu first, then one group at a time. */
-  @media (max-width: 43.99rem), (max-width: 71.99rem) and (max-height: 51.99rem) {
-    .js.in .nav, .js:not(.in) .kit { display: none; }
-    .js.in .by { display: none; }
-    /* A group's top line: the way back, its name, and the pace. The way back is the chevron alone,
-       on the same axis as the play buttons under it; its words are kept for a screen reader. The
-       name, the notes and the phrases then share one left edge beside that column of controls. */
-    .js.chosen.in .back { display: grid; place-items: center; float: left; width: 2.75rem; height: 2.75rem; margin: 0 .75rem 0 0; padding: 0; border-radius: 50%; text-decoration: none; }
-    .back .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .back::before { width: 1.15em; height: 1.15em; margin: 0; }
-    .js.chosen .kit > .chip { margin-top: .25rem; }
-    .js.in .group h2 { min-height: 2.75rem; align-content: center; }
-    .js.in .group .note, .js.in .group .next { margin-left: 3.5rem; }
-  }
-  /* Otherwise the menu stays in view and marks the group that is showing. */
-  @media (min-width: 72rem), (min-width: 44rem) and (min-height: 52rem) {
-    .nav button[aria-current="true"] { background: var(--panel); border-color: var(--act); }
-    .js.chosen .kit > .chip { display: none; }
-    .js.chosen .group .chip { display: inline-flex; float: none; margin: 0 0 .6rem; }
-    /* The list is as wide as its longest phrase, so each star stays beside its phrase. */
-    .group ul { width: fit-content; min-width: min(100%, 24rem); max-width: 100%; }
-  }
-
-  /* Phones: one column. Phrases and Practice sit at the bottom, under the thumb. */
-  @media (max-width: 43.99rem) {
-    .js.editing .body { display: none; }
-    /* The name of the kit is for its first screen. Inside a group and in practice the room is the phrases'. */
-    .js.chosen.in:not(.editing) header, .js.chosen.in:not(.editing) .as,
-    .js.chosen[data-view="practice"]:not(.editing) header, .js.chosen[data-view="practice"]:not(.editing) .as { display: none; }
-    .js .tools { margin-top: .15rem; }
-    /* The settings sit at the foot of the screen, under the phrases, as they do on a wide screen. */
-    .js.chosen:not(.editing) .side { display: contents; }
-    .js.chosen:not(.editing) .body { order: 1; }
-    .js.chosen:not(.editing) .as, .js.chosen:not(.editing) .tools { order: 2; flex: none; }
-    .js.chosen:not(.editing) .as { margin-top: .5rem; }
-    .js.chosen main { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
-    .js.chosen.in .tools, .js.lean.chosen.in .group .note { display: none; }
-    .toast { bottom: calc(5rem + env(safe-area-inset-bottom)); }
-    .js.chosen .view {
-      position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; margin: 0;
-      border: 0; border-top: 1px solid var(--line); border-radius: 0; background: var(--bg);
-      padding: .5rem 1.25rem calc(.5rem + env(safe-area-inset-bottom)); gap: .5rem;
-    }
-    .roomy .group .ph.tgt { font-size: var(--t4); }
-    .roomy .group li { --first: calc(var(--t4) * 1.3); }
-    .roomy .card { min-height: 18rem; }
-    .roomy .p-prompt { font-size: var(--t4); }
-  }
-
-  /* Wider: the controls on the left, the phrases in the rest. */
-  @media (min-width: 44rem) {
-    .js:not(.chosen) main { padding-top: 3rem; }
-    /* A first visit with room to spare sits a little above the middle of the window, not at its top. */
-    @media (min-height: 44rem) { .js:not(.chosen) main { justify-content: center; padding-bottom: 16vh; } .js:not(.chosen) .body { flex: none; } }
-    .js.chosen main { max-width: 104rem; padding: 2rem; display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0 2.5rem; }
-    .js.chosen .side { min-height: 0; overflow-y: auto; margin: -.5rem; padding: .5rem; display: flex; flex-direction: column; }
-    .js.chosen header { display: block; }
-    .js.chosen .body { margin-top: -.5rem; }
-    .js.chosen:not(.editing) .as { margin-top: auto; padding-top: 1.25rem; }
-    .js.chosen .view { margin-top: 1.25rem; }
-    .js.chosen .ours { margin-top: 1.25rem; }
-    /* With room to spare the starred phrase is set as large as a phrase in a list. */
-    .roomy .ours li .ph.tgt, .cosy .ours li .ph.tgt { font-size: var(--t3); line-height: 1.25; }
-    .roomy .ours li .ph.nat, .cosy .ours li .ph.nat { margin-top: .15rem; }
-    .js .tools { margin-top: .6rem; }
-    .nav { margin-bottom: 1.25rem; }
-    .card { min-height: 17rem; padding: 1.5rem 1.75rem 1.4rem; }
-    .p-prompt { font-size: var(--t5); }
-    .practice { margin: 0; }
-    /* With room to spare, the phrases are the largest thing on the screen. */
-    .roomy .group li { padding: .9rem 0; }
-    .roomy .group .ph.tgt { font-size: var(--t4); line-height: 1.25; }
-    .roomy .group li { --first: calc(var(--t4) * 1.25); }
-    .js.fit1.editing .tools, .js.fit1.editing .view { display: none; }
-    .js.fit1.chosen main { padding: 1rem 1.5rem; }
-    .js.fit3.chosen main { padding: .6rem 1.5rem; }
-  }
-  /* A phone on its side: one thing at a time across the full width. */
-  @media (min-width: 44rem) and (max-width: 71.99rem) and (max-height: 40rem) {
-    .js.chosen.in:not(.editing) main, .js.editing main { grid-template-columns: minmax(0, 1fr); }
-    .js.chosen.in:not(.editing) .side, .js.editing .body { display: none; }
-    .js.editing .who { grid-template-columns: repeat(4, 1fr); }
-    .js.pair.editing .who { grid-template-columns: repeat(3, 1fr); }
-    .who .foot { grid-column: 1 / -1; }
-    .js.chosen .view { margin-top: .5rem; }
-    .js .tools { margin-top: .35rem; }
-    .nav { grid-template-columns: repeat(3, 1fr); }
-    .nav button.odd { grid-column: auto; }
-    .group ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
-  }
-  /* A small phone on its side: the phrases in two columns, the menu in three. */
-  @media (min-width: 30rem) and (max-width: 43.99rem) and (max-height: 27.99rem) {
-    .group ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
-    .nav { grid-template-columns: repeat(3, 1fr); }
-    .nav button.odd { grid-column: auto; }
-    .js.chosen:not(.editing) header, .js.chosen:not(.editing) .as { display: none; }
-    .js.chosen .view { padding-top: .25rem; padding-bottom: calc(.25rem + env(safe-area-inset-bottom)); }
-    .js.chosen main { max-width: none; padding-top: .5rem; padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); }
-    .js.chosen.in .tools { display: none; }
-    .js.editing .who { grid-template-columns: repeat(4, 1fr); }
-    .js.pair.editing .who { grid-template-columns: repeat(3, 1fr); }
-    .js.editing header, .js.editing .lead { display: none; }
-  }
-  /* Widest: menu and group side by side, and the phrases large enough to read together. */
-  @media (min-width: 72rem) {
-    .js.chosen:not([data-view="practice"]) .body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 2.5rem; align-items: start; }
-    .nav, .js.chosen.fit1 .nav, .js.chosen.fit3 .nav { grid-template-columns: 1fr; margin: 0; gap: .15rem; }
-    .nav button { border-color: transparent; }
-    .nav .label { margin: .7rem 0 0 calc(.75rem + 1px); padding: .8rem 0 .2rem; }
-    .kit { max-width: 46rem; }
-    .cosy .group h2, .roomy .group h2 { font-size: var(--t4); padding-bottom: .6rem; }
-    .cosy .group h2 .nat, .roomy .group h2 .nat { font-size: var(--t2); }
-    .cosy .group li { padding: .9rem 0; }
-    .cosy .group .ph.tgt { font-size: var(--t4); line-height: 1.25; }
-    .cosy .group li { --first: calc(var(--t4) * 1.25); }
-    .cosy .group .tr { font-size: var(--t2); }
-    .roomy .group li { padding: 1.15rem 0; }
-    .roomy .group .ph.tgt { font-size: var(--t5); line-height: 1.25; }
-    .roomy .group li { --first: calc(var(--t5) * 1.25); --play: 3.25rem; }
-    .roomy .group li .play svg { width: 1.05rem; height: 1.05rem; }
-    .roomy .group .tr { font-size: var(--t2); }
-    .roomy .group .ph.nat { font-size: var(--t3); }
-    .roomy .card { min-height: 20rem; }
-    .roomy .card.shown .ph.tgt, .cosy .card.shown .ph.tgt { font-size: var(--t5); }
-    .roomy .card.shown li, .cosy .card.shown li { --first: calc(var(--t5) * 1.25); }
-    .roomy .card.shown .tr, .cosy .card.shown .tr { font-size: var(--t2); }
-  }
-
-  /* Fitting. The script tries the roomiest layout first and steps down through these
-     until the menu, every group and the controls fit the window without scrolling. */
-  /* While choosing on a small screen, the choices matter more than the introduction. */
-  .js.fit1.chosen.editing .lead { display: none; }
-  .js.fit1 .p-ask, .js.fit1 .ours:not(.empty) h2 { display: none; }
-  .js.fit1 .ours { padding: .35rem .75rem; }
-  .js.fit1 .ours li { display: flex; gap: .5rem; }
-  .js.fit1 .ours .pin, .js.fit1 .ours .play { position: static; }
-  .js.fit1 .ours .pin { order: 1; }
-  .js.fit1 .ours .play { order: 2; }
-  .js.fit1 .ours .pin { margin-right: -.5rem; }
-  .js.fit1 .group li { padding: .45rem 0; }
-  .js.fit1 .tr { margin: .1rem 0 .2rem; }
-  .js.fit1 .group .note { margin-bottom: .3rem; }
-  .js.fit1 .nav { gap: .3rem; }
-  .js.fit1 .nav button { padding: .25rem .6rem; }
-  .js.fit1 .nav .label { margin-top: .2rem; padding-top: .35rem; }
-  .js.fit1 .card { min-height: 12rem; }
-  .js.fit1 .who { gap: .5rem; }
-  /* Tighter: the pinned phrase is one line, and the menu names each group in the reader's
-     own language only. The group itself still shows both. */
-  .js.fit2.chosen .sub, .js.fit2 .nav .tgt { display: none; }
-  /* (Inside a group or a card on a phone the bar has a line kept for the meaning, so it stays.) */
-  .js.fit2:not(.in):not([data-view="practice"]) .ours .ph.nat { display: none; }
-  @media (min-width: 44rem) { .js.fit2 .ours .ph.nat { display: none; } }
-  .js.fit2 .nav .nat { color: var(--ink); font-weight: 700; }
-  .js.fit2 .group h2 { font-size: var(--t2); padding: .35rem 0 .2rem; }
-  /* Tightest: smaller type and closer rows. */
-  .js.fit3 .group li { padding: .25rem 0; }
-  .js.fit3 .tr { margin: 0; }
-  .js.fit3 .group .ph.tgt, .js.fit3 .ours .ph.tgt { font-size: var(--t2); }
-  /* Rows this close have no room above the first line: play goes back to the middle. */
-  .js.fit3 .group li .play, .js.fit3 .card li .play { align-self: center; margin-top: 0; }
-  .js.fit3 li .tr, .js.fit3 .group .ph.nat { font-size: var(--t1); line-height: 1.35; }
-  .js.fit3 .nav { gap: .15rem; }
-  .js.fit3 .nav button { min-height: 2.4rem; padding: .1rem .6rem; }
-  .js.fit3 .nav .label { margin-top: 0; padding-top: .25rem; }
-  .js.fit3 .group h2 { padding-bottom: 0; }
-  .js.fit3 .seg button { min-height: 2.5rem; }
-  .js.fit3 .card { min-height: 9rem; padding: .75rem 1rem; }
-  .js.fit3 .p-prompt { font-size: var(--t2); }
-  .js.fit3 .card.shown li .ph.tgt { font-size: var(--t3); }
-  .js.fit3 .btn { min-height: 2.75rem; }
-
-  /* On a phone the starred phrase is a bar across the top of every screen: the one place it
-     always is, as Phrases and Practice are always at the foot. It is the starred row itself:
-     play, then the words. Inside a group and in practice the bar keeps one height whatever is
-     starred, and when nothing is, so a star can be given or taken without anything moving.
-     These rules come after the fitting ones, which would otherwise restyle the bar at each level. */
-  @media screen and (max-width: 43.99rem) {
-    /* The buttons at the two ends of a row can be pressed out to the edge of the screen: a
-       thumb that lands in the margin still lands on the button. */
-    .js.chosen .body { margin-inline: -1.25rem; padding-inline: 1.25rem; }
-    /* Here the foot of the screen is open space down to the two tabs, so the last link takes more of it. */
-    .js.chosen:not(.editing) #about-open::after { bottom: -15px; }
-    .js.chosen .group li .play, .js.chosen .group li .pin { position: relative; }
-    .js.chosen .group li .play::before, .js.chosen .group li .pin::before { content: ""; position: absolute; top: 0; bottom: 0; }
-    .js.chosen .group li .play::before { left: -1.25rem; right: -.4rem; }
-    .js.chosen .group li .pin::before { left: -.3rem; right: -.75rem; }
-    .js.chosen:not(.editing) main { padding-top: 0; }
-    .js.chosen:not(.editing) .body { margin-top: 0; }
-    /* Lean: before a phone's menu gives up its second language (fit2), it gives up the small
-       things: the kit's other name, the starred phrase's meaning on the menu, some air, and a
-       group's note. */
-    .js.lean.chosen .sub { display: none; }
-    .js.lean:not(.in):not([data-view="practice"]) .ours .ph.nat { display: none; }
-    .js.lean:not(.fit3) .nav { gap: .2rem; }
-    .js.lean:not(.fit3) .nav .label { margin-top: 0; padding-top: .3rem; }
-    .js.lean.chosen:not(.editing) .as { margin-top: .25rem; }
-    .js.chosen:not(.editing) .ours {
-      --seat: 2.75rem; --pad: .5rem;
-      order: -1; flex: none; position: sticky; top: 0; z-index: 1;
-      margin: 0 -1.25rem .35rem; padding: calc(var(--pad) + env(safe-area-inset-top)) 1.25rem var(--pad);
-      border-radius: 0; border-bottom: 1px solid var(--line); background: var(--panel); outline: 0;
-    }
-    .js.chosen:not(.editing) .ours h2 { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
-    .js.chosen:not(.editing) .ours li { display: flex; align-items: flex-start; gap: .75rem; padding: 0; }
-    .js.chosen:not(.editing) .ours li > div { min-height: var(--seat); justify-content: center; }
-    .js.chosen:not(.editing) .ours .play { position: static; order: 0; margin-top: calc((var(--seat) - 2.75rem) / 2); }
-    /* The star is given and taken on the phrase's own row. Here it only says what the bar is. */
-    .js.chosen:not(.editing) .ours .pin { display: none; }
-    .js.chosen:not(.editing) .ours li .ph.tgt { font-size: var(--t3); line-height: 1.3; }
-    .js.chosen:not(.editing) .ours li .ph.tgt::before { content: ""; display: inline-block; width: .7em; height: .7em; margin-right: .3em; background: var(--act); -webkit-mask: var(--star) center / contain no-repeat; mask: var(--star) center / contain no-repeat; }
-    .js.chosen:not(.editing) .ours li .ph.nat { font-size: var(--t1); line-height: 1.4; }
-    .js.fit3.chosen:not(.editing) .ours li .ph.tgt { font-size: var(--t2); }
-    /* On the smallest phones the bar and the foot give back what they can. */
-    .js.fit3.chosen:not(.editing) .ours { --pad: .3rem; margin-bottom: .2rem; }
-    .js.fit3.chosen:not(.editing) .as { margin-top: .25rem; }
-    /* Nothing starred: the same bar, saying what it is for, with a star where play will be. */
-    .js.chosen:not(.editing) .ours .none { display: flex; align-items: center; gap: .75rem; min-height: var(--seat); }
-    .js.chosen:not(.editing) .ours:not(.empty) .none { display: none; }
-    .js.chosen:not(.editing) .ours .none::before { content: ""; flex: none; width: 2.75rem; height: 2.75rem; background: var(--edge); -webkit-mask: var(--star-line) center / 1.5rem no-repeat; mask: var(--star-line) center / 1.5rem no-repeat; }
-
-    /* Inside a group and in practice: two lines, no more and no fewer. The script sets the
-       phrase as large as fits them (.small), and a phrase of one line leaves the other to its
-       meaning (.two takes the meaning away). A phrase that needs three lines even at the
-       smallest size (.tall) is given the bar's own top and bottom space as well, which is
-       exactly a third line: the bar still does not grow. Only a window too narrow for a screen
-       can need a fourth, and there the bar grows sooner than cut a phrase short. */
-    .js.chosen.in:not(.editing) .ours, .js.chosen[data-view="practice"]:not(.editing) .ours { --seat: calc(2.6 * var(--t2)); }
-    .js.chosen.in:not(.editing) .ours li .ph.tgt, .js.chosen[data-view="practice"]:not(.editing) .ours li .ph.tgt { font-size: var(--t2); max-height: 2.6em; overflow: hidden; }
-    .js.chosen.in:not(.editing) .ours.small li .ph.tgt, .js.chosen[data-view="practice"]:not(.editing) .ours.small li .ph.tgt { font-size: var(--t1); }
-    .js.chosen.in:not(.editing) .ours.tall li .ph.tgt, .js.chosen[data-view="practice"]:not(.editing) .ours.tall li .ph.tgt { max-height: none; line-height: calc((var(--seat) + 2 * var(--pad)) / 3); }
-    .js.chosen.in:not(.editing) .ours.tall li > div, .js.chosen[data-view="practice"]:not(.editing) .ours.tall li > div { margin-block: calc(-1 * var(--pad)); min-height: calc(var(--seat) + 2 * var(--pad)); }
-    .js.chosen.in:not(.editing) .ours.tall li .ph.tgt::before, .js.chosen[data-view="practice"]:not(.editing) .ours.tall li .ph.tgt::before { display: none; }
-    .js.chosen.in:not(.editing) .ours li .ph.nat, .js.chosen[data-view="practice"]:not(.editing) .ours li .ph.nat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .js.chosen.in:not(.editing) .ours.two li .ph.nat, .js.chosen[data-view="practice"]:not(.editing) .ours.two li .ph.nat { display: none; }
-  }
-  /* A small phone on its side has too little height to give a bar on every screen: the starred
-     phrase is one line at the top of the menu, and a group or a card has the screen to itself. */
-  @media screen and (min-width: 30rem) and (max-width: 43.99rem) and (max-height: 27.99rem) {
-    .js.chosen:not(.editing) .ours { --seat: 2.75rem; position: static; padding-top: calc(.25rem + env(safe-area-inset-top)); padding-bottom: .25rem; margin-bottom: .4rem; }
-    .js.chosen:not(.editing) .ours li .ph.tgt { font-size: var(--t2); }
-    .js.chosen:not(.editing) .ours li .ph.nat { display: none; }
-    .js.chosen.in:not(.editing) .ours, .js.chosen[data-view="practice"]:not(.editing) .ours { display: none; }
-    .js.chosen.in:not(.editing) main, .js.chosen[data-view="practice"]:not(.editing) main { padding-top: .5rem; }
-  }
-
+  /* On paper: the starred phrase, then every group, as one list in the two chosen languages. */
   @media print {
     /* Paper is light, whatever the screen is set to. */
     :root { --bg: #fff; --panel: #fff; --ink: #2b1d19; --soft: #6d574f; --line: #e7d3c8; --edge: #96857d; --act: #96462a; color-scheme: light; }
-    .group ul { width: auto; min-width: 0; }
-    .js body { height: auto; overflow: visible; }
-    .js main, .js.chosen main { display: block; height: auto; max-width: none; padding: 0; }
-    .js .side, .js .body { overflow: visible !important; margin: 0; padding: 0; }
-    .js .kit, .js .group, .js .part { display: block !important; }
-    .js .group { margin-top: 1.5rem; }
-    .who, .as, .play, .chip, .pin, .tools, .toast, .about, .none, .view, .practice, .nav, .back, .next { display: none !important; }
-    .ours { background: none; padding: 0; }
-    .ours.empty { display: none; }
+    .js body { height: auto; display: block; overflow: visible; }
+    .js main, .js.chosen main { overflow: visible; padding: 0; }
+    .who, .as, .play, .chip, .pin, .top, .next, .tools, .toast, .about, .none, .view, .practice, .nav { display: none !important; }
+    .js header, .js.chosen:not(.editing) header, .js .kit, .js .group, .js .part { display: block !important; }
     .js.chosen .lead { display: block !important; }
-    li { break-inside: avoid; }
-    h2 { break-after: avoid; }
+    .ours { padding: 0; border: 0; margin-bottom: 1rem; }
+    .ours.empty { display: none; }
+    .ours li > div { min-height: 0; }
+    .group { margin-top: 1.75rem; }
+    .group h2 { font-size: var(--t3); }
+    .group h2 .nat { font-size: var(--t1); }
+    .group ul { display: block; }
+    .group li { padding: .5rem 0; border-top: 1px solid var(--line); border-radius: 0; break-inside: avoid; }
+    .group h2, .part { break-after: avoid; }
   }

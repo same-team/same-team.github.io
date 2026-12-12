@@ -245,6 +245,24 @@ def row(pid):
     return '        <li data-id="%s"><div>%s</div></li>' % (pid, ''.join(lines))
 
 
+def nav_html():
+    """The first screen: the groups' names, each a link to its group. The three steps come last,
+    under their shared name. A name that would end its part alone in a row is marked, and takes
+    the whole row."""
+    out = []
+    steps = [g for g in kit['groups'] if g.get('step')]
+    plain = [g for g in kit['groups'] if not g.get('step')]
+    for part in (plain, steps):
+        if part and part is steps:
+            out.append('    <p class="label">%s</p>' % x('part'))
+        for i, group in enumerate(part):
+            # The last name of a part, where it would sit alone in its row: two to a row, or three.
+            last = i == len(part) - 1
+            alone = ' '.join(name for name, per in (('odd', 2), ('third', 3)) if last and len(part) % per == 1)
+            out.append('    <a href="#%s"%s>%s</a>' % (group['id'], ' class="%s"' % alone if alone else '', x('groups.%s.title' % group['id'])))
+    return '\n'.join(out)
+
+
 def kit_html():
     out = []
     steps = [g for g in kit['groups'] if g.get('step')]
@@ -252,16 +270,21 @@ def kit_html():
         gid = group['id']
         step = steps.index(group) + 1 if group in steps else 0
         if step == 1:
+            # The three steps' shared name: a heading on the long page without scripts and in print.
             out.append('    <p class="part">%s</p>' % x('part'))
-        out.append('    <section class="group" id="%s"%s>' % (gid, ' data-step' if step else ''))
+        out.append('    <section class="group" id="%s">' % gid)
+        # A group's screen, as an app lays one out: the way back and the pace across the top,
+        # then the group's name, large, and one line on what it is for.
+        out.append('      <p class="top"><a class="back" href="#top">%s</a>'
+                   '<button type="button" class="chip" data-slow aria-pressed="false">0.75×</button></p>' % t('ui.all_groups'))
         count = '<small class="step">%d / %d</small>' % (step, len(steps)) if step else ''
         out.append('      <h2>%s%s</h2>' % (x('groups.%s.title' % gid), count))
         if step == 1:
+            # The line on when the three steps are for is said once, at the first of them. (On the
+            # list it would push the last group off a phone's screen.)
             out.append('      <p class="note">%s</p>' % t('part_note'))
         if packs[codes[0]]['groups'][gid].get('note'):
             out.append('      <p class="note">%s</p>' % t('groups.%s.note' % gid))
-        # On a wide screen the switch for a slower pace sits here, at the head of the play buttons.
-        out.append('      <button type="button" class="chip" data-slow aria-pressed="false">0.75×</button>')
         if group['phrases']:
             out.append('      <ul>\n%s\n      </ul>' % '\n'.join(row(pid) for pid in group['phrases']))
         if step and step < len(steps):
@@ -279,6 +302,7 @@ def page():
     for_script = {code: {'name': p['name'], 'title': p['title'], 'audio': p['audio'], 'ui': p['ui']} for code, p in packs.items()}
     fills = {
         'kit': kit_html(),
+        'nav': nav_html(),
         'codes': json.dumps(codes),
         'replaced': json.dumps(kit.get('replaced', {})),
         'url': kit['url'],

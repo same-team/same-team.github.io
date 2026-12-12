@@ -5,7 +5,6 @@
   "scripts": {
     "test": "node sweep.js && node flows.js && node still.js && node ours.js && node touch.js && node offline.js",
     "shots": "node shots.js",
-    "levels": "node levels.js",
     "readme-images": "node readme.js"
   },
   "dependencies": {

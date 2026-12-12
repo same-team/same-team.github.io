@@ -1,8 +1,13 @@
 // The page's promises, checked at every window size, for every pair of languages, in every state:
-//   - nothing scrolls (except in the few windows too small to hold a screen, listed in README.md)
+//   - the screen is laid out as an app's: the window itself never scrolls and nothing scrolls
+//     sideways; the starred phrase's bar stays at the top and the two tabs at the foot
+//   - a press on a group's name opens that group alone, at its top, and Back returns to the list
+//   - what has to be at hand is in view without scrolling: every group's name on the list (in
+//     a window as tall as a phone held upright), a practice card's buttons, and the button that
+//     closes the choices (except in the few windows too small to hold a screen)
 //   - no line mixes two languages' scripts
 //   - a gendered phrase shows exactly the form that fits the speaker and the listener
-//   - no control is off screen, and the script throws no errors
+//   - no control is off screen to the side, and the script throws no errors
 // Every size is then checked again with wider letters, as another system's fonts would set them.
 // Usage: node sweep.js
 const { kit, launch, open, mixedLines } = require('./lib');
@@ -11,8 +16,8 @@ const only = process.env.ONLY && process.env.ONLY.split('x').map(Number);
 // 375x553 and 390x664 are phones as a browser shows them, with its bars taking some of the height.
 const sizes = [[320, 568], [360, 640], [375, 553], [375, 667], [390, 664], [390, 844], [430, 932], [568, 320], [667, 375], [844, 390], [768, 1024],
   [820, 1180], [1024, 768], [1180, 820], [1288, 666], [1280, 720], [1500, 780], [1366, 768], [1440, 900], [1920, 1080]];
-// Windows this small are allowed to scroll: a 320 px wide phone, or a small phone on its side.
-const tooSmall = (w, h) => w < 352 || h < 384;
+// In windows this small a card or the choices may need the board scrolled: a 320 px wide phone, or a phone on its side.
+const tooSmall = (w, h) => w < 352 || h < 400;
 const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(b => [a, b]));
 
 (async () => {
@@ -27,26 +32,45 @@ const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(
       const out = [], root = document.documentElement, q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)];
       const wait = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const seen = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      const box = s => q(s).getBoundingClientRect(), board = q('main');
       const check = async name => {
         await wait();
-        if (['main', '.side', '.body'].some(s => q(s).scrollHeight > q(s).clientHeight + 1) || root.scrollWidth > innerWidth) out.push(['scrolls', name]);
+        if (root.scrollHeight > innerHeight + 1 || scrollY || document.body.scrollTop) out.push(['the window scrolls', name]);
+        if (root.scrollWidth > innerWidth || board.scrollWidth > board.clientWidth + 1) out.push(['scrolls sideways', name]);
+        if (seen(q('.ours')) && Math.abs(box('.ours').top) > 1) out.push(['the bar left the top', name]);
+        if (seen(q('#view')) && Math.abs(box('#view').bottom - innerHeight) > 1) out.push(['the tabs left the foot', name]);
         if (mixed().length) out.push(['mixed', name + ': ' + mixed()[0]]);
         if (qa('button, select, a').filter(seen).some(el => { const r = el.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; })) out.push(['off screen', name]);
       };
-      await check('menu');
-      for (let i = 0; i < qa('#nav button').length; i++) {
-        qa('#nav button')[i].click();
-        await check('group ' + i);
-        if (seen(q('#back'))) q('#back').click();
+      // In view without scrolling the board: all of it between the bar and the tabs.
+      const atHand = (sel, name) => {
+        const r = box(sel), floor = seen(q('#view')) ? box('#view').top : innerHeight;
+        if (board.scrollTop || r.top < box('main').top - 1 || r.bottom > floor + 1) out.push(['needs scrolling', name + ': ' + sel + ' ends ' + Math.round(r.bottom - floor) + 'px below']);
+      };
+      await check('the list of groups');
+      // Tall enough to be a phone held upright, or wider: every group's name is in view at once.
+      if (innerHeight >= 800 || innerWidth >= 640) atHand('#nav', 'the list of groups');
+      for (const link of qa('#nav a')) {
+        const group = q(link.getAttribute('href'));
+        link.click();
+        await check('group ' + group.id);
+        const open = qa('.group').filter(seen).map(g => g.id).join();
+        if (open !== group.id || seen(q('#nav'))) out.push(['did not open alone', group.id + ': showing ' + (open || 'no group') + (seen(q('#nav')) ? ' and the list' : '')]);
+        if (board.scrollTop || group.getBoundingClientRect().top - box('main').top > 1) out.push(['did not open at its top', group.id]);
+        group.querySelector('.back').click();
+        await wait();
+        if (!seen(q('#nav')) || qa('.group').some(seen)) out.push(['Back did not return to the list', group.id]);
       }
-      q('[data-view=practice]').click();
+      q('button[data-view=practice]').click();
       await check('practice, first card');
+      atHand('.acts', 'practice, first card');
       while (!q('#p-play').hidden) { q('#p-show').click(); q('#p-good').click(); }
       await check('practice, done');
+      atHand('#p-all', 'practice, done');
       q('#p-all').click();
-      while (!q('#p-play').hidden) { q('#p-show').click(); await check('practice answer: ' + q('#p-prompt').textContent); q('#p-good').click(); }
-      q('#change').click(); await check('choosing'); q('#done').click();
-      q('[data-view=list]').click();
+      while (!q('#p-play').hidden) { q('#p-show').click(); await check('practice answer: ' + q('#p-prompt').textContent); atHand('.acts', 'practice answer: ' + q('#p-prompt').textContent); q('#p-good').click(); }
+      q('#change').click(); await check('choosing'); atHand('#done', 'choosing'); q('#done').click();
+      q('button[data-view=list]').click();
       for (const me of 'mf') for (const you of 'mf') {
         q('#change').click(); q(`[data-set=me][data-value=${me}]`).click(); q(`[data-set=you][data-value=${you}]`).click(); q('#done').click();
         await wait();
@@ -58,12 +82,12 @@ const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(
       }
       return out;
     }, mixedLines.toString());
-    const bad = found.filter(([kind]) => !(kind === 'scrolls' && tooSmall(w, h))).concat(page.errors.map(e => ['error', e]));
-    const scrolls = found.filter(([kind]) => kind === 'scrolls').length;
+    const bad = found.filter(([kind]) => !(kind === 'needs scrolling' && tooSmall(w, h))).concat(page.errors.map(e => ['error', e]));
+    const scrolls = found.filter(([kind]) => kind === 'needs scrolling').length;
     const note = wide ? ' (wider letters)' : '';
     if (bad.length) { failures += bad.length; console.log(`FAIL ${w}x${h} ${ui}>${learn}${note}`); bad.slice(0, 6).forEach(([kind, what]) => console.log(`     ${kind}: ${what}`)); }
-    else if (scrolls) console.log(`     ${w}x${h} ${ui}>${learn}${note}: ${scrolls} states scroll (allowed: window too small)`);
-    if (process.env.SHOW && scrolls) found.filter(([kind]) => kind === 'scrolls').forEach(([, what]) => console.log('        ' + what));
+    else if (scrolls) console.log(`     ${w}x${h} ${ui}>${learn}${note}: ${scrolls} states need scrolling (allowed: window too small)`);
+    if (process.env.SHOW && scrolls) found.filter(([kind]) => kind === 'needs scrolling').forEach(([, what]) => console.log('        ' + what));
     await page.done();
   }
   await browser.close();
