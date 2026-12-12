@@ -46,13 +46,14 @@ async function open(browser, { w, h, dpr = 1, ls = {}, dark = false, nojs = fals
     HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
     if (window.speechSynthesis) speechSynthesis.speak = function () {};
   });
-  // WIDE sets how much wider. The default is what Linux was seen to add to this system's letters: at .06em a
-  // word that filled its column here to the pixel still passed, and ran past it there.
+  // WIDE sets how much wider. The default is what Linux was seen to add to this system's letters, found the
+  // hard way twice: at .06em a word that filled its column here still passed and ran past it there, and at
+  // .08em a group's name that wraps there did not wrap here.
   if (wide) await page.evaluateOnNewDocument(by => {
     const style = document.createElement('style');
     style.textContent = 'body, button, select { letter-spacing: ' + by + ' !important; }';
     new MutationObserver((_, seen) => { if (document.head) { document.head.appendChild(style); seen.disconnect(); } }).observe(document, { childList: true, subtree: true });
-  }, process.env.WIDE || '.08em');
+  }, process.env.WIDE || '.1em');
   await page.evaluateOnNewDocument(saved => {
     if (sessionStorage.getItem('seeded')) return;
     for (const k in saved) localStorage.setItem(k, saved[k]);
