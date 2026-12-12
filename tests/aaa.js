@@ -161,7 +161,9 @@ async function screens(page) {
         const main = document.querySelector('main').getBoundingClientRect();
         const fixed = [...document.querySelectorAll('body *')].filter(el => seen(el) && !el.closest('dialog') && ['fixed'].includes(getComputedStyle(el).position)).map(el => el.className);
         const bars = [...document.querySelectorAll('.ours, .view')].filter(seen).map(el => el.getBoundingClientRect()).filter(r => r.top < main.bottom - 1 && r.bottom > main.top + 1).length;
-        return { heading: [...(document.querySelector('dialog[open]') || document).querySelectorAll('h1, h2')].some(seen), fixed, bars, errors: 0 };
+        // (A heading kept for a screen reader and not drawn, as Practice's is on a short phone, is still the screen's heading.)
+        const named = h => h.getClientRects().length > 0 && getComputedStyle(h).visibility !== 'hidden';
+        return { heading: [...(document.querySelector('dialog[open]') || document).querySelectorAll('h1, h2')].some(named), fixed, bars, errors: 0 };
       });
       expect(`${where}, ${screen}: the screen has a heading`, frame.heading);
       expect(`${where}, ${screen}: nothing lies over the screen that scrolls`, !frame.fixed.length && !frame.bars, frame);
@@ -337,7 +339,8 @@ async function screens(page) {
   // The reader's own text spacing (1.4.12): nothing runs out of its box or off the screen
   for (const [ui, learn] of pairs) {
     const page = await open(browser, { w: 320, h: 568, ls: { ui, learn, me: 'f', you: 'm', ours: 'twenty-and-back' } });
-    await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }' });
+    // (SPACING tries a wider letter spacing than the .12em the standard names: it stands in for another system's wider letters.)
+    await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: ' + (process.env.SPACING || '.12em') + ' !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }' });
     for (const [screen, acts] of (await screens()).filter(([name]) => !/message|half said/.test(name))) {
       await page.evaluate(() => { const d = document.querySelector('dialog[open]'); if (d) d.close(); document.querySelector('button[data-view=list]').click(); });
       for (const act of acts) { await page.evaluate(act); await sleep(40); }
