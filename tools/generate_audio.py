@@ -55,6 +55,9 @@ passes the package a pace for each sound where it documents one pace for the phr
 version may not take it. If the script fails there, or "didn't" loses its d's again, look
 there first.
 
+Both voices are then finished warmer than the model gives them (SPEED, LOWER and TONE below
+say how, and why): slower, a little lower, with less of the bright top of the sound.
+
 The voices are Kokoro's own, named in VOICES below and kept in tools/voices/kokoro, so any
 clip can be remade in the same voice. The package fetches the model itself, and any other
 voice by name, from https://huggingface.co/hexgrad/Kokoro-82M the first time it is used.
@@ -87,8 +90,16 @@ VOICES = {
 # Each voice at the pace that suits it: a learner's pace, a little under the voice's own.
 SPEED = {
     "uk": {"female": 0.92, "male": 1.05},
-    "en": {"female": 1.0, "male": 1.0},
+    "en": {"female": 0.76, "male": 0.76},
 }
+# The English voices as the model gives them were heard beside the Ukrainian ones as "cold":
+# they measured 4 to 8 dB brighter (2 to 8 kHz), thinner (120 to 500 Hz), and the man's higher.
+# So each is finished warmer, by ear (the pick was H of eight, on 2026-12-12): said slowly
+# (SPEED above), the voice set a little lower (LOWER, in semitones: pitch and the mouth's own
+# resonances together, as a larger voice has them), the hard top of the sound taken down and
+# the body of it brought up (TONE, ffmpeg filters). A voice with no entry is left as it is.
+LOWER = {"en": {"female": 1.0, "male": 1.5}}
+TONE = {"en": {"female": "highshelf=f=2600:g=-10,lowshelf=f=280:g=4", "male": "highshelf=f=2800:g=-7.5,lowshelf=f=240:g=4"}}
 # HolosTTS does not say a phrase the same way twice, so it says each a few times and the
 # steadiest take is kept. Kokoro's takes are the same length and differ only in fine detail.
 TAKES = {"uk": 3, "en": 1}
@@ -260,7 +271,13 @@ for gender in ("female", "male"):
         audio = max((take for take in takes if abs(len(take) - usual) <= 0.12 * usual), key=lambda take: steadiness(take, sr))
         audio = audio / np.abs(audio).max() * PEAK
         audio = np.concatenate([np.zeros(int(PAD_BEFORE * sr)), audio, np.zeros(int(PAD_AFTER * sr))])
-        chain = ["highpass=f=70"] + ([a.male_filter] if gender == "male" and a.male_filter else [])
+        chain = ["highpass=f=70"]
+        lower = LOWER.get(a.lang, {}).get(gender)
+        if lower:  # played at a lower rate, which lowers the voice, then brought back to its length
+            ratio = 2 ** (-lower / 12)
+            chain += ["asetrate=%d" % round(sr * ratio), "aresample=%d" % sr, "atempo=%.4f" % (1 / ratio)]
+        chain += [TONE[a.lang][gender]] if TONE.get(a.lang, {}).get(gender) else []
+        chain += [a.male_filter] if gender == "male" and a.male_filter else []
         with tempfile.NamedTemporaryFile(suffix=".wav") as wav, tempfile.NamedTemporaryFile(suffix=".wav") as shaped:
             sf.write(wav.name, audio, sr)
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav.name, "-af", ",".join(chain), shaped.name], check=True)
