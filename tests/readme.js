@@ -51,11 +51,15 @@ const out = path.join(ROOT, 'docs', 'images');
           <div style="font-size:38px;color:#4f3f38;line-height:1.2" lang="uk">Одна команда</div>
         </div>
       </div>
-      <div style="margin:auto 0;background:#ffffff;border-radius:28px;padding:36px 48px">
-        <div style="font-size:92px;font-weight:700;letter-spacing:-.01em;line-height:1.15" lang="uk"><span style="color:#7a2e14">Ми одна</span> команда.</div>
-        <div style="font-size:50px;margin-top:14px">We’re on the same team.</div>
+      <div style="margin:auto 0;background:#ffffff;border-radius:36px;padding:40px 48px 44px;display:flex;align-items:center;gap:40px">
+        <div style="flex:none;width:124px;height:124px;border-radius:50%;background:#7a2e14;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="50" height="50"><path d="M7 4.5v15l13-7.5z" fill="#ffffff"/></svg></div>
+        <div>
+          <div style="font-size:86px;font-weight:700;letter-spacing:-.01em;line-height:1.2" lang="uk"><span style="background:#f5dfd5;text-decoration:underline;text-decoration-color:#7a2e14;text-decoration-thickness:6px;text-underline-offset:.17em;text-decoration-skip-ink:none">Ми одна </span>команда.</div>
+          <div style="font-size:46px;margin-top:16px">We’re on the same team.</div>
+        </div>
       </div>
-      <div style="font-size:38px;font-weight:600;color:#1f1411">For couples who speak different languages.</div>
+      <div style="font-size:36px;font-weight:600;line-height:1.3">Words for making peace.</div>
+      <div style="font-size:36px;line-height:1.3;color:#4f3f38">For couples who speak different languages.</div>
     </div>`);
   for (const [file, size] of [['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]]) {
     await draw(file, size, size, `<div style="height:100%;display:grid;place-items:center">${rings(Math.round(size * 0.78))}</div>`);

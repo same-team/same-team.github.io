@@ -8,18 +8,18 @@
 <link rel="canonical" href="https://same-team.github.io/">
 <meta name="theme-color" content="#f6f0eb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#140e0c" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Words for making peace, for couples who speak different languages. Audio and practice for every phrase.">
-<meta property="og:title" content="Same Team: Words for making peace">
-<meta property="og:description" content="Words for making peace, for couples who speak different languages. Audio and practice for every phrase.">
+<meta name="description" content="Every couple has hard moments. Short phrases for finding the way back to each other, in Ukrainian and English, each one spoken aloud. Free and private.">
+<meta property="og:title" content="Same Team: words for making peace, in two languages">
+<meta property="og:description" content="Every couple has hard moments. Short phrases for finding the way back to each other, in Ukrainian and English, each one spoken aloud. Free and private.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://same-team.github.io/">
 <meta property="og:site_name" content="Same Team">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="uk_UA">
-<meta property="og:image" content="https://same-team.github.io/og.png?v=4">
+<meta property="og:image" content="https://same-team.github.io/og.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Same Team. Words for making peace, for couples who speak different languages. A Ukrainian phrase and its English meaning.">
+<meta property="og:image:alt" content="Same Team. A phrase for making peace as the app shows it while it plays: a play button, a Ukrainian line with its first words marked, and its English meaning. Words for making peace, for couples who speak different languages.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -830,7 +830,7 @@
     <p><span class="t" data-l="uk" lang="uk">Можна вільно поширювати й адаптувати на умовах ліцензії:</span><span class="t" data-l="en" lang="en">Free to share and adapt under this license:</span></p>
     <p class="links" lang="en"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
     <p class="links"><a href="review.html"><span class="t" data-l="uk" lang="uk">Допоможіть перевірити переклади.</span><span class="t" data-l="en" lang="en">Help check the translations.</span></a></p>
-    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">1835.9390</span></p>
+    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">9917.8173</span></p>
   </div>
 </dialog>
 
@@ -1605,7 +1605,7 @@
   // front whether what is published is still what it is, and if not it starts again as the new
   // one: that is the one moment a reader expects an app to open afresh, and nothing is playing.
   // It tries once for each version, so a network that still hands out the old page is not asked twice.
-  var version = '1835.9390';
+  var version = '9917.8173';
   function renew() {
     if (!/^https?:$/.test(location.protocol) || document.hidden) return;
     fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (now) {
