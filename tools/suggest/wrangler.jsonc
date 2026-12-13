@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "same-team-suggest",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-12",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  // Whose page may send, and where a suggestion is opened as an issue. The token is a secret:
+  //   npx wrangler secret put GITHUB_TOKEN
+  "vars": {
+    "ALLOWED_ORIGIN": "https://same-team.github.io",
+    "GITHUB_REPO": "same-team/feedback"
+  },
+  // A few a minute from one sender, and a few more from everyone together.
+  "ratelimits": [
+    { "name": "PER_SENDER", "namespace_id": "4101", "simple": { "limit": 3, "period": 60 } },
+    { "name": "OVERALL", "namespace_id": "4102", "simple": { "limit": 12, "period": 60 } }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": { "head_sampling_rate": 1 }
+  }
+}

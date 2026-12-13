@@ -54,6 +54,7 @@ Everything a language needs is in one file.
 | `src/review.html`, `tools/apply_review.py` | The review sheet a native speaker fills in, and the tool that records what they return. |
 | `tools/generate_audio.py` | Remakes the Ukrainian clips that are out of date. `audio/uk/clips.json` records the text each clip was made from. |
 | `tools/voices/` | The voices the clips are made with, and the licences they came under. |
+| `tools/suggest/` | The small service behind "Suggest a phrase": a Cloudflare Worker that takes a suggestion from the page and opens an issue in a private repository, without a name. Its address is `"suggest"` in `src/kit.json`; while that is empty the page does not offer it. `node tools/suggest/test.mjs` checks every promise it makes; its own README says how to put it up. |
 | `tests/` | Browser checks of the built page, and the README's screenshots. They need Node and Chrome. |
 
 Edit the sources, then run `python3 tools/build.py`. `python3 tools/build.py --check` changes nothing and fails if anything is out of date, including a clip whose phrase has changed since it was made.
@@ -92,7 +93,7 @@ The page is `src/page.html`, `src/style.css`, `src/boot.js` and `src/app.js`; th
 - **It works without scripts and in print**, as one long list.
 - **Six type sizes**, `--t0` to `--t5`, and no sizes in between. **Four grounds and three colours of text** (`--bg`, `--surface`, `--fill`, `--wash`; `--ink`, `--soft`, `--tint`), and every one of the three is at least 7:1 on every one of the four, in light and in dark.
 - **Accessible to the strictest standard.** See [Accessibility](#accessibility).
-- **Nothing leaves the browser.** No analytics, no accounts, no network requests other than the page's own files.
+- **Nothing leaves the browser unless the reader sends it.** No analytics, no accounts, no network requests other than the page's own files, with one exception that the reader makes: "Suggest a phrase" sends the words they wrote, the kit's version and their two languages, when they press Send, and says so on the form.
 
 Before opening a pull request:
 

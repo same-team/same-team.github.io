@@ -225,6 +225,41 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
   expect('no script errors', !page.errors.length, page.errors);
   await page.done();
 
+  console.log('Suggest a phrase');
+  page = await open(browser, { w: 390, h: 844, ls: me });
+  s = await page.evaluate(() => ({ offered: !document.querySelector('#suggest-open').hidden, to: document.querySelector('meta[name=suggest]').content, sheet: document.querySelector('#suggest').open }));
+  expect('it is offered only where the kit has somewhere to send it, and nothing is open or sent until it is asked for', s.offered === !!s.to && !s.sheet, s);
+  // Somewhere to send, for this check: what the page would send is caught, and nothing leaves this machine.
+  s = await page.evaluate(async () => {
+    const q = sel => document.querySelector(sel), out = { sent: [] };
+    let answer = 201;
+    window.fetch = (url, init) => { out.sent.push({ url, method: init.method, type: init.headers['Content-Type'], body: JSON.parse(init.body) }); return answer ? Promise.resolve(new Response('{"ok":true}', { status: answer })) : Promise.reject(new TypeError('offline')); };
+    const settle = () => new Promise(r => setTimeout(r, 60));
+    q('meta[name=suggest]').content = 'https://suggest.test/'; q('#suggest-open').hidden = false;
+    q('#suggest-open').click();
+    out.opened = q('#suggest').open && document.activeElement.id === 'suggest-text';
+    q('#suggest-send').click(); await settle();
+    out.empty = { said: q('#suggest-said').textContent, sent: out.sent.length };
+    q('#suggest-text').value = '  Мені соромно.  '; q('#suggest-send').click(); await settle();
+    out.thanks = { said: q('#suggest-said').textContent, left: q('#suggest-text').value, ready: !q('#suggest-send').disabled };
+    answer = 0; q('#suggest-text').value = 'Мені прикро.'; q('#suggest-send').click(); await settle();
+    out.failed = { said: q('#suggest-said').textContent, kept: q('#suggest-text').value, ready: !q('#suggest-send').disabled };
+    answer = 502; q('#suggest-send').click(); await settle();
+    out.refused = { said: q('#suggest-said').textContent, kept: q('#suggest-text').value };
+    q('#suggest .sheet-top button').click();
+    out.closed = !q('#suggest').open;
+    return out;
+  });
+  expect('it opens a sheet with the field ready to write in', s.opened, s);
+  expect('Send with nothing written says so, and sends nothing', s.empty.said === 'Write a few words first.' && s.empty.sent === 0, s.empty);
+  expect('a suggestion is sent once, to the kit\'s address, as the words, the version and the two languages, and nothing else',
+    s.sent[0].url === 'https://suggest.test/' && s.sent[0].method === 'POST' && s.sent[0].type === 'application/json' && Object.keys(s.sent[0].body).sort().join() === 'learn,message,ui,version,website' && s.sent[0].body.message === 'Мені соромно.' && s.sent[0].body.website === '' && /^\d{4}\.\d{4}$/.test(s.sent[0].body.version) && s.sent[0].body.ui === 'en' && s.sent[0].body.learn === 'uk', s.sent[0]);
+  expect('then it says thank you, and the field is empty for another', s.thanks.said === 'Sent. Thank you.' && s.thanks.left === '' && s.thanks.ready, s.thanks);
+  expect('with no connection it says so and keeps the words', /did not send/.test(s.failed.said) && s.failed.kept === 'Мені прикро.' && s.failed.ready, s.failed);
+  expect('and the same when the other end refuses', /did not send/.test(s.refused.said) && s.refused.kept === 'Мені прикро.' && s.closed, s.refused);
+  expect('no script errors', !page.errors.length, page.errors);
+  await page.done();
+
   console.log('The browser\'s own bar takes the colour of the page, which is what is at the top of every screen');
   for (const [name, o, want] of [['a phone, once in', { w: 390, h: 844, ls: me }, '--bg'], ['a phone, first visit', { w: 390, h: 844 }, '--bg'], ['a wide screen', { w: 1440, h: 900, ls: me }, '--bg'], ['a phone in the dark', { w: 390, h: 844, ls: me, dark: true }, '--bg']]) {
     page = await open(browser, o);

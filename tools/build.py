@@ -273,6 +273,15 @@ def corner_html():
     return '<button type="button" class="pick lang" data-toggle="ui"><span class="short"></span></button>' + signs_html()
 
 
+def suggest_to():
+    """Where "Suggest a phrase" sends: the address of the small service in tools/suggest, or nothing
+    (and then the page does not offer it)."""
+    to = kit.get('suggest', '')
+    if to and not re.match(r'^https://[a-z0-9.-]+(/[\w./-]*)?$', to):
+        fail('src/kit.json: "suggest" is an https address, or empty')
+    return to
+
+
 def hued(group):
     """A group's own hue, where it has one (an angle on the colour wheel): the styles make its tint from it."""
     hue = group.get('hue')
@@ -361,6 +370,7 @@ def page():
         'packs': json.dumps(for_script, ensure_ascii=False).replace('</', '<\\/'),
         'lang-css': ', '.join('.js[data-ui="%s"] .t[data-l="%s"]' % (c, c) for c in codes) + ' { display: revert; }',
         'version': VERSION,
+        'suggest': suggest_to(),
         'options': ''.join('<option value="%s" lang="%s">%s</option>' % (c, c, esc(packs[c]['name'])) for c in codes),
     }
 

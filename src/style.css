@@ -61,7 +61,7 @@
   /* The ring round the focused control: as dark as the words, thick, and clear of the control, so
      it shows on every ground. It is for someone using keys: the script marks the page while keys
      are in use, and after a touch or a click no ring is drawn. */
-  button:focus-visible, a:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   .js:not(.keys) :is(button, a, select, [tabindex]):focus-visible { outline: 0; }
   /* Sentences to read (not labels) get room between their lines and stop before a line grows too long to follow. */
   .lead, .note, .credit, .hint, .p-ask, .p-done p, .about p, .none, .toast { line-height: 1.5; max-width: 34em; }
@@ -139,7 +139,9 @@
   .js[data-you="m"] [data-listener="f"], .js[data-you="f"] [data-listener="m"] { display: none; }
   /* About this kit: a row that opens it, like a row of the list. Under it, whose work the groups follow. */
   .tools { margin-top: 1rem; }
-  #about-open { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 3.25rem; padding: .5rem .75rem .5rem 1rem; border-radius: var(--r); background: var(--surface); font-weight: 600; text-align: start; }
+  .tools { display: grid; gap: .5rem; }
+  .tools button { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 3.25rem; padding: .5rem .75rem .5rem 1rem; border-radius: var(--r); background: var(--surface); font-weight: 600; text-align: start; }
+  .js:not(.chosen) #suggest-open { display: none; }
   .fine { margin-top: .8rem; }
   .credit { display: block; margin-top: .5rem; font-size: var(--t1); color: var(--soft); }
   /* The way to the review sheet sits on a line of its own, tall enough to press. */
@@ -185,12 +187,12 @@
   .nav .label { display: flex; flex-direction: column; margin: .875rem .75rem .4rem; font-size: var(--t2); line-height: 1.3; }
   .nav .label .nat { font-weight: 400; }
   /* One chevron, drawn, pointing forward; the way back turns it. */
-  .nav a::after, #about-open::after, .back::before, .next button::after {
+  .nav a::after, .tools button::after, .back::before, .next button::after {
     content: ""; flex: none; display: inline-block; width: 1em; height: 1em; background: currentColor;
     -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat;
   }
   .nav a::after { position: absolute; right: .75rem; top: 50%; width: .8rem; height: .8rem; margin-top: -.4rem; background: var(--edge); }
-  #about-open::after { width: .8rem; height: .8rem; background: var(--edge); }
+  .tools button::after { width: .8rem; height: .8rem; background: var(--edge); }
   .back::before { transform: scaleX(-1); }
 
   /* A group's screen, as an app lays one out. Across the top, the way back to the list, with
@@ -393,7 +395,9 @@
   .about::backdrop { background: rgba(20, 12, 10, .6); }
   .sheet-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1rem .75rem 1.25rem; border-bottom: 1px solid var(--line); }
   .about h2 { font-size: var(--t3); line-height: 1.2; }
-  .sheet-top .btn { width: auto; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 2rem; background: var(--fill); color: var(--ink); }
+  .sheet-top .btn { flex: none; width: auto; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 2rem; background: var(--fill); color: var(--ink); white-space: nowrap; }
+  .sheet-top h2 { min-width: 0; }
+  .sheet-top form { flex: none; }
   .about .pages { min-height: 0; overflow: hidden auto; padding: .25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); }
   .about .pages:focus-visible { outline-offset: -3px; }
   .about p { margin-top: 1rem; }
@@ -404,6 +408,13 @@
   .about .links { margin-top: .25rem; }
   .about .links a { display: flex; align-items: center; width: fit-content; min-height: 2.75rem; }
   @media (min-width: 40rem) and (min-height: 34rem) { .about { margin: auto; border-radius: 1.5rem; } }
+  /* Suggest a phrase: the same sheet, holding one question, a field to answer it in, and Send. */
+  #suggest-form label { display: block; margin-top: 1rem; font-weight: 600; line-height: 1.4; }
+  textarea { display: block; width: 100%; min-height: 8rem; margin-top: .6rem; padding: .75rem .9rem; font: inherit; line-height: 1.5; color: inherit; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r2); resize: vertical; }
+  #suggest-form .hint { margin-top: .6rem; }
+  .said { font-weight: 600; }
+  #suggest-send { margin-top: 1rem; }
+  html:not(.js) #suggest { display: none; }
   html:not(.js) .about { display: block; position: static; width: auto; max-width: none; max-height: none; margin: 2.5rem 0 0; overflow: visible; background: none; }
   html:not(.js) .sheet-top { padding-inline: 0; border: 0; }
   html:not(.js) .sheet-top form { display: none; }
@@ -452,17 +463,17 @@
   }
 
   @media (hover: hover) {
-    .nav a:hover, #about-open:hover, .group li:hover { background: var(--fill); }
+    .nav a:hover, .tools button:hover, .group li:hover { background: var(--fill); }
     .back:hover, .pick:hover, .more:hover, .chip:hover:not(.slowed), .sheet-top .btn:hover, .seg button:hover:not([aria-pressed="true"]) { background: var(--line); }
     .pin:hover { color: var(--tint); }
   }
-  .nav a:active, #about-open:active { background: var(--fill); }
+  .nav a:active, .tools button:active { background: var(--fill); }
   .back:active, .pick:active, .more:active, .chip:active:not(.slowed), .sheet-top .btn:active { background: var(--line); }
   @media (prefers-reduced-motion: no-preference) {
     /* A pressed control gives a little under the finger. */
     .play:active, .pin:active, .back:active, .chip:active, .pick:active, .view button:active svg { transform: scale(.94); }
     .btn:active:not(:disabled), .next button:active, .seg button:active { transform: scale(.98); }
-    .play, .chip, .back, .pick, .next button, .btn, .seg button, .nav a, #about-open, .pin, .group li, .view button, .view svg { transition: background .15s, color .15s, transform .1s, box-shadow .15s; }
+    .play, .chip, .back, .pick, .next button, .btn, .seg button, .nav a, .tools button, .pin, .group li, .view button, .view svg { transition: background .15s, color .15s, transform .1s, box-shadow .15s; }
     /* The one authored moment: the answer arriving. It starts visible, so nothing waits on it. */
     .card li { animation: arrive .32s cubic-bezier(.16, 1, .3, 1); }
     /* About comes up from the foot and leaves the way it came, quicker (where the browser can

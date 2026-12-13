@@ -608,6 +608,37 @@
   });
   about.addEventListener('click', function (e) { if (e.target === about && about.close) about.close(); });
 
+  // Suggest a phrase: a feeling the reader could not find the words for here, written in their
+  // own language and sent, without a name, for the kit's makers to consider. It is the one
+  // thing the page ever sends, and only when Send is pressed. Where there is nowhere to send
+  // it (no address in the kit), the page does not offer it.
+  var suggest = $('suggest');
+  function suggestTo() { return (document.querySelector('meta[name="suggest"]') || {}).content || ''; }
+  function said(key) { $('suggest-said').textContent = key ? t(key) : ''; $('suggest-said').hidden = !key; }
+  $('suggest-open').hidden = !suggestTo();
+  $('suggest-open').addEventListener('click', function () {
+    stop();
+    said('');
+    suggest.showModal ? suggest.showModal() : suggest.setAttribute('open', '');
+    $('suggest-text').focus(still());
+  });
+  suggest.addEventListener('click', function (e) { if (e.target === suggest && suggest.close) suggest.close(); });
+  $('suggest-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var words = $('suggest-text').value.trim();
+    if (!words) { said('suggest_empty'); $('suggest-text').focus(still()); return; }
+    $('suggest-send').disabled = true;
+    fetch(suggestTo(), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: words, website: $('suggest-site').value, version: version, ui: root.dataset.ui, learn: root.dataset.learn }) })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        $('suggest-text').value = '';
+        said('suggest_thanks');
+      })
+      .catch(function () { said('suggest_failed'); })
+      .then(function () { $('suggest-send').disabled = false; });
+  });
+
   // Practice: see the meaning, say the phrase, then check. A phrase that was known
   // comes back after a longer gap each time; a missed one comes back a few cards later.
   // New phrases come a few at a time, the starred one first.

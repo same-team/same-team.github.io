@@ -23,6 +23,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="suggest" content="{{suggest}}">
 <meta name="apple-mobile-web-app-title" content="Same Team">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f6f0eb'/%3E%3Ccircle cx='12.5' cy='16' r='7' fill='none' stroke='%237a2e14' stroke-width='2.6'/%3E%3Ccircle cx='19.5' cy='16' r='7' fill='none' stroke='%237a2e14' stroke-width='2.6'/%3E%3C/svg%3E">
 <script>
@@ -70,7 +71,7 @@
   <nav class="nav" id="nav">
 {{nav}}
   </nav>
-  <p class="tools"><button type="button" id="about-open">{{t:ui.about}}</button></p>
+  <p class="tools"><button type="button" id="suggest-open" hidden>{{t:ui.suggest}}</button><button type="button" id="about-open">{{t:ui.about}}</button></p>
 
   <div class="kit">
 {{kit}}
@@ -141,6 +142,22 @@
     <p class="links"><a href="review.html">{{t:ui.help_check}}</a></p>
     <p class="build">{{t:ui.version}} <span id="version">{{version}}</span></p>
   </div>
+</dialog>
+
+<dialog class="about" id="suggest" aria-labelledby="suggest-title">
+  <div class="sheet-top">
+    <h2 id="suggest-title">{{t:ui.suggest}}</h2>
+    <form method="dialog"><button class="btn">{{t:ui.close}}</button></form>
+  </div>
+  <form class="pages" id="suggest-form">
+    <label for="suggest-text">{{t:ui.suggest_label}}</label>
+    <textarea id="suggest-text" rows="5" maxlength="2000"></textarea>
+    <p class="hint">{{t:ui.suggest_hint}}</p>
+    <p class="vh" aria-hidden="true"><label>Website <input id="suggest-site" name="website" tabindex="-1" autocomplete="off"></label></p>
+    <p class="said" id="suggest-said" role="status" hidden></p>
+    <button class="btn main" id="suggest-send">{{t:ui.suggest_send}}</button>
+    <p class="credit">{{t:ui.suggest_sent_with}}</p>
+  </form>
 </dialog>
 
 <script type="application/json" id="packs">{{packs}}</script>

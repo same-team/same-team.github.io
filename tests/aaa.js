@@ -82,7 +82,7 @@ const measure = () => {
     if (got < 3) out.drawings.push([name(svg.parentElement), +got.toFixed(2)]);
   }
   // Controls: as large as a fingertip
-  for (const el of scope.querySelectorAll('button, a[href], select, [tabindex="0"]')) {
+  for (const el of scope.querySelectorAll('button, a[href], select, textarea, [tabindex="0"]')) {
     if (!shown(el) || el.disabled) continue;
     if (el.matches('a') && el.closest('p, small') && getComputedStyle(el).display === 'inline') continue;
     if (el.matches('[role=region]')) continue;
@@ -91,7 +91,7 @@ const measure = () => {
     if (r.width < 44 || r.height < 44) out.small.push([name(el), Math.round(r.width), Math.round(r.height)]);
   }
   // Sentences: room between the lines, and lines that end before they are too long to follow
-  const sentences = '.lead, .note, .credit, .hint, .p-ask, .p-done p, .about p:not(.links), .none, #toast-text';
+  const sentences = '.lead, .note, .credit, .hint, .p-ask, .p-done p, .about p:not(.links):not(.vh), .none, #toast-text';
   for (const el of scope.querySelectorAll(sentences)) {
     if (!shown(el)) continue;
     const s = getComputedStyle(el), size = parseFloat(s.fontSize);
@@ -120,6 +120,9 @@ async function screens(page) {
     ['practice, done', [`${q('button[data-view=practice]')}.click()`, `while (!${q('#p-play')}.hidden) { ${q('#p-show')}.click(); ${q('#p-good')}.click(); }`]],
     ['the foot of the list', [`${q('main')}.scrollTop = 99999`]],
     ['About', [`${q('#about-open')}.click()`, `${q('#about-text')}.scrollTop = 99999`]],
+    // (Offered here whether or not the kit has an address for it yet, so its sheet is always measured.)
+    ['Suggest a phrase, said to have failed', [`${q('#suggest-open')}.hidden = false`, `${q('#suggest-open')}.click()`, `${q('#suggest-text')}.value = 'Мені соромно, і я не знаю, як це сказати.'`,
+      `${q('#suggest-said')}.textContent = 'That did not send. Your words are still here. Check your connection and try again.'; ${q('#suggest-said')}.hidden = false`]],
     ['a message', [`${q('#toast-text')}.textContent = 'That clip did not play. Check your connection and try again.'; ${q('#toast')}.hidden = false`]],
   ];
 }
