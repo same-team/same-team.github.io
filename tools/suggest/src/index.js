@@ -98,7 +98,13 @@ export default {
         },
         body: JSON.stringify({ title, body, labels: ['suggestion'] }),
       });
-      if (!made.ok) { log('failed', { status: made.status }); return reply(502, { ok: false }); }
+      if (!made.ok) {
+        // GitHub's own word for why (for example "Bad credentials"), which says nothing of the sender.
+        let why = '';
+        try { why = String((await made.json()).message || '').slice(0, 200); } catch (e) {}
+        log('failed', { status: made.status, github: why });
+        return reply(502, { ok: false });
+      }
       log('opened', { length: message.length, ui, learn, version });
       return reply(201, { ok: true });
     } catch (e) {

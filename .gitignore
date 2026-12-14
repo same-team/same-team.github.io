@@ -3,3 +3,6 @@ tests/out/
 .DS_Store
 __pycache__/
 .claude/
+.wrangler/
+.dev.vars
+.env

@@ -530,7 +530,8 @@ def worker():
             fail('%s is missing; the page keeps it for use without a connection' % name)
         with open(os.path.join(ROOT, name), 'rb') as f:
             mark.update(f.read())
-    files = ['./', 'index.html', 'review.html'] + kept
+    # The keeper itself is part of the version: a phone replaces what it kept only when sw.js changes.
+    mark.update(read('src/sw.js').encode('utf-8'))
     # The version is worked out from everything the page is made of, so it changes when any of
     # it does and at no other time. The page shows it under Settings as a number (digits read
     # the same in every language), and asks version.txt whether it is still the one published.
@@ -538,6 +539,10 @@ def worker():
     version = number[:4] + '.' + number[4:]
     outputs['index.html'] = outputs['index.html'].replace(VERSION, version)
     outputs['version.txt'] = version + '\n'
+    # Each file with its size, so the keeper can tell a file that arrived whole from one that did not.
+    files = {'./': len(outputs['index.html'].encode('utf-8'))}
+    files.update((name, len(outputs[name].encode('utf-8'))) for name in ('index.html', 'review.html'))
+    files.update((name, os.path.getsize(os.path.join(ROOT, name))) for name in kept)
     return read('src/sw.js').replace('{{version}}', mark.hexdigest()[:12]).replace('{{files}}', json.dumps(files, indent=1))
 
 

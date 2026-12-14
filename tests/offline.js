@@ -10,6 +10,8 @@ const { ROOT, launch, sleep } = require('./lib');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8' };
 // The version the server says is published, when it is not the one in the folder.
 let published = null;
+// A publish gone wrong: a new keeper, and one clip answered with nothing, as GitHub Pages once did.
+let broken = null;
 let failures = 0;
 function expect(what, ok, got) {
   if (!ok) failures++;
@@ -21,6 +23,8 @@ function expect(what, ok, got) {
     const name = decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html');
     const file = path.join(ROOT, name);
     if (name === '/version.txt' && published) { res.writeHead(200, { 'Content-Type': TYPES['.txt'] }); return res.end(published + '\n'); }
+    if (broken && name === '/sw.js') { res.writeHead(200, { 'Content-Type': TYPES['.js'] }); return res.end(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').replace("'same-team-", "'same-team-broken-")); }
+    if (broken && name === '/' + broken) { res.writeHead(200, { 'Content-Type': TYPES['.mp3'] }); return res.end(); }
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
@@ -60,6 +64,28 @@ function expect(what, ok, got) {
   }, clips.length);
   expect('the page and all ' + clips.length + ' clips are kept', kept >= clips.length + 3, kept);
 
+  console.log('A new version that does not arrive whole');
+  broken = clips[0];
+  let s = await page.evaluate(async clip => {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const before = (await caches.keys()).filter(n => n.startsWith('same-team-'));
+    const ended = new Promise(done => {
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing;
+        w.addEventListener('statechange', () => { if (w.state !== 'installing') done(w.state); });
+      }, { once: true });
+      setTimeout(() => done('no new version seen'), 15000);
+    });
+    await reg.update().catch(() => {});
+    const state = await ended;
+    const after = (await caches.keys()).filter(n => n.startsWith('same-team-'));
+    const bytes = (await (await fetch(clip)).arrayBuffer()).byteLength;
+    return { state, same: JSON.stringify(before) === JSON.stringify(after), after, bytes };
+  }, broken);
+  expect('it is refused, and nothing half kept is left', s.state === 'redundant' && s.same, s);
+  expect('the clip that came empty still plays from what was kept', s.bytes === fs.statSync(path.join(ROOT, broken)).size, s.bytes);
+  broken = null;
+
   console.log('A page left open, when a new version is published');
   const front = () => page.evaluate(() => { window.__same = true; document.dispatchEvent(new Event('visibilitychange')); });
   const mine = await page.evaluate(() => document.querySelector('#version').textContent);
@@ -79,7 +105,7 @@ function expect(what, ok, got) {
 
   console.log('With the server gone');
   await page.reload({ waitUntil: 'load' }).catch(() => {});
-  let s = await page.evaluate(() => ({ groups: document.querySelectorAll('#nav a').length, chosen: document.documentElement.classList.contains('chosen') }));
+  s = await page.evaluate(() => ({ groups: document.querySelectorAll('#nav a').length, chosen: document.documentElement.classList.contains('chosen') }));
   expect('the page opens', s.groups > 0 && s.chosen, s);
   s = await page.evaluate(async list => {
     const missing = [];
