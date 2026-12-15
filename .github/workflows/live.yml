@@ -32,7 +32,7 @@ jobs:
       - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/live.yml/enable"
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 tools/live_check.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
