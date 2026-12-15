@@ -7,14 +7,63 @@
 // robot gives itself away by (a field no person can see, filled in). Its logs say what
 // happened and never what was written.
 //
-// Configuration is in wrangler.jsonc; the GitHub token is a secret (wrangler secret put
-// GITHUB_TOKEN): a fine-grained token for the suggestions repository alone, with Issues: write.
+// It reaches GitHub as a GitHub App, which does not expire: GITHUB_APP_ID (in wrangler.jsonc)
+// names the App, and its private key is a secret (wrangler secret put GITHUB_APP_KEY < key.pem).
+// For each suggestion it makes a token that lasts an hour and can only write issues in the
+// suggestions repository. A fine-grained token (wrangler secret put GITHUB_TOKEN) works in its
+// place when no App is named, but it expires.
+//
+// GET /health says whether it can reach the repository, and nothing else, for the hourly check
+// of the live site (tools/live_check.py).
 
 const MAX_BODY = 8 * 1024;      // bytes of request the Worker will read
 const MAX_MESSAGE = 2000;       // characters of suggestion, as the page's own field allows
+const API = 'https://api.github.com';
 
 function log(outcome, more) {
   console.log(JSON.stringify({ event: 'suggestion', outcome, ...more }));
+}
+
+function github(auth, more = {}) {
+  return { 'Authorization': 'Bearer ' + auth, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'same-team-suggest', ...more };
+}
+
+// GitHub's own word for why it refused (for example "Bad credentials"), which says nothing of the sender.
+async function reason(response) {
+  try { return String((await response.json()).message || '').slice(0, 200); } catch (e) { return ''; }
+}
+
+const base64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const derLength = n => { const out = []; for (; n > 0; n = Math.floor(n / 256)) out.unshift(n % 256); return out.length === 1 && out[0] < 128 ? out : [0x80 | out.length, ...out]; };
+
+// GitHub hands out the App's key as PKCS#1 ("BEGIN RSA PRIVATE KEY"). Web Crypto reads only
+// PKCS#8, which is the same key in one more wrapper, so the wrapper is added here.
+function pkcs8(pem) {
+  const der = Uint8Array.from(atob(pem.replace(/-----[^-]+-----|\s/g, '')), c => c.charCodeAt(0));
+  if (!/BEGIN RSA PRIVATE KEY/.test(pem)) return der;
+  const rsa = [0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00];
+  const inner = [0x02, 0x01, 0x00, ...rsa, 0x04, ...derLength(der.length), ...der];
+  return new Uint8Array([0x30, ...derLength(inner.length), ...inner]);
+}
+
+// A token for the suggestions repository: { token }, or { status, why } when GitHub refuses.
+async function credential(env) {
+  if (!env.GITHUB_APP_ID) return env.GITHUB_TOKEN ? { token: env.GITHUB_TOKEN } : { status: 0, why: 'no credential' };
+  const key = await crypto.subtle.importKey('pkcs8', pkcs8(env.GITHUB_APP_KEY || ''), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const now = Math.floor(Date.now() / 1000);
+  const part = value => base64url(new TextEncoder().encode(JSON.stringify(value)));
+  const unsigned = part({ alg: 'RS256', typ: 'JWT' }) + '.' + part({ iat: now - 60, exp: now + 540, iss: String(env.GITHUB_APP_ID) });
+  const jwt = unsigned + '.' + base64url(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(unsigned)));
+  const found = await fetch(API + '/repos/' + env.GITHUB_REPO + '/installation', { headers: github(jwt) });
+  if (!found.ok) return { status: found.status, why: await reason(found) };
+  const { id } = await found.json();
+  const made = await fetch(API + '/app/installations/' + id + '/access_tokens', {
+    method: 'POST',
+    headers: github(jwt, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ repositories: [env.GITHUB_REPO.split('/')[1]], permissions: { issues: 'write' } }),
+  });
+  if (!made.ok) return { status: made.status, why: await reason(made) };
+  return { token: (await made.json()).token };
 }
 
 // The body, read only as far as it is allowed to be long.
@@ -42,6 +91,18 @@ function word(value, shape) {
   return typeof value === 'string' && shape.test(value) ? value : '';
 }
 
+// Can a suggestion reach the repository? Asked by the hourly check, so it needs no page behind it,
+// and says only yes or no. A few a minute from one asker, as for suggestions.
+async function health(request, env, reply) {
+  const one = await env.PER_SENDER.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+  if (!one.success) return reply(429, { ok: false });
+  const pass = await credential(env);
+  const seen = pass.token ? await fetch(API + '/repos/' + env.GITHUB_REPO, { headers: github(pass.token) }) : null;
+  if (seen && seen.ok) { log('healthy', {}); return reply(200, { ok: true }); }
+  log('unhealthy', seen ? { status: seen.status, github: await reason(seen) } : { status: pass.status, github: pass.why });
+  return reply(503, { ok: false });
+}
+
 export default {
   async fetch(request, env) {
     const cors = {
@@ -55,6 +116,7 @@ export default {
 
     try {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      if (request.method === 'GET' && new URL(request.url).pathname === '/health') return await health(request, env, reply);
       if (request.method !== 'POST') return reply(405, { ok: false });
       if (request.headers.get('Origin') !== env.ALLOWED_ORIGIN) { log('refused', { why: 'origin' }); return reply(403, { ok: false }); }
 
@@ -87,24 +149,14 @@ export default {
         'Sent from the app, without a name.' + (ui ? ' Reads `' + ui + '`' + (learn ? ', learning `' + learn + '`.' : '.') : '') + (version ? ' Version ' + version + '.' : ''),
       ].join('\n');
 
-      const made = await fetch('https://api.github.com/repos/' + env.GITHUB_REPO + '/issues', {
+      const pass = await credential(env);
+      if (!pass.token) { log('failed', { status: pass.status, github: pass.why }); return reply(502, { ok: false }); }
+      const made = await fetch(API + '/repos/' + env.GITHUB_REPO + '/issues', {
         method: 'POST',
-        headers: {
-          'Authorization': 'Bearer ' + env.GITHUB_TOKEN,
-          'Accept': 'application/vnd.github+json',
-          'X-GitHub-Api-Version': '2022-11-28',
-          'User-Agent': 'same-team-suggest',
-          'Content-Type': 'application/json',
-        },
+        headers: github(pass.token, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({ title, body, labels: ['suggestion'] }),
       });
-      if (!made.ok) {
-        // GitHub's own word for why (for example "Bad credentials"), which says nothing of the sender.
-        let why = '';
-        try { why = String((await made.json()).message || '').slice(0, 200); } catch (e) {}
-        log('failed', { status: made.status, github: why });
-        return reply(502, { ok: false });
-      }
+      if (!made.ok) { log('failed', { status: made.status, github: await reason(made) }); return reply(502, { ok: false }); }
       log('opened', { length: message.length, ui, learn, version });
       return reply(201, { ok: true });
     } catch (e) {

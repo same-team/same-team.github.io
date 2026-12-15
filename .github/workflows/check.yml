@@ -28,3 +28,15 @@ jobs:
         working-directory: tests
       - run: npm test
         working-directory: tests
+
+  # The hourly check of the live site (live.yml) is paused by GitHub after 60 days without a
+  # commit, and stays paused until someone turns it on. Every push to main turns it on.
+  live-on:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/live.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

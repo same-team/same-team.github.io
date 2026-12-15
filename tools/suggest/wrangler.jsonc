@@ -5,11 +5,13 @@
   "compatibility_date": "2026-12-12",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  // Whose page may send, and where a suggestion is opened as an issue. The token is a secret:
-  //   npx wrangler secret put GITHUB_TOKEN
+  // Whose page may send, where a suggestion is opened as an issue, and the GitHub App that opens
+  // it (its Client ID). The App's key is a secret, read from the file GitHub gives:
+  //   npx wrangler secret put GITHUB_APP_KEY < the-app.private-key.pem
   "vars": {
     "ALLOWED_ORIGIN": "https://same-team.github.io",
-    "GITHUB_REPO": "same-team/feedback"
+    "GITHUB_REPO": "same-team/feedback",
+    "GITHUB_APP_ID": ""
   },
   // A few a minute from one sender, and a few more from everyone together.
   "ratelimits": [

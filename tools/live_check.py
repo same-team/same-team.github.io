@@ -8,9 +8,14 @@ site, byte for byte, with the commit Pages last built. When they differ it asks 
 rebuild, looks again, and if the site is still wrong opens an issue. When the site is right
 again it closes that issue.
 
+It also asks the suggestion service, when the page offers one ("suggest" in src/kit.json),
+whether a suggestion can still reach GitHub, and keeps a second issue the same way: a key that
+was replaced or an App that was removed would otherwise go unseen, with every reader who
+presses Send told it did not send.
+
 Run by .github/workflows/live.yml every hour and after each Pages build. By hand:
     GITHUB_TOKEN=$(gh auth token) python3 tools/live_check.py --dry
---dry only reports: it asks for no rebuild and opens no issue.
+--dry only reports: it asks for no rebuild and opens or closes no issue.
 --rebuild asks for a rebuild even when the site looks right (to prove the token may).
 """
 import calendar
@@ -33,6 +38,7 @@ REBUILD = '--rebuild' in sys.argv or os.environ.get('REBUILD') == '1'
 # Folders that hold the sources, the checks and the tools: published, but no reader asks for them.
 UNSERVED = ('src/', 'tests/', 'tools/', 'docs/', 'lang/', '.github/')
 TITLE = 'The live site is not serving what the repository holds'
+SUGGEST_TITLE = 'Suggestions cannot reach GitHub'
 
 
 def api(method, route, body=None):
@@ -110,9 +116,40 @@ def rebuild():
     return None
 
 
-def issue():
+def suggest_health():
+    """Nothing when the page offers no suggestions or they reach GitHub; otherwise what the service answered."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'kit.json'), encoding='utf-8') as f:
+            address = json.load(f).get('suggest', '')
+    except OSError:
+        return None
+    if not address:
+        return None
+    request = urllib.request.Request(urllib.parse.urljoin(address, 'health'), headers={'User-Agent': 'same-team-live-check'})
+    for attempt in range(3):  # a refusal may be a moment's, so it is asked again before it counts
+        try:
+            with urllib.request.urlopen(request, timeout=30) as answer:
+                return None
+        except urllib.error.HTTPError as error:
+            said = 'HTTP %d' % error.code
+        except Exception as error:
+            said = type(error).__name__
+        if attempt < 2:
+            time.sleep(30)
+    return '%s answered %s' % (address, said)
+
+
+def keep(title, problem, fixed):
+    """One open issue for each kind of trouble: opened when it starts, closed when it ends, quiet between."""
     found = api('GET', 'repos/%s/issues?state=open&per_page=100' % REPO) or []
-    return next((i for i in found if i['title'] == TITLE), None)
+    current = next((i for i in found if i['title'] == title), None)
+    if problem and not current:
+        api('POST', 'repos/%s/issues' % REPO, {'title': title, 'body': problem})
+        print('opened an issue: %s' % title)
+    elif not problem and current:
+        api('POST', 'repos/%s/issues/%d/comments' % (REPO, current['number']), {'body': fixed})
+        api('PATCH', 'repos/%s/issues/%d' % (REPO, current['number']), {'state': 'closed'})
+        print('closed the issue: %s' % title)
 
 
 def report(bad, build):
@@ -143,23 +180,22 @@ def main():
         bad = settle(files, wrong(files))
     for name, (want, got) in sorted(bad.items())[:20]:
         print('  %s: %s bytes in the repository, %s served' % (name, want, got))
+    print('%d of %d files differ' % (len(bad), len(files)) if bad else 'all %d files are served as the repository holds them' % len(files))
+    said = suggest_health()
+    print('suggestions: ' + (said or 'reach GitHub, or are not offered'))
     if DRY:
-        print('%d of %d files differ (dry run: nothing asked, nothing opened)' % (len(bad), len(files)))
-        return 1 if bad else 0
-    open_issue = issue()
-    if bad:
-        if open_issue:
-            api('POST', 'repos/%s/issues/%d/comments' % (REPO, open_issue['number']), {'body': report(bad, build)})
-        else:
-            api('POST', 'repos/%s/issues' % REPO, {'title': TITLE, 'body': report(bad, build)})
-        print('%d of %d files differ after a rebuild; an issue says so' % (len(bad), len(files)))
-        return 1
-    if open_issue:
-        api('POST', 'repos/%s/issues/%d/comments' % (REPO, open_issue['number']),
-            {'body': 'The check found all %d files whole again (commit %s).' % (len(files), build['commit'][:7])})
-        api('PATCH', 'repos/%s/issues/%d' % (REPO, open_issue['number']), {'state': 'closed'})
-    print('all %d files are served as the repository holds them' % len(files))
-    return 0
+        print('(dry run: nothing asked, nothing opened or closed)')
+        return 1 if bad or said else 0
+    keep(TITLE, report(bad, build) if bad else None,
+         'The check found all %d files whole again (commit %s).' % (len(files), build['commit'][:7]))
+    keep(SUGGEST_TITLE, '\n'.join([
+        'The hourly check asked the suggestion service whether a suggestion can reach the suggestions repository, and %s.' % said,
+        '',
+        'Until this is put right, anyone who presses Send is told it did not send, and their words stay in the field.',
+        'Most likely the GitHub App was removed from that repository, its key was replaced, or the Worker was taken down.',
+        '`tools/suggest/README.md` says how to put each right. This issue closes itself once suggestions get through.',
+    ]) if said else None, 'Suggestions reach GitHub again.')
+    return 1 if bad or said else 0
 
 
 if __name__ == '__main__':

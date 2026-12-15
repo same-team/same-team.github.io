@@ -18,7 +18,7 @@ function post(body, headers = {}) {
 let sent = [];
 const real = globalThis.fetch;
 let github = () => new Response('{}', { status: 201 });
-globalThis.fetch = async (url, init) => { sent.push({ url: String(url), init }); return github(); };
+globalThis.fetch = async (url, init) => { sent.push({ url: String(url), init }); return github(String(url), init); };
 // Its logs are caught too, to see that they never hold what was written.
 const logged = [];
 const say = console.log, cry = console.error;
@@ -71,6 +71,50 @@ github = () => { throw new Error('network'); };
 r = await run(post({ message: 'another private thought' }));
 expect('and when GitHub cannot be reached', r.status === 500, r.status);
 expect('the logs say what happened and never what was written, nor who sent it', logged.length > 5 && !logged.some(l => /соромно|private thought|hello|203\.0\.113\.7|a-token/.test(l)), logged.filter(l => /соромно|private|203\.0/.test(l)));
+
+// As a GitHub App, which does not expire. A key is made here for the test, in both of the forms
+// GitHub and openssl hand out, and GitHub's side is played by a responder that checks the JWT.
+const { generateKeyPairSync, createVerify } = await import('node:crypto');
+const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const forms = { 'PKCS#1, as GitHub gives it': pair.privateKey.export({ type: 'pkcs1', format: 'pem' }), 'PKCS#8': pair.privateKey.export({ type: 'pkcs8', format: 'pem' }) };
+const app = key => env({ GITHUB_TOKEN: undefined, GITHUB_APP_ID: 'Iv23liTEST', GITHUB_APP_KEY: key });
+function jwtGood(header) {
+  const [h, p, sig] = String(header).replace('Bearer ', '').split('.');
+  const claims = JSON.parse(Buffer.from(p, 'base64url'));
+  const now = Date.now() / 1000;
+  const signed = createVerify('RSA-SHA256').update(h + '.' + p).verify(pair.publicKey, Buffer.from(sig, 'base64url'));
+  return signed && claims.iss === 'Iv23liTEST' && claims.exp - now <= 600 && claims.iat <= now;
+}
+const playGitHub = (url, init) => {
+  if (url.endsWith('/repos/same-team/feedback/installation')) return new Response(jwtGood(init.headers.Authorization) ? '{"id":7}' : '{"message":"A JSON web token could not be decoded"}', { status: jwtGood(init.headers.Authorization) ? 200 : 401 });
+  if (url.endsWith('/app/installations/7/access_tokens')) return new Response('{"token":"ghs_minted"}', { status: 201 });
+  if (url.endsWith('/repos/same-team/feedback/issues')) return new Response('{}', { status: init.headers.Authorization === 'Bearer ghs_minted' ? 201 : 401 });
+  if (url.endsWith('/repos/same-team/feedback')) return new Response('{}', { status: init.headers.Authorization === 'Bearer ghs_minted' ? 200 : 404 });
+  return new Response('{"message":"Not Found"}', { status: 404 });
+};
+for (const [form, key] of Object.entries(forms)) {
+  github = playGitHub;
+  r = await run(post({ message: 'as the App' }), app(key));
+  const asked = sent[1] ? JSON.parse(sent[1].init.body) : {};
+  expect('as an App, with a ' + form + ' key: a signed request, a token for issues in that one repository, then the issue', r.status === 201 && sent.length === 3 && sent[0].url.endsWith('/repos/same-team/feedback/installation') && asked.repositories.join() === 'feedback' && asked.permissions.issues === 'write' && sent[2].init.headers.Authorization === 'Bearer ghs_minted', [r.status, sent.map(x => x.url)]);
+}
+r = await run(post({ message: 'with the wrong key' }), app(generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs1', format: 'pem' })));
+expect('a key that is not the App\'s is refused, and the page is told it did not send', r.status === 502 && sent.length === 1, [r.status, sent.length]);
+
+const health = (e, ip = '198.51.100.9') => run(new Request('https://suggest.example/health', { headers: { 'CF-Connecting-IP': ip } }), e);
+r = await health(app(forms['PKCS#1, as GitHub gives it']));
+expect('the health check says yes when the repository can be reached, needing no page behind it', r.status === 200 && (await r.json()).ok === true, r.status);
+github = () => new Response('{"message":"Not Found"}', { status: 404 });
+r = await health(app(forms['PKCS#1, as GitHub gives it']));
+expect('and no when it cannot', r.status === 503 && (await r.json()).ok === false, r.status);
+r = await health(app(forms['PKCS#8']), '198.51.100.9');
+const said = await r.text();
+expect('it says only yes or no, never why', !/Not Found|installation/i.test(said), said);
+r = await health(app('-----BEGIN RSA PRIVATE KEY-----\nbm90IGEga2V5\n-----END RSA PRIVATE KEY-----'));
+expect('a key that cannot be read is a no, not a crash', r.status === 500 && (await r.json()).ok === false, r.status);
+r = await health(env({ PER_SENDER: { limit: async () => ({ success: false }) } }));
+expect('an asker past the limit is asked to wait, and GitHub is not asked', r.status === 429 && !sent.length, r.status);
+expect('no key or token is ever logged', !logged.some(l => /PRIVATE KEY|ghs_minted|Iv23liTEST|eyJ/.test(l)), logged.filter(l => /KEY|ghs_|eyJ/.test(l)));
 
 globalThis.fetch = real;
 console.log(failures ? `suggest: ${failures} failures` : 'suggest: the Worker keeps its promises');

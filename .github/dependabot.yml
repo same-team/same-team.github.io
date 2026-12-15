@@ -1,0 +1,19 @@
+# Once a month, one pull request for the GitHub Actions the checks use and one for the browser
+# checks' packages, so neither ages out unseen. Check runs on each; merge it when it passes.
+# The page itself loads nothing from anyone, so nothing here touches what readers get.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /tests
+    schedule:
+      interval: monthly
+    groups:
+      tests:
+        patterns: ["*"]
