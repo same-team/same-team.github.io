@@ -729,6 +729,7 @@
         <li data-id="i-want-to-hold-you"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-want-to-hold-you" data-pace="2423123241323224230">Хочу тебе обійняти.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2242231232413233224230">Khóchu tebé obiynyáty.</p><p class="x ph" data-l="en" lang="en" data-clip="i-want-to-hold-you">I want to hold you.</p></div></li>
         <li data-id="my-everything"><div><p class="x ph" data-l="uk" lang="uk" data-clip="my-everything" data-pace="23123412230">Ти моє все.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="231232412230">Ty moyé vse.</p><p class="x ph" data-l="en" lang="en" data-clip="my-everything">You’re my everything.</p></div></li>
         <li data-id="i-love-your-smile"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-love-your-smile" data-pace="312322412234142232230">Я люблю твою усмішку.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23122322241223241422322230">Ya lyublyú tvoyú úsmishku.</p><p class="x ph" data-l="en" lang="en" data-clip="i-love-your-smile">I love your smile.</p></div></li>
+        <li data-id="i-wont-let-go"><div><p class="x ph" data-l="uk" lang="uk" data-clip="i-wont-let-go" data-pace="23123223240">Не відпущу.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23123223222240">Ne vidpushchú.</p><p class="x ph" data-l="en" lang="en" data-clip="i-wont-let-go">I won’t let go.</p></div></li>
       </ul>
     </section>
     <p class="part"><span class="x" data-l="uk" lang="uk">Повернення одне до одного</span><span class="x" data-l="en" lang="en">Coming back together</span></p>
@@ -846,7 +847,7 @@
     <p><span class="t" data-l="uk" lang="uk">Можна вільно поширювати й адаптувати на умовах ліцензії:</span><span class="t" data-l="en" lang="en">Free to share and adapt under this license:</span></p>
     <p class="links" lang="en"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
     <p class="links"><a href="review.html"><span class="t" data-l="uk" lang="uk">Допоможіть перевірити переклади.</span><span class="t" data-l="en" lang="en">Help check the translations.</span></a></p>
-    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">4175.7341</span></p>
+    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">1006.1319</span></p>
   </div>
 </dialog>
 
@@ -1668,7 +1669,7 @@
   // front whether what is published is still what it is, and if not it starts again as the new
   // one: that is the one moment a reader expects an app to open afresh, and nothing is playing.
   // It tries once for each version, so a network that still hands out the old page is not asked twice.
-  var version = '4175.7341';
+  var version = '1006.1319';
   function renew() {
     if (!/^https?:$/.test(location.protocol) || document.hidden) return;
     fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (now) {

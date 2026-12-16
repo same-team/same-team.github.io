@@ -226,6 +226,10 @@ You’re my everything.
 *Ya lyublyú tvoyú úsmishku.*  
 I love your smile.
 
+**Не відпущу.**  
+*Ne vidpushchú.*  
+I won’t let go.
+
 ## Повернення одне до одного<br>Coming back together
 
 На потім, коли стане спокійніше.  
