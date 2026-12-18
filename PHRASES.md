@@ -230,6 +230,10 @@ I love your smile.
 *Ne vidpushchú.*  
 I won’t let go.
 
+**Я теж, любий. / Я теж, люба.**  
+*Ya tezh, lyúbyi. / Ya tezh, lyúba.*  
+Me too, my love.
+
 ## Повернення одне до одного<br>Coming back together
 
 На потім, коли стане спокійніше.  
