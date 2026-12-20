@@ -116,6 +116,20 @@
       ]
     },
     {
+      "id": "faith",
+      "icon": "cross",
+      "hue": 185,
+      "phrases": [
+        "glory-to-jesus-christ",
+        "glory-forever",
+        "peace-be-with-you",
+        "lets-pray-together",
+        "im-praying-for-you",
+        "god-keep-you",
+        "thank-god"
+      ]
+    },
+    {
       "id": "atone",
       "step": true,
       "phrases": [
@@ -151,8 +165,7 @@
         "can-i-hug-you",
         "we-matter-more",
         "im-glad-we-talked",
-        "we-will-be-okay",
-        "peace-be-with-you"
+        "we-will-be-okay"
       ]
     }
   ]

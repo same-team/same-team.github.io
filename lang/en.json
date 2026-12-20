@@ -73,7 +73,7 @@
     "h_languages": "Why two languages",
     "h_audio": "The voices",
     "flooding": "When people are flooded or stressed, recall often drops, and many bilingual speakers fall back to their first language. Having the words already in that language means no one has to translate their feelings in a hard moment.",
-    "gottman": "The six groups follow the categories of the Repair Checklist by Dr. John Gottman, under plainer names. The three steps for coming back together follow atone, attune and attach, from his work on rebuilding trust. The phrases, and the group of tender words, are this kit’s own. It is not affiliated with or endorsed by The Gottman Institute, and it is not therapy.",
+    "gottman": "The six groups follow the categories of the Repair Checklist by Dr. John Gottman, under plainer names. The three steps for coming back together follow atone, attune and attach, from his work on rebuilding trust. The phrases, and the groups of tender words and of faith, are this kit’s own. It is not affiliated with or endorsed by The Gottman Institute, and it is not therapy.",
     "languages": "The kit works in both directions between Ukrainian and English. Both languages play from generated clips, in a voice that matches the speaker. The Ukrainian text was drafted by a machine and then read by a native speaker.",
     "audio": "All the audio is machine-generated. The Ukrainian is made with HolosTTS, in two voices from a CC0 voice pack that its documentation says is derived from Mozilla Common Voice recordings; a native speaker has not checked it yet. The English is made with Kokoro, in its own voices.",
     "practice": "Practice shows the meaning and asks you to say the phrase before you see it. New phrases come five at a time, starting with the one you starred. Your progress stays in this browser and is not sent anywhere.",
@@ -139,6 +139,10 @@
     "tender": {
       "title": "Tender words",
       "note": "For any day."
+    },
+    "faith": {
+      "title": "Faith",
+      "note": "At church and at home."
     }
   },
   "phrases": {
@@ -206,6 +210,13 @@
     "i-love-your-smile": "I love your smile.",
     "i-wont-let-go": "I won’t let go.",
     "me-too-my-love": "Me too, my love.",
+    "glory-to-jesus-christ": "Glory to Jesus Christ!",
+    "glory-forever": "Glory forever!",
+    "peace-be-with-you": "Peace be with you.",
+    "lets-pray-together": "Let’s pray together.",
+    "im-praying-for-you": "I’m praying for you.",
+    "god-keep-you": "May God keep you safe.",
+    "thank-god": "Thank God.",
     "i-was-unfair": "I was unfair to you.",
     "i-overreacted": "I overreacted.",
     "i-should-have-listened": "I should have listened to you.",
@@ -217,7 +228,6 @@
     "can-i-hug-you": "Can I hug you?",
     "we-matter-more": "We matter more than this argument.",
     "im-glad-we-talked": "I’m glad we talked.",
-    "we-will-be-okay": "We’re going to be okay.",
-    "peace-be-with-you": "Peace be with you."
+    "we-will-be-okay": "We’re going to be okay."
   }
 }

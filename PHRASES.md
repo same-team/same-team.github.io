@@ -234,6 +234,39 @@ I won’t let go.
 *Ya tezh, lyúbyi. / Ya tezh, lyúba.*  
 Me too, my love.
 
+### Віра<br>Faith
+
+У церкві й удома.  
+At church and at home.
+
+**Слава Ісусу Христу!**  
+*Sláva Isúsu Khrystú!*  
+Glory to Jesus Christ!
+
+**Навіки слава!**  
+*Navíky sláva!*  
+Glory forever!
+
+**Мир із тобою.**  
+*Myr iz tobóyu.*  
+Peace be with you.
+
+**Помолімося разом.**  
+*Pomolímosya rázom.*  
+Let’s pray together.
+
+**Я молюся за тебе.**  
+*Ya molyúsya za tebé.*  
+I’m praying for you.
+
+**Нехай Бог тебе береже.**  
+*Nekháy Boh tebé berezhé.*  
+May God keep you safe.
+
+**Слава Богу.**  
+*Sláva Bóhu.*  
+Thank God.
+
 ## Повернення одне до одного<br>Coming back together
 
 На потім, коли стане спокійніше.  
@@ -328,7 +361,3 @@ I’m glad we talked.
 **У нас усе буде добре.**  
 *U nas usé búde dóbre.*  
 We’re going to be okay.
-
-**Мир із тобою.**  
-*Myr iz tobóyu.*  
-Peace be with you.

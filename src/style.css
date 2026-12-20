@@ -159,7 +159,9 @@
   .nav li { display: block; }
   /* (The ring for keys is drawn inside a row, where the rows beside it cannot cover it.) */
   .nav a:focus-visible { outline-offset: -3px; }
-  .nav a { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 3.125rem; padding: .28rem 2rem .28rem .75rem; color: inherit; text-decoration: none; }
+  /* A row is as low as a finger allows (46px, over the 44px a target needs), so that every group
+     is in view at once on a phone held upright. */
+  .nav a { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 2.875rem; padding: .15rem 2rem .15rem .75rem; color: inherit; text-decoration: none; }
   .nav li:first-child a { border-radius: var(--r) var(--r) 0 0; }
   .nav li:last-child a { border-radius: 0 0 var(--r) var(--r); }
   /* A line between two rows starts where their words do. */
@@ -167,7 +169,7 @@
   .ico { flex: none; width: 2rem; height: 2rem; border-radius: .6rem; display: grid; place-items: center; background: var(--wash); color: var(--tint); }
   /* Colour, a little of it, to find a group by. Each everyday group has a hue of its own, all
      of one lightness and one strength, so none shouts: cool for the hard moments at the top
-     of the list, warm for the fond ones at its foot. It tints the tile of the group's drawing
+     of the list, warm for the fond ones below them, and a clear green-blue for faith. It tints the tile of the group's drawing
      here and the play marks on the group's own screen, and nothing else. It is never the only
      sign: the drawing and the name say the same thing. The three steps keep the kit's own
      colour, as one path. */

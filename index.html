@@ -221,7 +221,9 @@
   .nav li { display: block; }
   /* (The ring for keys is drawn inside a row, where the rows beside it cannot cover it.) */
   .nav a:focus-visible { outline-offset: -3px; }
-  .nav a { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 3.125rem; padding: .28rem 2rem .28rem .75rem; color: inherit; text-decoration: none; }
+  /* A row is as low as a finger allows (46px, over the 44px a target needs), so that every group
+     is in view at once on a phone held upright. */
+  .nav a { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 2.875rem; padding: .15rem 2rem .15rem .75rem; color: inherit; text-decoration: none; }
   .nav li:first-child a { border-radius: var(--r) var(--r) 0 0; }
   .nav li:last-child a { border-radius: 0 0 var(--r) var(--r); }
   /* A line between two rows starts where their words do. */
@@ -229,7 +231,7 @@
   .ico { flex: none; width: 2rem; height: 2rem; border-radius: .6rem; display: grid; place-items: center; background: var(--wash); color: var(--tint); }
   /* Colour, a little of it, to find a group by. Each everyday group has a hue of its own, all
      of one lightness and one strength, so none shouts: cool for the hard moments at the top
-     of the list, warm for the fond ones at its foot. It tints the tile of the group's drawing
+     of the list, warm for the fond ones below them, and a clear green-blue for faith. It tints the tile of the group's drawing
      here and the play marks on the group's own screen, and nothing else. It is never the only
      sign: the drawing and the name say the same thing. The three steps keep the kit's own
      colour, as one path. */
@@ -625,6 +627,7 @@
       <li><a href="#stop"><span class="ico" style="--h: 55" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg></span><span class="name"><span class="x" data-l="uk" lang="uk">Зупинімось</span><span class="x" data-l="en" lang="en">Let’s pause</span></span></a></li>
       <li><a href="#appreciate"><span class="ico" style="--h: 95" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c.7 4.4 3.6 7.3 8 8-4.4.7-7.3 3.6-8 8-.7-4.4-3.6-7.3-8-8 4.4-.7 7.3-3.6 8-8z"/></svg></span><span class="name"><span class="x" data-l="uk" lang="uk">Я ціную</span><span class="x" data-l="en" lang="en">I appreciate</span></span></a></li>
       <li><a href="#tender"><span class="ico" style="--h: 350" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2S4 15.3 4 9.6a4.35 4.35 0 0 1 8-2.4 4.35 4.35 0 0 1 8 2.4c0 5.7-8 10.6-8 10.6z"/></svg></span><span class="name"><span class="x" data-l="uk" lang="uk">Ніжні слова</span><span class="x" data-l="en" lang="en">Tender words</span></span></a></li>
+      <li><a href="#faith"><span class="ico" style="--h: 185" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M7.5 8.5h9"/></svg></span><span class="name"><span class="x" data-l="uk" lang="uk">Віра</span><span class="x" data-l="en" lang="en">Faith</span></span></a></li>
     </ul>
     <h2 class="label"><span class="x" data-l="uk" lang="uk">Повернення одне до одного</span><span class="x" data-l="en" lang="en">Coming back together</span></h2>
     <ul>
@@ -733,6 +736,20 @@
         <li data-id="me-too-my-love"><div><p class="x ph" data-l="uk" lang="uk" data-listener="f" data-clip="me-too-my-love-f" data-pace="312325124230">Я теж, люба.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-listener="f" data-pace="231232251224230">Ya tezh, lyúba.</p><p class="x ph" data-l="uk" lang="uk" data-listener="m" data-clip="me-too-my-love-m" data-pace="3123251242320">Я теж, любий.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-listener="m" data-pace="2312322512242230">Ya tezh, lyúbyi.</p><p class="x ph" data-l="en" lang="en" data-clip="me-too-my-love">Me too, my love.</p></div></li>
       </ul>
     </section>
+    <section class="group" id="faith" style="--h: 185">
+      <p class="top"><a class="back" href="#top"><span class="t" data-l="uk" lang="uk">Групи</span><span class="t" data-l="en" lang="en">Groups</span></a><button type="button" class="chip" data-slow><span>1×</span></button><span class="signs"><button type="button" class="pick sign" data-toggle="me"><span data-speaker="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-speaker="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><span class="to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg></span><button type="button" class="pick sign" data-toggle="you"><span data-listener="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-listener="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button></span></p>
+      <h2><span class="x" data-l="uk" lang="uk">Віра</span><span class="x" data-l="en" lang="en">Faith</span></h2>
+      <p class="note"><span class="t" data-l="uk" lang="uk">У церкві й удома.</span><span class="t" data-l="en" lang="en">At church and at home.</span></p>
+      <ul>
+        <li data-id="glory-to-jesus-christ"><div><p class="x ph" data-l="uk" lang="uk" data-clip="glory-to-jesus-christ" data-pace="2242313242312232240">Слава Ісусу Христу!</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="22423132423122232240">Sláva Isúsu Khrystú!</p><p class="x ph" data-l="en" lang="en" data-clip="glory-to-jesus-christ">Glory to Jesus Christ!</p></div></li>
+        <li data-id="glory-forever"><div><p class="x ph" data-l="uk" lang="uk" data-clip="glory-forever" data-pace="2324231224230">Навіки слава!</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="2324231224230">Navíky sláva!</p><p class="x ph" data-l="en" lang="en" data-clip="glory-forever">Glory forever!</p></div></li>
+        <li data-id="peace-be-with-you"><div><p class="x ph" data-l="uk" lang="uk" data-clip="peace-be-with-you" data-pace="2321321232430">Мир із тобою.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23213212324230">Myr iz tobóyu.</p><p class="x ph" data-l="en" lang="en" data-clip="peace-be-with-you">Peace be with you.</p></div></li>
+        <li data-id="lets-pray-together"><div><p class="x ph" data-l="uk" lang="uk" data-clip="lets-pray-together" data-pace="23232423231242320">Помолімося разом.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="232324232231242320">Pomolímosya rázom.</p><p class="x ph" data-l="en" lang="en" data-clip="lets-pray-together">Let’s pray together.</p></div></li>
+        <li data-id="im-praying-for-you"><div><p class="x ph" data-l="uk" lang="uk" data-clip="im-praying-for-you" data-pace="31232423123123240">Я молюся за тебе.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23123224223123123240">Ya molyúsya za tebé.</p><p class="x ph" data-l="en" lang="en" data-clip="im-praying-for-you">I’m praying for you.</p></div></li>
+        <li data-id="god-keep-you"><div><p class="x ph" data-l="uk" lang="uk" data-clip="god-keep-you" data-pace="2324212321232412323240">Нехай Бог тебе береже.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="232243123212324123232240">Nekháy Boh tebé berezhé.</p><p class="x ph" data-l="en" lang="en" data-clip="god-keep-you">May God keep you safe.</p></div></li>
+        <li data-id="thank-god"><div><p class="x ph" data-l="uk" lang="uk" data-clip="thank-god" data-pace="22423124230">Слава Богу.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="22423124230">Sláva Bóhu.</p><p class="x ph" data-l="en" lang="en" data-clip="thank-god">Thank God.</p></div></li>
+      </ul>
+    </section>
     <p class="part"><span class="x" data-l="uk" lang="uk">Повернення одне до одного</span><span class="x" data-l="en" lang="en">Coming back together</span></p>
     <section class="group" id="atone">
       <p class="top"><a class="back" href="#top"><span class="t" data-l="uk" lang="uk">Групи</span><span class="t" data-l="en" lang="en">Groups</span></a><button type="button" class="chip" data-slow><span>1×</span></button><span class="signs"><button type="button" class="pick sign" data-toggle="me"><span data-speaker="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-speaker="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button><span class="to"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></svg></span><button type="button" class="pick sign" data-toggle="you"><span data-listener="f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21.5M8.75 18.25h6.5"/></svg></span><span data-listener="m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg></span></button></span></p>
@@ -776,7 +793,6 @@
         <li data-id="we-matter-more"><div><p class="x ph" data-l="uk" lang="uk" data-clip="we-matter-more" data-pace="23123223242312312312242230">Ми важливіші за цю сварку.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="231232223242231231222312242230">My vazhlyvíshi za tsyu svárku.</p><p class="x ph" data-l="en" lang="en" data-clip="we-matter-more">We matter more than this argument.</p></div></li>
         <li data-id="im-glad-we-talked"><div><p class="x ph" data-l="uk" lang="uk" data-speaker="f" data-clip="im-glad-we-talked" data-pace="3124235123123123232324230">Я рада, що ми поговорили.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-speaker="f" data-pace="23124235122223123123232324230">Ya ráda, shcho my pohovorýly.</p><p class="x ph" data-l="uk" lang="uk" data-speaker="m" data-clip="im-glad-we-talked" data-pace="31242325123123123232324230">Я радий, що ми поговорили.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-speaker="m" data-pace="231242235122223123123232324230">Ya rádyi, shcho my pohovorýly.</p><p class="x ph" data-l="en" lang="en" data-clip="im-glad-we-talked">I’m glad we talked.</p></div></li>
         <li data-id="we-will-be-okay"><div><p class="x ph" data-l="uk" lang="uk" data-clip="we-will-be-okay" data-pace="312321324124231242230">У нас усе буде добре.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="312321324124231242230">U nas usé búde dóbre.</p><p class="x ph" data-l="en" lang="en" data-clip="we-will-be-okay">We’re going to be okay.</p></div></li>
-        <li data-id="peace-be-with-you"><div><p class="x ph" data-l="uk" lang="uk" data-clip="peace-be-with-you" data-pace="2321321232430">Мир із тобою.</p><p class="x tr" data-l="uk" lang="uk-Latn" data-pace="23213212324230">Myr iz tobóyu.</p><p class="x ph" data-l="en" lang="en" data-clip="peace-be-with-you">Peace be with you.</p></div></li>
       </ul>
     </section>
     <section class="group" id="starred">
@@ -836,7 +852,7 @@
     <h3><span class="t" data-l="uk" lang="uk">Як цим користуватися</span><span class="t" data-l="en" lang="en">Using it</span></h3>
     <p><span class="t" data-l="uk" lang="uk">Тут немає правильного порядку й немає іспиту. Прочитайте фрази разом у спокійний день і зверніть увагу, які з них звучать по-вашому. Позначте одну зірочкою як вашу й тренуйте її, доки вона не згадуватиметься сама. У важку мить будь-яка з них — це вже початок. Якщо комусь потрібна перерва, добре сказати, коли ви повернетеся. Після першого відкриття набір працює без інтернету.</span><span class="t" data-l="en" lang="en">There is no right order and no test. Read through the phrases together on a calm day and notice which ones sound like you. Star one as yours and practice it until it comes without thinking. In a hard moment, any one of them is a start. If one of you needs a break, it helps to say when you will come back. Once it has been opened, the kit works without a connection.</span></p>
     <h3><span class="t" data-l="uk" lang="uk">Звідки взято групи</span><span class="t" data-l="en" lang="en">Where the groups come from</span></h3>
-    <p><span class="t" data-l="uk" lang="uk">Шість груп відповідають розділам переліку фраз примирення д-ра Джона Ґоттмана. Три кроки повернення одне до одного (визнати, почути, зблизитися) взято з його роботи про відновлення довіри. Фрази в цьому наборі власні, як і група ніжних слів. Набір не пов’язаний з Інститутом Ґоттмана і не схвалений ним, і це не терапія.</span><span class="t" data-l="en" lang="en">The six groups follow the categories of the Repair Checklist by Dr. John Gottman, under plainer names. The three steps for coming back together follow atone, attune and attach, from his work on rebuilding trust. The phrases, and the group of tender words, are this kit’s own. It is not affiliated with or endorsed by The Gottman Institute, and it is not therapy.</span></p>
+    <p><span class="t" data-l="uk" lang="uk">Шість груп відповідають розділам переліку фраз примирення д-ра Джона Ґоттмана. Три кроки повернення одне до одного (визнати, почути, зблизитися) взято з його роботи про відновлення довіри. Фрази в цьому наборі власні, як і групи ніжних слів і віри. Набір не пов’язаний з Інститутом Ґоттмана і не схвалений ним, і це не терапія.</span><span class="t" data-l="en" lang="en">The six groups follow the categories of the Repair Checklist by Dr. John Gottman, under plainer names. The three steps for coming back together follow atone, attune and attach, from his work on rebuilding trust. The phrases, and the groups of tender words and of faith, are this kit’s own. It is not affiliated with or endorsed by The Gottman Institute, and it is not therapy.</span></p>
     <h3><span class="t" data-l="uk" lang="uk">Чому дві мови</span><span class="t" data-l="en" lang="en">Why two languages</span></h3>
     <p><span class="t" data-l="uk" lang="uk">Коли людину переповнюють емоції або стрес, слова згадуються гірше, і багато двомовних людей переходять на рідну мову. Якщо слова вже є цією мовою, нікому не доведеться перекладати свої почуття у важку мить.</span><span class="t" data-l="en" lang="en">When people are flooded or stressed, recall often drops, and many bilingual speakers fall back to their first language. Having the words already in that language means no one has to translate their feelings in a hard moment.</span></p>
     <p><span class="t" data-l="uk" lang="uk">Набір працює в обох напрямках між українською та англійською. Обидві мови озвучено згенерованими записами, голосом, що відповідає мовцеві. Український текст створено машинним перекладом, і його прочитав носій мови.</span><span class="t" data-l="en" lang="en">The kit works in both directions between Ukrainian and English. Both languages play from generated clips, in a voice that matches the speaker. The Ukrainian text was drafted by a machine and then read by a native speaker.</span></p>
@@ -849,7 +865,7 @@
     <p><span class="t" data-l="uk" lang="uk">Можна вільно поширювати й адаптувати на умовах ліцензії:</span><span class="t" data-l="en" lang="en">Free to share and adapt under this license:</span></p>
     <p class="links" lang="en"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
     <p class="links"><a href="review.html"><span class="t" data-l="uk" lang="uk">Допоможіть перевірити переклади.</span><span class="t" data-l="en" lang="en">Help check the translations.</span></a></p>
-    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">0524.0943</span></p>
+    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">1760.5025</span></p>
   </div>
 </dialog>
 
@@ -1671,7 +1687,7 @@
   // front whether what is published is still what it is, and if not it starts again as the new
   // one: that is the one moment a reader expects an app to open afresh, and nothing is playing.
   // It tries once for each version, so a network that still hands out the old page is not asked twice.
-  var version = '0524.0943';
+  var version = '1760.5025';
   function renew() {
     if (!/^https?:$/.test(location.protocol) || document.hidden) return;
     fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (now) {

@@ -154,7 +154,7 @@ async function screens(page) {
       expect(`${where}, ${screen}: drawings are 3:1`, !s.drawings.length, s.drawings.slice(0, 4));
       if (screen === 'the list of groups') {
         const own = s.hues.filter(h => h.startsWith('own')), kit = s.hues.filter(h => h.startsWith('kit'));
-        expect(`${where}: every everyday group has a colour of its own on the list, and the three steps share the kit's`, own.length === 7 && new Set(own).size === 7 && kit.length === 3 && new Set(kit).size === 1, s.hues);
+        expect(`${where}: every everyday group has a colour of its own on the list, and the three steps share the kit's`, own.length === 8 && new Set(own).size === 8 && kit.length === 3 && new Set(kit).size === 1, s.hues);
       }
       expect(`${where}, ${screen}: controls are 44px`, !s.small.length, s.small.slice(0, 4));
       expect(`${where}, ${screen}: sentences have room`, !s.tight.length && !s.long.length && !s.close.length, s.tight.concat(s.long, s.close).slice(0, 4));
