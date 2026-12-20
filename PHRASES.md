@@ -328,3 +328,7 @@ I’m glad we talked.
 **У нас усе буде добре.**  
 *U nas usé búde dóbre.*  
 We’re going to be okay.
+
+**Мир із тобою.**  
+*Myr iz tobóyu.*  
+Peace be with you.

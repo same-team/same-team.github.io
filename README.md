@@ -44,7 +44,7 @@ The English is the source. The Ukrainian text was drafted by a machine and then 
 
 | Language | Phrases and interface | Audio |
 |---|---|---|
-| Українська | machine draft; a native speaker has checked 34 of 83 phrases | generated clips, not yet reviewed |
+| Українська | machine draft; a native speaker has checked 34 of 84 phrases | generated clips, not yet reviewed |
 | English | the source text | generated clips, not yet reviewed |
 
 <!-- languages:end -->
