@@ -344,18 +344,20 @@
       .forEach(function (li) { list.appendChild(li); });
   }
   // The bar keeps one height, so a star can be given or taken without anything moving: two
-  // lines. A starred phrase of one line has its meaning under it; a longer one has both lines
-  // to itself (.two; the meaning is on the phrase's own pad), and one that would need a third
-  // is set a size smaller (.small). Only in a window too narrow for a screen can that still
-  // not be enough, and there the bar grows sooner than cut a phrase short.
+  // lines. A starred phrase of one line has its meaning under it, where the meaning takes one
+  // line too; otherwise the phrase has both lines to itself (.two; the meaning is on the
+  // phrase's own pad), and one that would need a third is set a size smaller (.small). Only
+  // in a window too narrow for a screen can that still not be enough, and there the bar grows
+  // sooner than cut a phrase short. (Where a system's letters run wider, a meaning that fits
+  // here wraps: it is measured, not assumed.)
   function seat() {
     var box = ours.parentNode, li = ours.firstElementChild;
     box.classList.remove('two', 'small');
     if (!li) return;
-    var said = target(li);
-    function lines() { return Math.round(said.scrollHeight / parseFloat(getComputedStyle(said).lineHeight)); }
-    if (lines() > 1) box.classList.add('two');
-    if (lines() > 2) box.classList.add('small');
+    var said = target(li), meant = meaning(li);
+    function lines(el) { return el ? Math.round(el.scrollHeight / parseFloat(getComputedStyle(el).lineHeight)) : 0; }
+    if (lines(said) > 1 || lines(meant) > 1) box.classList.add('two');
+    if (lines(said) > 2) box.classList.add('small');
   }
   var waiting = 0;
   window.addEventListener('resize', function () {

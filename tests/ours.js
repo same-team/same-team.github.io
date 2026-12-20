@@ -3,7 +3,7 @@
 // and again with wider letters:
 //   - the bar sits on the tabs on every screen and keeps one height, whatever is starred and
 //     when nothing is, so giving or taking a star moves nothing
-//   - the phrase in it is never cut short
+//   - the phrase in it is never cut short, and its meaning is under it wherever both fit
 // A window too narrow for a screen may let the bar grow; it still never cuts the phrase.
 // Usage: node ours.js
 const { kit, launch, open, sleep, each } = require('./lib');
@@ -31,7 +31,17 @@ function expect(what, ok, got) {
       const said = () => qa('.ours .ph.tgt').find(e => getComputedStyle(e).display !== 'none');
       const cut = () => { const s = said(); return !s || s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1; };
       // (How far the bar's foot is from the top of the tabs, and the tabs' foot from the window's: nothing, both.)
-      const out = { moved: [], cut: [], count: 0 }, top = () => Math.round(Math.abs(q('#view').getBoundingClientRect().top - bar.getBoundingClientRect().bottom) + Math.abs(innerHeight - q('#view').getBoundingClientRect().bottom));
+      // A phrase of one line keeps its meaning under it wherever the meaning fits on one line too.
+      const lines = el => Math.round(el.scrollHeight / parseFloat(getComputedStyle(el).lineHeight));
+      const needless = () => {
+        if (!bar.classList.contains('two')) return false;
+        bar.classList.remove('two');
+        const meant = qa('.ours .ph.nat').find(e => getComputedStyle(e).display !== 'none');
+        const fits = lines(said()) === 1 && (!meant || lines(meant) === 1);
+        bar.classList.add('two');
+        return fits;
+      };
+      const out = { moved: [], cut: [], hidden: [], count: 0 }, top = () => Math.round(Math.abs(q('#view').getBoundingClientRect().top - bar.getBoundingClientRect().bottom) + Math.abs(innerHeight - q('#view').getBoundingClientRect().bottom));
       // Nothing starred: the bar is there all the same, and this is the height it keeps.
       out.empty = height();
       out.prompt = getComputedStyle(q('.ours .none')).display !== 'none';
@@ -48,6 +58,7 @@ function expect(what, ok, got) {
           out.count++;
           if (height() !== out.empty) out.moved.push(li.dataset.id + ' ' + height());
           if (cut()) out.cut.push(li.dataset.id);
+          if (needless()) out.hidden.push(li.dataset.id);
         }
         q('.group.on .back').click(); await wait();
         // On the list the bar is the same bar.
@@ -84,6 +95,7 @@ function expect(what, ok, got) {
     checked += r.count;
     expect(`${where}: the bar sits on the tabs, at the foot of every screen`, r.top.every(t => t === 0) && r.top.length > 10, r.top);
     expect(`${where}: no phrase is cut short in the bar`, !r.cut.length, r.cut.slice(0, 4));
+    expect(`${where}: a phrase of one line has its meaning under it wherever the meaning fits`, !r.hidden.length, r.hidden.slice(0, 4));
     expect(`${where}: the bar says what it is for when nothing is starred`, r.prompt && r.emptied, r);
     expect(`${where}: with two starred the bar keeps the first, counts them, and opens them both; without the first, the second takes its place`,
       r.two.first === 'same-team' && r.two.count === '2' && r.two.screen === 'starred' && r.two.pads === 'same-team,i-hear-you' && r.two.next === 'i-hear-you' && r.two.hidden && !r.two.cut && (tooSmall(w, h) || r.two.height), r.two);

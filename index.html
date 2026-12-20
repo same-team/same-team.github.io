@@ -870,7 +870,7 @@
     <p><span class="t" data-l="uk" lang="uk">Можна вільно поширювати й адаптувати на умовах ліцензії:</span><span class="t" data-l="en" lang="en">Free to share and adapt under this license:</span></p>
     <p class="links" lang="en"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
     <p class="links"><a href="review.html"><span class="t" data-l="uk" lang="uk">Допоможіть перевірити переклади.</span><span class="t" data-l="en" lang="en">Help check the translations.</span></a></p>
-    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">5896.3445</span></p>
+    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">2304.3231</span></p>
   </div>
 </dialog>
 
@@ -1238,18 +1238,20 @@
       .forEach(function (li) { list.appendChild(li); });
   }
   // The bar keeps one height, so a star can be given or taken without anything moving: two
-  // lines. A starred phrase of one line has its meaning under it; a longer one has both lines
-  // to itself (.two; the meaning is on the phrase's own pad), and one that would need a third
-  // is set a size smaller (.small). Only in a window too narrow for a screen can that still
-  // not be enough, and there the bar grows sooner than cut a phrase short.
+  // lines. A starred phrase of one line has its meaning under it, where the meaning takes one
+  // line too; otherwise the phrase has both lines to itself (.two; the meaning is on the
+  // phrase's own pad), and one that would need a third is set a size smaller (.small). Only
+  // in a window too narrow for a screen can that still not be enough, and there the bar grows
+  // sooner than cut a phrase short. (Where a system's letters run wider, a meaning that fits
+  // here wraps: it is measured, not assumed.)
   function seat() {
     var box = ours.parentNode, li = ours.firstElementChild;
     box.classList.remove('two', 'small');
     if (!li) return;
-    var said = target(li);
-    function lines() { return Math.round(said.scrollHeight / parseFloat(getComputedStyle(said).lineHeight)); }
-    if (lines() > 1) box.classList.add('two');
-    if (lines() > 2) box.classList.add('small');
+    var said = target(li), meant = meaning(li);
+    function lines(el) { return el ? Math.round(el.scrollHeight / parseFloat(getComputedStyle(el).lineHeight)) : 0; }
+    if (lines(said) > 1 || lines(meant) > 1) box.classList.add('two');
+    if (lines(said) > 2) box.classList.add('small');
   }
   var waiting = 0;
   window.addEventListener('resize', function () {
@@ -1692,7 +1694,7 @@
   // front whether what is published is still what it is, and if not it starts again as the new
   // one: that is the one moment a reader expects an app to open afresh, and nothing is playing.
   // It tries once for each version, so a network that still hands out the old page is not asked twice.
-  var version = '5896.3445';
+  var version = '2304.3231';
   function renew() {
     if (!/^https?:$/.test(location.protocol) || document.hidden) return;
     fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (now) {
