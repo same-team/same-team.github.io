@@ -294,17 +294,21 @@ def hued(group):
 
 def nav_html():
     """The first screen: the groups' names, as a list, each a link to its group. The everyday
-    groups come first, each with its drawing; the three steps come last, under their shared
-    name, each with its number."""
+    groups come first, each with its drawing; then the three steps, under their shared name,
+    each with its number; then any group set apart from those ("apart" in src/kit.json, as
+    faith is: the others follow Dr. Gottman's work, and it does not), in a list of its own."""
     out = []
     steps = [g for g in kit['groups'] if g.get('step')]
-    plain = [g for g in kit['groups'] if not g.get('step')]
-    for part in (plain, steps):
+    apart = [g for g in kit['groups'] if g.get('apart')]
+    if any(g in steps for g in apart):
+        fail('src/kit.json: a group is a step or set apart, not both')
+    plain = [g for g in kit['groups'] if not g.get('step') and not g.get('apart')]
+    for part in (plain, steps, apart):
         if not part:
             continue
         if part is steps:
             out.append('    <h2 class="label">%s</h2>' % x('part'))
-        out.append('    <ul>')
+        out.append('    <ul class="apart">' if part is apart else '    <ul>')
         for i, group in enumerate(part):
             if part is steps:
                 mark = '<span class="ico num" aria-hidden="true">%d</span>' % (i + 1)
@@ -467,7 +471,8 @@ def phrases_md():
         step = steps.index(group) + 1 if group in steps else 0
         if step == 1:
             out += [heading(2, 'part'), para('part_note')]
-        out.append(heading(3, 'groups.%s.title' % gid, '%d. ' % step if step else ''))
+        # A group set apart is a part of its own, not one more of the steps above it.
+        out.append(heading(2 if group.get('apart') else 3, 'groups.%s.title' % gid, '%d. ' % step if step else ''))
         if packs[codes[0]]['groups'][gid].get('note'):
             out.append(para('groups.%s.note' % gid))
         out += [phrase(pid) for pid in group['phrases']]

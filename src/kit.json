@@ -116,20 +116,6 @@
       ]
     },
     {
-      "id": "faith",
-      "icon": "cross",
-      "hue": 185,
-      "phrases": [
-        "glory-to-jesus-christ",
-        "glory-forever",
-        "peace-be-with-you",
-        "lets-pray-together",
-        "im-praying-for-you",
-        "god-keep-you",
-        "thank-god"
-      ]
-    },
-    {
       "id": "atone",
       "step": true,
       "phrases": [
@@ -166,6 +152,21 @@
         "we-matter-more",
         "im-glad-we-talked",
         "we-will-be-okay"
+      ]
+    },
+    {
+      "id": "faith",
+      "apart": true,
+      "icon": "cross",
+      "hue": 185,
+      "phrases": [
+        "glory-to-jesus-christ",
+        "glory-forever",
+        "peace-be-with-you",
+        "lets-pray-together",
+        "im-praying-for-you",
+        "god-keep-you",
+        "thank-god"
       ]
     }
   ]
