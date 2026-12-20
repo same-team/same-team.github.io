@@ -312,11 +312,11 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
   }
 
   console.log('Without scripts, and in print: each language on its own line');
-  for (const how of [{ nojs: true }, { print: true, ls: me }, { print: true, ls: { ...me, ui: 'uk', learn: 'en' } }]) {
+  for (const how of [{ nojs: true }, { nojs: true, w: 390, h: 844 }, { print: true, ls: me }, { print: true, ls: { ...me, ui: 'uk', learn: 'en' } }]) {
     page = await open(browser, { w: 800, h: 1000, ...how });
     await page.setJavaScriptEnabled(true);
     s = await page.evaluate(new Function('return (' + mixedLines.toString() + ')()'));
-    expect(how.nojs ? 'no scripts' : 'print ' + how.ls.ui + ' > ' + how.ls.learn, !s.length, s.slice(0, 2));
+    expect(how.nojs ? 'no scripts' + (how.w ? ', on a phone' : '') : 'print ' + how.ls.ui + ' > ' + how.ls.learn, !s.length, s.slice(0, 2));
     await page.done();
   }
   console.log('The review sheet records a native speaker\'s answers');

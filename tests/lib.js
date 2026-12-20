@@ -49,8 +49,9 @@ async function open(browser, { w, h, dpr = 1, ls = {}, dark = false, nojs = fals
   await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   if (slow) await cdp.send('Emulation.setCPUThrottlingRate', { rate: slow });
   await page.setViewport({ width: w, height: h, deviceScaleFactor: dpr });
-  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: motion ? 'no-preference' : 'reduce' }]);
-  if (print) await page.emulateMediaType('print');
+  // The medium (screen or print), light or dark, and less motion or not, in one call: set apart,
+  // each call undoes the other, and print was quietly the screen.
+  await cdp.send('Emulation.setEmulatedMedia', { media: print ? 'print' : '', features: [{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: motion ? 'no-preference' : 'reduce' }] });
   if (nojs) await page.setJavaScriptEnabled(false);
   if (browser.silent) await page.evaluateOnNewDocument(() => {
     HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
@@ -75,13 +76,27 @@ async function open(browser, { w, h, dpr = 1, ls = {}, dark = false, nojs = fals
 }
 
 // Runs in the page: the lines that mix Cyrillic and Latin letters. Each language keeps to its own line.
+// A line is what the eye reads as one: a block of text, or two blocks laid side by side, one in
+// each script (a link's two words in a row, a heading in two columns).
 function mixedLines() {
   const seen = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const inline = el => /^inline/.test(getComputedStyle(el).display);
-  return [...document.querySelectorAll('body *')]
+  // (Letters by their script: signs such as × in "1×" are neither.)
+  const cyrillic = t => /\p{Script=Cyrillic}/u.test(t), latin = t => /\p{Script=Latin}/u.test(t);
+  const out = [...document.querySelectorAll('body *')]
     .filter(el => seen(el) && !el.closest('select, script') && !inline(el) && ![...el.children].some(c => seen(c) && !inline(c)))
     .map(el => el.innerText || '')
-    .filter(text => /[\u0400-\u04FF]/.test(text) && /[A-Za-z\u00C0-\u024F]/.test(text));
+    .filter(text => cyrillic(text) && latin(text));
+  for (const el of document.querySelectorAll('body *')) {
+    if (!seen(el) || el.closest('select, script')) continue;
+    const parts = [...el.children].filter(c => seen(c) && cyrillic(c.innerText || '') !== latin(c.innerText || ''));
+    for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+      if (cyrillic(parts[i].innerText) === cyrillic(parts[j].innerText)) continue;
+      const a = parts[i].getBoundingClientRect(), b = parts[j].getBoundingClientRect();
+      if (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.min(a.height, b.height) / 2) out.push(parts[i].innerText.trim() + ' | ' + parts[j].innerText.trim());
+    }
+  }
+  return out;
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

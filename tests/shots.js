@@ -15,6 +15,8 @@ const scenes = [
   { name: 'phone-group', ...phone, ls: pinned, act: [group('sorry')] },
   { name: 'phone-group-longest-starred', ...phone, ls: { ...me, ours: 'twenty-and-back' }, act: [group('stop')] },
   { name: 'phone-last-group', ...phone, ls: pinned, act: [group('attach')] },
+  { name: 'phone-faith', ...phone, ls: pinned, act: [group('faith')] },
+  { name: 'phone-dark-faith', ...phone, dark: true, ls: { ...pinned, ui: 'uk', learn: 'en', me: 'f', you: 'm' }, act: [group('faith')] },
   { name: 'phone-browser', w: 390, h: 664, dpr: 2, ls: pinned, act: [group('calm')] },
   { name: 'small-phone-browser', w: 375, h: 553, dpr: 2, ls: { ...me, ours: 'we-misunderstood' }, act: [group('yes')] },
   { name: 'phone-practice', ...phone, ls: me, act: [click('button[data-view=practice]'), click('#p-show')] },

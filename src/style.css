@@ -225,6 +225,16 @@
   .part { margin-top: 2.5rem; font-weight: 700; display: flex; flex-direction: column; }
   html:not(.js) .group { margin-top: 2rem; }
   html:not(.js) #starred { display: none; }
+  /* Without scripts every name is there in both languages, so they are stacked as a group's
+     screen stacks them: the name, then the other language smaller under it, beside a step's
+     number. The way back to the list stacks its two words the same way, and the pace, which
+     needs a script, is not offered. */
+  html:not(.js) .group h2 .x:first-child { grid-column: 1 / -1; }
+  html:not(.js) .group h2 .x + .x { margin-top: .25rem; font-size: var(--t2); line-height: 1.3; font-weight: 400; letter-spacing: 0; color: var(--soft); }
+  html:not(.js) .back { display: inline-grid; grid-template-columns: auto auto; align-items: center; padding-block: .3rem; }
+  html:not(.js) .back::before { grid-row: span 2; }
+  html:not(.js) .chip { display: none; }
+  html:not(.js) .about .links a { flex-direction: column; align-items: flex-start; justify-content: center; }
   /* From one step to the next, at the foot of the first two: a button as wide as the pads. */
   .next { margin-top: .75rem; }
   .next button, .btn { display: flex; align-items: center; justify-content: center; gap: .3rem; width: 100%; min-height: 3.125rem; padding: .4rem 1rem; border-radius: var(--r2); background: var(--wash); color: var(--tint); font-weight: 600; line-height: 1.2; }
