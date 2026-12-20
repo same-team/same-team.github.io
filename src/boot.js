@@ -19,6 +19,25 @@
   root.dataset.ui = ui;
   root.dataset.learn = learn;
   root.lang = ui;
+  // Every line is there in both languages, and the styles show the two that matter by their
+  // marks (.tgt, .nat). The page's own script marks them, but it runs last, and a slow phone
+  // can draw the page before then: the title missing, then arriving and pushing the rest down.
+  // So each line is marked here as it is read in, before it is first drawn.
+  var marking = new MutationObserver(function (records) {
+    records.forEach(function (record) {
+      [].forEach.call(record.addedNodes, function (node) {
+        if (node.nodeType !== 1) return;
+        var lines = [].slice.call(node.querySelectorAll('.x'));
+        if (node.classList.contains('x')) lines.push(node);
+        lines.forEach(function (el) {
+          el.classList.toggle('tgt', el.dataset.l === learn);
+          el.classList.toggle('nat', el.dataset.l === ui);
+        });
+      });
+    });
+  });
+  marking.observe(root, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', function () { marking.disconnect(); });
   try {
     var me = localStorage.getItem('me'), you = localStorage.getItem('you');
     if (/^[mf]$/.test(me) && /^[mf]$/.test(you)) {

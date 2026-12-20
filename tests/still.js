@@ -1,6 +1,6 @@
 // Nothing moves under the reader. Pointing at a control, pressing it, focusing it or switching it
 // on changes colour at most: never the weight or size of type, and never where anything sits.
-//   - loading the page causes no layout shift
+//   - loading the page causes no layout shift, even on a phone slow enough to draw it before its script runs
 //   - hover, press and focus on every control leave every box and every font as they were
 //   - switching something on (the star, a phrase playing, the pace, a practice answer, a choice
 //     in the corner, a message) moves nothing outside the part whose content it changes; opening a
@@ -116,6 +116,14 @@ const shifts = page => page.evaluate(() => new Promise(done => {
   // Each window size is checked in three pages, a first visit, a return visit walked through every
   // screen, and a count; they and the review sheet are independent, and run side by side.
   const parts = {
+    // On a slow phone the page may be drawn before its script has run: it must not move when the script comes.
+    async slow(w, h) {
+      for (const [visit, ls] of [['a first visit', {}], ['a return visit', { ...me, ours: 'same-team' }]]) {
+        const page = await open(browser, { w, h, ls, slow: 16 });
+        expect(`${visit} on a slow phone loads without a shift`, await shifts(page));
+        await page.done();
+      }
+    },
     async first(w, h) {
       console.log(`${w}x${h}`);
       const page = await open(browser, { w, h });
@@ -168,7 +176,7 @@ const shifts = page => page.evaluate(() => new Promise(done => {
       await page.done();
     },
   };
-  const runs = [[390, 844], [1440, 900]].flatMap(([w, h]) => ['first', 'journey', 'count'].map(part => [part, w, h])).concat([['review']]);
+  const runs = [[390, 844], [1440, 900]].flatMap(([w, h]) => ['first', 'slow', 'journey', 'count'].map(part => [part, w, h])).concat([['review']]);
   await each(runs, ([part, w, h]) => parts[part](w, h));
   await browser.close();
   console.log(failures ? `still: ${failures} failures` : 'still: nothing moves');

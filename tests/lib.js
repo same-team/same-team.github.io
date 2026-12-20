@@ -36,14 +36,18 @@ async function launch({ playback = false } = {}) {
 // `motion` leaves the page's few moving moments on (a group sliding in, an answer arriving). The
 // checks judge where things come to rest, so they ask for none, as a reader can; a check that
 // is about motion itself asks for it.
-async function open(browser, { w, h, dpr = 1, ls = {}, dark = false, nojs = false, print = false, file = 'index.html', wide = false, motion = false } = {}) {
+// `slow` runs the page's processor that many times slower, as a cheap phone's, from before it loads:
+// a page drawn before its script has run is caught there, whatever this machine's speed.
+async function open(browser, { w, h, dpr = 1, ls = {}, dark = false, nojs = false, print = false, file = 'index.html', wide = false, motion = false, slow = 0 } = {}) {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(String(e)));
   // Every window acts as the one in front, so a focused control is drawn focused (with its ring)
   // whichever of the open windows the browser itself would call active.
-  await (await page.createCDPSession()).send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  const cdp = await page.createCDPSession();
+  await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  if (slow) await cdp.send('Emulation.setCPUThrottlingRate', { rate: slow });
   await page.setViewport({ width: w, height: h, deviceScaleFactor: dpr });
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: motion ? 'no-preference' : 'reduce' }]);
   if (print) await page.emulateMediaType('print');
