@@ -15,7 +15,8 @@ const { kit, launch, open, mixedLines, each } = require('./lib');
 
 const only = process.env.ONLY && process.env.ONLY.split('x').map(Number);
 // 375x553 and 390x664 are phones as a browser shows them, with its bars taking some of the height.
-const sizes = [[320, 568], [360, 640], [375, 553], [375, 667], [390, 664], [390, 844], [430, 932], [568, 320], [667, 375], [844, 390], [768, 1024],
+// 504x799 is a reader's own narrow window, in which the last group once sat under the bar.
+const sizes = [[320, 568], [360, 640], [375, 553], [375, 667], [390, 664], [390, 844], [430, 932], [504, 799], [568, 320], [667, 375], [844, 390], [768, 1024],
   [820, 1180], [1024, 768], [1180, 820], [1288, 666], [1280, 720], [1500, 780], [1366, 768], [1440, 900], [1920, 1080]];
 // In windows this small a card or the choices may need the screen scrolled: a 320 px wide phone, or a phone on its side.
 const tooSmall = (w, h) => w < 352 || h < 400;
@@ -50,8 +51,9 @@ const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(
         if (board.scrollTop || r.top < m.top - 1 || r.bottom > m.bottom + 1) out.push(['needs scrolling', name + ': ' + sel + ' ends ' + Math.round(r.bottom - m.bottom) + 'px below']);
       };
       await check('the list of groups');
-      // Tall enough to be a phone held upright, or wide and as tall as a laptop's window: every group's name is in view at once.
-      if (innerHeight >= 800 || (innerWidth >= 704 && innerHeight >= 600)) atHand('#nav', 'the list of groups');
+      // Tall enough to be a phone held upright (from 796px: a reader's window was 799), or wide and as
+      // tall as a laptop's window: every group's name is in view at once.
+      if (innerHeight >= 796 || (innerWidth >= 704 && innerHeight >= 600)) atHand('#nav', 'the list of groups');
       for (const link of qa('#nav a')) {
         const group = q(link.getAttribute('href'));
         link.click();

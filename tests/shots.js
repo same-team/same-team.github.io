@@ -24,6 +24,7 @@ const scenes = [
   { name: 'phone-dark', ...phone, dark: true, ls: { ...pinned, ui: 'uk', learn: 'en', me: 'f', you: 'm' } },
   { name: 'phone-dark-group', ...phone, dark: true, ls: { ...pinned, ui: 'uk', learn: 'en', me: 'f', you: 'm' }, act: [group('stop')] },
   { name: 'small-phone', w: 320, h: 568, dpr: 2, ls: pinned },
+  { name: 'reader-window', w: 504, h: 799, dpr: 2, dark: true, ls: me },
   { name: 'small-phone-group', w: 320, h: 568, dpr: 2, ls: { ...me, ours: 'twenty-and-back' }, act: [group('calm')] },
   { name: 'landscape-group', w: 844, h: 390, dpr: 2, ls: pinned, act: [group('atone')] },
   { name: 'tablet', w: 820, h: 1180, ls: { ...pinned, ui: 'uk', learn: 'en' } },

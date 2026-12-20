@@ -433,6 +433,12 @@
   .toast button { flex: none; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 2rem; background: var(--bg); color: var(--ink); font-weight: 600; }
   .toast button:focus-visible { outline-color: var(--bg); }
 
+  /* Where a window is not quite tall enough for every group under the kit's name at its full
+     size, the name steps down a size, and so does the space under it: the list is in view whole. */
+  @media (max-height: 52rem) {
+    header h1 { font-size: var(--t4); }
+    .nav { padding-top: .25rem; }
+  }
   /* On a short phone the names of screens step down, so more of each screen is in view. */
   @media (max-height: 38rem) {
     h1, .heading { font-size: var(--t4); }

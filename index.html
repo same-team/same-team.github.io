@@ -514,6 +514,12 @@
   .toast button { flex: none; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 2rem; background: var(--bg); color: var(--ink); font-weight: 600; }
   .toast button:focus-visible { outline-color: var(--bg); }
 
+  /* Where a window is not quite tall enough for every group under the kit's name at its full
+     size, the name steps down a size, and so does the space under it: the list is in view whole. */
+  @media (max-height: 52rem) {
+    header h1 { font-size: var(--t4); }
+    .nav { padding-top: .25rem; }
+  }
   /* On a short phone the names of screens step down, so more of each screen is in view. */
   @media (max-height: 38rem) {
     h1, .heading { font-size: var(--t4); }
@@ -889,7 +895,7 @@
     <p><span class="t" data-l="uk" lang="uk">Можна вільно поширювати й адаптувати на умовах ліцензії:</span><span class="t" data-l="en" lang="en">Free to share and adapt under this license:</span></p>
     <p class="links" lang="en"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
     <p class="links"><a href="review.html"><span class="t" data-l="uk" lang="uk">Допоможіть перевірити переклади.</span><span class="t" data-l="en" lang="en">Help check the translations.</span></a></p>
-    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">4760.3897</span></p>
+    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">1716.4222</span></p>
   </div>
 </dialog>
 
@@ -1713,7 +1719,7 @@
   // front whether what is published is still what it is, and if not it starts again as the new
   // one: that is the one moment a reader expects an app to open afresh, and nothing is playing.
   // It tries once for each version, so a network that still hands out the old page is not asked twice.
-  var version = '4760.3897';
+  var version = '1716.4222';
   function renew() {
     if (!/^https?:$/.test(location.protocol) || document.hidden) return;
     fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (now) {
