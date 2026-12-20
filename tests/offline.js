@@ -100,17 +100,18 @@ function expect(what, ok, got) {
   expect('and it asks once for each version: a network that still hands out the old page is not asked twice', await page.evaluate(() => window.__same === true));
   published = null;
 
-  await new Promise(r => server.close(r));
-  server.closeAllConnections && server.closeAllConnections();
+  // (The browser's idle connections are cut first: closing waits for every one of them, which is a minute.)
+  const closed = new Promise(r => server.close(r));
+  server.closeAllConnections();
+  await closed;
 
   console.log('With the server gone');
   await page.reload({ waitUntil: 'load' }).catch(() => {});
   s = await page.evaluate(() => ({ groups: document.querySelectorAll('#nav a').length, chosen: document.documentElement.classList.contains('chosen') }));
   expect('the page opens', s.groups > 0 && s.chosen, s);
   s = await page.evaluate(async list => {
-    const missing = [];
-    for (const clip of list) { try { const r = await fetch(clip); if (!r.ok || !(await r.arrayBuffer()).byteLength) missing.push(clip); } catch (e) { missing.push(clip); } }
-    return missing;
+    const here = await Promise.all(list.map(clip => fetch(clip).then(r => r.ok && r.arrayBuffer()).then(b => !!(b && b.byteLength), () => false)));
+    return list.filter((clip, i) => !here[i]);
   }, clips);
   expect('every clip is there', !s.length, s.slice(0, 3));
   s = await page.evaluate(async clip => {

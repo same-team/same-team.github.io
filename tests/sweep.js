@@ -11,7 +11,7 @@
 //   - no control is off screen to the side, and the script throws no errors
 // Every size is then checked again with wider letters, as another system's fonts would set them.
 // Usage: node sweep.js
-const { kit, launch, open, mixedLines } = require('./lib');
+const { kit, launch, open, mixedLines, each } = require('./lib');
 
 const only = process.env.ONLY && process.env.ONLY.split('x').map(Number);
 // 375x553 and 390x664 are phones as a browser shows them, with its bars taking some of the height.
@@ -25,8 +25,9 @@ const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(
   const browser = await launch();
   let failures = 0;
   // Where the checks run on every push the letters are the wider ones already.
-  for (const wide of process.env.CI ? [false] : [false, true]) for (const [w, h] of sizes) for (const [ui, learn] of pairs) {
-    if (only && (only[0] !== w || only[1] !== h)) continue;
+  const windows = (process.env.CI ? [false] : [false, true]).flatMap(wide => sizes.flatMap(([w, h]) => pairs.map(([ui, learn]) => ({ wide, w, h, ui, learn }))))
+    .filter(({ w, h }) => !only || (only[0] === w && only[1] === h));
+  await each(windows, async ({ wide, w, h, ui, learn }) => {
     const page = await open(browser, { w, h, wide, ls: { ui, learn, me: 'f', you: 'm', ours: kit.groups[kit.groups.length - 1].phrases.slice(-1)[0] } });
     const found = await page.evaluate(async (mixedSource) => {
       const mixed = new Function('return (' + mixedSource + ')()');
@@ -91,7 +92,7 @@ const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(
     else if (scrolls) console.log(`     ${w}x${h} ${ui}>${learn}${note}: ${scrolls} states need scrolling (allowed: window too small)`);
     if (process.env.SHOW && scrolls) found.filter(([kind]) => kind === 'needs scrolling').forEach(([, what]) => console.log('        ' + what));
     await page.done();
-  }
+  });
   await browser.close();
   console.log(failures ? `sweep: ${failures} failures` : `sweep: ${sizes.length} sizes x ${pairs.length} language pairs hold${process.env.CI ? '' : ', and again with wider letters'}`);
   process.exit(failures ? 1 : 0);

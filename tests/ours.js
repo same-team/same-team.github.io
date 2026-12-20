@@ -6,7 +6,7 @@
 //   - the phrase in it is never cut short
 // A window too narrow for a screen may let the bar grow; it still never cuts the phrase.
 // Usage: node ours.js
-const { kit, launch, open, sleep } = require('./lib');
+const { kit, launch, open, sleep, each } = require('./lib');
 
 const sizes = [[320, 568], [360, 640], [375, 553], [375, 667], [390, 664], [390, 844], [430, 932], [844, 390], [1440, 900]];
 const tooSmall = (w, h) => w < 352;
@@ -20,7 +20,8 @@ function expect(what, ok, got) {
 (async () => {
   const browser = await launch();
   let checked = 0;
-  for (const wide of process.env.CI ? [false] : [false, true]) for (const [w, h] of sizes) for (const [ui, learn] of pairs) {
+  const windows = (process.env.CI ? [false] : [false, true]).flatMap(wide => sizes.flatMap(([w, h]) => pairs.map(([ui, learn]) => ({ wide, w, h, ui, learn }))));
+  await each(windows, async ({ wide, w, h, ui, learn }) => {
     const page = await open(browser, { w, h, wide, ls: { ui, learn, me: 'm', you: 'f' } });
     const where = `${w}x${h} ${ui}>${learn}${wide ? ' (wider letters)' : ''}`;
     const r = await page.evaluate(async () => {
@@ -93,7 +94,7 @@ function expect(what, ok, got) {
     }
     expect(`${where}: no script errors`, !page.errors.length, page.errors);
     await page.done();
-  }
+  });
   await browser.close();
 
   // Pressing play in the bar: the words light as they are said, and the bar is the same bar
@@ -101,7 +102,8 @@ function expect(what, ok, got) {
   // its words are set one by one; and a language with recorded clips, whose end can be waited for.)
   const sounding = await launch({ playback: true });
   const clips = code => require('../lang/' + code + '.json').audio.kind === 'clips';
-  for (const [w, h] of [[360, 640], [390, 844]]) for (const [ui, learn] of pairs.filter(pair => clips(pair[1]))) {
+  const playing = [[360, 640], [390, 844]].flatMap(([w, h]) => pairs.filter(pair => clips(pair[1])).map(([ui, learn]) => ({ w, h, ui, learn })));
+  await each(playing, async ({ w, h, ui, learn }) => {
     const page = await open(sounding, { w, h, ls: { ui, learn, me: 'm', you: 'f', ours: 'twenty-and-back' } });
     const where = `${w}x${h} ${ui}>${learn}`;
     const look = () => page.evaluate(() => {
@@ -128,7 +130,7 @@ function expect(what, ok, got) {
     expect(`${where}: afterwards the text is as it was`, after.words === 0 && after.text === before.text && after.playing === 0, after);
     expect(`${where}: no script errors`, !page.errors.length, page.errors);
     await page.done();
-  }
+  });
   await sounding.close();
   console.log(failures ? `ours: ${failures} failures` : `ours: the bar keeps its height and shows every phrase whole (${checked} stars given)`);
   process.exit(failures ? 1 : 0);

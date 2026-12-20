@@ -21,7 +21,7 @@
 // What no machine can judge is listed in CONTRIBUTING.md: a screen reader on a real phone, and
 // how plainly the words read.
 // Usage: node aaa.js
-const { kit, launch, open, sleep } = require('./lib');
+const { kit, launch, open, sleep, each } = require('./lib');
 
 const pairs = kit.languages.flatMap(a => kit.languages.filter(b => b !== a).map(b => [a, b]));
 const sizes = process.env.CI ? [[390, 844]] : [[390, 844], [320, 568], [1263, 724]];
@@ -129,7 +129,8 @@ async function screens(page) {
 
 (async () => {
   const browser = await launch();
-  for (const dark of [false, true]) for (const [w, h] of sizes) for (const [ui, learn] of pairs) {
+  const windows = [false, true].flatMap(dark => sizes.flatMap(([w, h]) => pairs.map(([ui, learn]) => ({ dark, w, h, ui, learn }))));
+  await each(windows, async ({ dark, w, h, ui, learn }) => {
     const where = `${w}x${h} ${ui}>${learn} ${dark ? 'dark' : 'light'}`;
     // A first visit, before and after the choices are made
     let page = await open(browser, { w, h, dark, ls: { ui, learn } });
@@ -173,7 +174,7 @@ async function screens(page) {
       expect(`${where}, ${screen}: no script errors`, !page.errors.length, page.errors);
       await page.done();
     }
-  }
+  });
 
   // Every group marks the words said, and its play marks, in its own colour: each one is measured.
   for (const dark of [false, true]) {

@@ -6,7 +6,7 @@
 //   - a ring is drawn round the focused control after a key press, and never after a touch
 // A browser on a desk can check the rules the page sets. Only a phone shows how they feel.
 // Usage: node touch.js
-const { kit, launch, open, sleep } = require('./lib');
+const { kit, launch, open, sleep, each } = require('./lib');
 
 const sizes = [[320, 568], [375, 553], [390, 664], [390, 844], [430, 932]];
 // A fingertip is about 44px.
@@ -72,31 +72,30 @@ const feel = () => {
 (async () => {
   const browser = await launch();
   let looked = 0;
+  const screens = [
+    ['the list of groups', []],
+    ['a group', [`document.querySelector('#nav a[href="#stop"]').click()`]],
+    ['a step with a way on to the next', [`document.querySelector('#nav a[href="#attune"]').click()`]],
+    ['practice, answer showing', [`document.querySelector('button[data-view=practice]').click()`, `document.querySelector('#p-show').click()`]],
+    ['the foot of the list', [`document.querySelector('main').scrollTop = 99999`]],
+    ['About', [`document.querySelector('#about-open').click()`]],
+  ];
   // Again with wider letters, as on a system whose fonts run wider than this one's (not on CI, which is one).
-  for (const wide of process.env.CI ? [false] : [false, true]) for (const [w, h] of sizes) for (const [ui, learn] of pairs) {
+  const windows = (process.env.CI ? [false] : [false, true]).flatMap(wide => sizes.flatMap(([w, h]) => pairs.flatMap(([ui, learn]) => screens.map(([screen, acts]) => ({ wide, w, h, ui, learn, screen, acts })))));
+  await each(windows, async ({ wide, w, h, ui, learn, screen, acts }) => {
     const ls = { ui, learn, me: 'm', you: 'f', ours: 'twenty-and-back' };
-    const screens = [
-      ['the list of groups', []],
-      ['a group', [`document.querySelector('#nav a[href="#stop"]').click()`]],
-      ['a step with a way on to the next', [`document.querySelector('#nav a[href="#attune"]').click()`]],
-      ['practice, answer showing', [`document.querySelector('button[data-view=practice]').click()`, `document.querySelector('#p-show').click()`]],
-      ['the foot of the list', [`document.querySelector('main').scrollTop = 99999`]],
-      ['About', [`document.querySelector('#about-open').click()`]],
-    ];
-    for (const [screen, acts] of screens) {
-      const page = await open(browser, { w, h, ls, wide });
-      for (const act of acts) { await page.evaluate(act); await sleep(120); }
-      await sleep(250);
-      const s = await page.evaluate(feel), where = `${w}x${h} ${ui}>${learn}${wide ? ' (wider letters)' : ''}, ${screen}`;
-      const tooSmall = s.small.filter(([n, wide, tall]) => Math.min(wide, tall) < FINGER);
-      expect(`${where}: every control is large enough to press`, !tooSmall.length, tooSmall.slice(0, 4));
-      expect(`${where}: no control lies over another`, !s.covered.length, s.covered.slice(0, 4));
-      expect(`${where}: a pad can be pressed from its left edge to its star`, !s.edge.length, s.edge.slice(0, 4));
-      expect(`${where}: nothing zooms on a double tap`, !s.zooms.length, s.zooms);
-      looked += s.count;
-      await page.done();
-    }
-  }
+    const page = await open(browser, { w, h, ls, wide });
+    for (const act of acts) { await page.evaluate(act); await sleep(120); }
+    await sleep(250);
+    const s = await page.evaluate(feel), where = `${w}x${h} ${ui}>${learn}${wide ? ' (wider letters)' : ''}, ${screen}`;
+    const tooSmall = s.small.filter(([n, wide, tall]) => Math.min(wide, tall) < FINGER);
+    expect(`${where}: every control is large enough to press`, !tooSmall.length, tooSmall.slice(0, 4));
+    expect(`${where}: no control lies over another`, !s.covered.length, s.covered.slice(0, 4));
+    expect(`${where}: a pad can be pressed from its left edge to its star`, !s.edge.length, s.edge.slice(0, 4));
+    expect(`${where}: nothing zooms on a double tap`, !s.zooms.length, s.zooms);
+    looked += s.count;
+    await page.done();
+  });
 
   // Pressing a pad, the bar and the star
   for (const [ui, learn] of pairs) {

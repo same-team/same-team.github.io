@@ -1,5 +1,6 @@
 // Shared by the browser checks: find Chrome, open the built page silently, seed the saved choices.
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), os = require('os'), util = require('util');
+const { AsyncLocalStorage } = require('async_hooks');
 const puppeteer = require('puppeteer-core');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -22,7 +23,9 @@ function chrome() {
 // this machine's speakers are doing), and unless a check is about playback itself, playing and
 // speaking do nothing at all.
 async function launch({ playback = false } = {}) {
-  const browser = await puppeteer.launch({ executablePath: chrome(), headless: 'new', args: ['--mute-audio', '--disable-audio-output', '--autoplay-policy=no-user-gesture-required'].concat(process.env.CI ? ['--no-sandbox'] : []) });
+  // (Several windows are open at once, and none of them is in front: none may be slowed for it.)
+  const browser = await puppeteer.launch({ executablePath: chrome(), headless: 'new', args: ['--mute-audio', '--disable-audio-output', '--autoplay-policy=no-user-gesture-required',
+    '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'].concat(process.env.CI ? ['--no-sandbox'] : []) });
   browser.silent = !playback;
   return browser;
 }
@@ -38,6 +41,9 @@ async function open(browser, { w, h, dpr = 1, ls = {}, dark = false, nojs = fals
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(String(e)));
+  // Every window acts as the one in front, so a focused control is drawn focused (with its ring)
+  // whichever of the open windows the browser itself would call active.
+  await (await page.createCDPSession()).send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await page.setViewport({ width: w, height: h, deviceScaleFactor: dpr });
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: motion ? 'no-preference' : 'reduce' }]);
   if (print) await page.emulateMediaType('print');
@@ -75,4 +81,24 @@ function mixedLines() {
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-module.exports = { ROOT, PAGE, kit, launch, open, mixedLines, sleep };
+
+// A check's windows are independent of one another, so several are open at once: JOBS of them
+// (JOBS=1 opens one at a time). Each one's lines are held back and printed together, in the
+// order the windows were listed, so the report reads the same however they were run.
+const JOBS = Math.max(1, Number(process.env.JOBS) || Math.min(6, Math.floor(os.cpus().length / 2)));
+const held = new AsyncLocalStorage(), say = console.log;
+console.log = (...args) => { const lines = held.getStore(); if (lines) lines.push(util.format(...args)); else say(...args); };
+async function each(items, task, jobs = JOBS) {
+  const logs = [];
+  let next = 0, printed = 0;
+  const flush = () => { while (logs[printed] && logs[printed].done) logs[printed++].forEach(line => say(line)); };
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++, lines = logs[i] = [];
+      try { await held.run(lines, () => task(items[i], i)); } finally { lines.done = true; flush(); }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(jobs, items.length) }, worker));
+}
+
+module.exports = { ROOT, PAGE, kit, launch, open, mixedLines, sleep, each, JOBS };
