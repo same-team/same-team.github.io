@@ -1,6 +1,6 @@
 // Journeys through the page that the sweep does not cover.
 // Usage: node flows.js
-const { kit, launch, open, mixedLines, sleep } = require('./lib');
+const { kit, launch, open, mixedLines, sleep, rest } = require('./lib');
 
 const me = { ui: 'en', learn: 'uk', me: 'm', you: 'f' };
 let failures = 0;
@@ -26,11 +26,11 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
   await press(page, '#nav a[href="#sorry"]');
   s = await state(page);
   expect('a press on a group\'s name opens it and gives it an address', s.in && s.group === 'sorry' && !s.list && s.hash === '#sorry', s);
-  await page.goBack(); await sleep(100); s = await state(page);
+  await page.goBack(); await rest(page); s = await state(page);
   expect('going back returns to the list on the same page', !s.in && s.list && /index\.html/.test(page.url()), s);
-  await page.goForward(); await sleep(100); s = await state(page);
+  await page.goForward(); await rest(page); s = await state(page);
   expect('going forward opens the group again', s.in && s.group === 'sorry', s);
-  await press(page, '.group.on .back'); await sleep(100); s = await state(page);
+  await press(page, '.group.on .back'); await rest(page); s = await state(page);
   expect('the way back ("Groups") returns to the list', !s.in && s.list && s.hash === '', s);
   s = await page.evaluate(() => history.state);
   expect('and the step the group added is gone: back from the list leaves the kit, and never opens the group again', !s, s);
@@ -40,22 +40,22 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
   await press(page, '.group.on [data-go]');
   s = await state(page);
   expect('"Next" opens the next step', s.in && s.group === 'attune' && s.hash === '#attune', s);
-  await page.goBack(); await sleep(100); await page.goForward(); await sleep(100); s = await state(page);
+  await page.goBack(); await rest(page); await page.goForward(); await rest(page); s = await state(page);
   expect('after "Next", back and forward return to the step that was open', s.in && s.group === 'attune', s);
-  await press(page, 'button[data-view=practice]'); await sleep(100);
+  await press(page, 'button[data-view=practice]'); await rest(page);
   s = await page.evaluate(() => ({ state: history.state, view: document.documentElement.dataset.view }));
   expect('going to Practice from a group leaves no dead step behind', s.view === 'practice' && !(s.state && s.state.group), s);
   await page.done();
   page = await open(browser, { w: 390, h: 844, ls: me });
   await press(page, '#nav a[href="#calm"]');
-  await press(page, 'button[data-view=list]'); await sleep(100); s = await state(page);
+  await press(page, 'button[data-view=list]'); await rest(page); s = await state(page);
   expect('a press on Phrases, from a group, returns to the list', !s.in && s.list && s.hash === '', s);
   await press(page, '#nav a[href="#calm"]'); s = await state(page);
   expect('and the same group can be opened again', s.in && s.group === 'calm', s);
-  await page.keyboard.press('Escape'); await sleep(100); s = await state(page);
+  await page.keyboard.press('Escape'); await rest(page); s = await state(page);
   expect('the Escape key goes back to the list, and takes the group\'s step with it', !s.in && s.list && s.hash === '' && !(await page.evaluate(() => history.state)), s);
   await press(page, '#nav a[href="#calm"]');
-  await press(page, '.group.on .back'); await sleep(100);
+  await press(page, '.group.on .back'); await rest(page);
   // The choices in the top right: the reader's language by a short name, then who is speaking, an arrow, who is listening. (Here a man to a woman.)
   const corner = () => page.evaluate(() => [...document.querySelectorAll('.signs')].filter(b => b.offsetParent).map(b => ({
     shown: [...b.querySelectorAll('[data-speaker], [data-listener]')].filter(el => el.offsetParent).map(el => el.dataset.speaker ? 'speaker ' + el.dataset.speaker : 'listener ' + el.dataset.listener).join(', '),
@@ -87,7 +87,7 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
     page = await open(browser, { w, h, ls: me });
     await page.goto(page.url().split('#')[0] + '#attach'); await page.reload(); s = await state(page);
     expect(`at ${w}x${h}, a link to #attach opens that group`, s.in && s.group === 'attach', s);
-    await press(page, '.group.on .back'); await sleep(100); s = await state(page);
+    await press(page, '.group.on .back'); await rest(page); s = await state(page);
     expect('and the way back still leads to the list', !s.in && s.list, s);
     await page.done();
   }
@@ -95,15 +95,15 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
   console.log('With motion on, a group opens and closes as one picture, and focus lands where it should');
   page = await open(browser, { w: 390, h: 844, ls: me, motion: true });
   s = await page.evaluate(() => document.querySelector('#nav a[href="#sorry"]').getBoundingClientRect().toJSON());
-  await page.mouse.click(s.x + 40, s.y + 20); await sleep(600);
+  await page.mouse.click(s.x + 40, s.y + 20); await rest(page);
   s = await page.evaluate(() => ({ group: (document.querySelector('.group.on') || {}).id, focus: document.activeElement.className, hash: location.hash, moving: document.documentElement.dataset.move }));
   expect('a press opens the group, with focus on its way back', s.group === 'sorry' && s.focus === 'back' && s.hash === '#sorry' && s.moving === 'in', s);
   s = await page.evaluate(() => document.querySelector('.group.on .back').getBoundingClientRect().toJSON());
   await page.mouse.click(s.x + 30, s.y + 20); await sleep(60);
-  await page.evaluate(() => document.querySelector('#nav a[href="#calm"]').click()); await sleep(700);
+  await page.evaluate(() => document.querySelector('#nav a[href="#calm"]').click()); await rest(page);
   s = await page.evaluate(() => ({ group: (document.querySelector('.group.on') || {}).id, hash: location.hash, state: history.state }));
   expect('back and then another group, pressed before the picture ends, leaves that group open with one step behind it', s.group === 'calm' && s.hash === '#calm' && s.state && s.state.group === 'calm', s);
-  await page.evaluate(() => document.querySelector('.group.on .back').click()); await sleep(500);
+  await page.evaluate(() => document.querySelector('.group.on .back').click()); await rest(page);
   s = await page.evaluate(() => ({ list: !!document.querySelector('#nav').offsetParent, focus: document.activeElement.getAttribute('href') }));
   expect('back returns to the list, with focus on the group that was open', s.list && s.focus === '#calm', s);
   expect('no script errors', !page.errors.length, page.errors);
@@ -112,13 +112,13 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
   console.log('Practice and the browser\'s history');
   page = await open(browser, { w: 390, h: 844, ls: me });
   await press(page, '#nav a[href="#sorry"]');
-  await press(page, 'button[data-view=practice]'); await sleep(100);
-  await page.goForward(); await sleep(100);
+  await press(page, 'button[data-view=practice]'); await rest(page);
+  await page.goForward(); await rest(page);
   s = await page.evaluate(() => ({ view: document.documentElement.dataset.view, in: document.documentElement.classList.contains('in'), group: (document.querySelector('.group.on') || {}).id, pressed: document.querySelector('button[data-view=list]').getAttribute('aria-pressed') }));
   expect('going forward to a group from Practice shows the phrases again', s.view === 'list' && s.in && s.group === 'sorry' && s.pressed === 'true', s);
-  await page.evaluate(() => { location.hash = 'attune'; }); await sleep(100); s = await state(page);
+  await page.evaluate(() => { location.hash = 'attune'; }); await rest(page); s = await state(page);
   expect('an address typed for another group opens that group', s.in && s.group === 'attune', s);
-  await press(page, '.group.on .back'); await sleep(100); s = await state(page);
+  await press(page, '.group.on .back'); await rest(page); s = await state(page);
   expect('and on the list the address names no group', !s.in && s.hash === '', s);
   await page.done();
 
@@ -149,7 +149,7 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
   page = await open(browser, { w: 390, h: 844 });
   await page.goto(page.url().split('#')[0] + '#calm'); await page.reload();
   await page.evaluate(() => { document.querySelector('[data-set=me][data-value=f]').click(); document.querySelector('[data-set=you][data-value=m]').click(); document.querySelector('#done').click(); });
-  await sleep(100); s = await state(page);
+  await rest(page); s = await state(page);
   expect('a first visit that came by a link to a group arrives at that group', s.in && s.group === 'calm', s);
   await page.done();
   page = await open(browser, { w: 390, h: 844, ls: { me: 'f', you: 'm' } });
@@ -198,8 +198,8 @@ const press = (page, sel) => page.evaluate(sel => document.querySelector(sel).cl
   s = await page.evaluate(async () => {
     const q = sel => document.querySelector(sel), qa = sel => [...document.querySelectorAll(sel)], out = {};
     const order = id => qa('#' + id + ' li[data-id]').map(li => li.dataset.id).join();
-    // (a step back in the browser's history lands a moment later)
-    const settle = () => new Promise(r => setTimeout(r, 150));
+    // (a step back in the browser's history lands a moment later: wait until it has, and no longer)
+    const settle = async () => { for (let i = 0; i < 1000 && !window.__landed(); i++) await new Promise(r => setTimeout(r, 10)); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); };
     q('#nav a[href="#sorry"]').click();
     out.kit = order('sorry');
     q('#sorry li[data-id="my-part"] .pin').click();

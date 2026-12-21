@@ -23,12 +23,12 @@ const out = path.join(ROOT, 'docs', 'images');
   // (The pointer leaves the pad afterwards, so the picture shows it as a phone does, with nothing hovering.)
   const play = async (page, id, pad, ms) => { await page.click(`#${id} li:nth-child(${pad}) .ph.tgt`); await page.mouse.move(2, 2); await sleep(ms); };
 
-  await shoot('phone-groups', { w: 390, h: 780, dpr: 2, ls: pair }, () => sleep(200));
-  await shoot('phone-group', { w: 390, h: 780, dpr: 2, ls: pair }, async page => {
+  await shoot('phone-groups', { w: 390, h: 844, dpr: 2, ls: pair }, () => sleep(200));
+  await shoot('phone-group', { w: 390, h: 844, dpr: 2, ls: pair }, async page => {
     await bring(page, 'stop');
     await play(page, 'stop', 2, 1100);
   });
-  await shoot('phone-practice', { w: 390, h: 780, dpr: 2, ls: pair }, async page => {
+  await shoot('phone-practice', { w: 390, h: 844, dpr: 2, ls: pair }, async page => {
     await page.evaluate(() => { document.querySelector('button[data-view=practice]').click(); document.querySelector('#p-show').click(); });
     await sleep(700);
   });

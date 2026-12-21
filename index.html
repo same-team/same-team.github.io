@@ -243,6 +243,9 @@
   /* A row is as low as a finger allows (45px, over the 44px a target needs), so that every group
      is in view at once on a phone held upright. */
   .nav a { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 2.8125rem; padding: .1rem 2rem .1rem .75rem; color: inherit; text-decoration: none; }
+  /* Where a window is tall enough to hold every group with room over (a large phone, a tablet,
+     a desk), a row has the air it had before the list grew. */
+  @media (min-height: 56rem) { .nav a { min-height: 3.125rem; padding-block: .28rem; } }
   .nav li:first-child a { border-radius: var(--r) var(--r) 0 0; }
   .nav li:last-child a { border-radius: 0 0 var(--r) var(--r); }
   /* A line between two rows starts where their words do. */
@@ -435,8 +438,15 @@
   /* The tabs across the foot of the screen, under the thumb: a drawing over a word, each given
      the room its word needs and an equal share of what is left. The one that is showing wears a bar on its top edge and the
      accent: the bar is the mark, so the difference is never one of hue alone. */
-  .view { flex: none; display: flex; padding: 0 var(--side) env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
-  .view button { position: relative; flex: 1 1 auto; min-width: 3.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 3.375rem; padding: .45rem .15rem .35rem; color: var(--soft); font-size: var(--t0); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; text-align: center; }
+  /* The two tabs share the width equally, whatever their words: each is in its half from the
+     moment it is read in. */
+  .view { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 var(--side) env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
+  /* A slow phone may draw the starred phrase's bar before the tabs under it have been read in.
+     Their room is kept until they are, so the bar is drawn where it will stay. */
+  .js.chosen .ours:not(:has(~ .view)) { margin-bottom: calc(3.425rem + 1px + env(safe-area-inset-bottom)); }
+  /* (A tab is as tall with its drawing alone as with its word under it, and the drawing sits at its
+     head: a slow phone may draw a tab before its word has been read, and nothing moves when it is.) */
+  .view button { position: relative; flex: 1 1 auto; min-width: 3.5rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .15rem; min-height: 3.425rem; padding: .45rem .15rem .35rem; color: var(--soft); font-size: var(--t0); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; text-align: center; }
   .view svg { width: 1.5rem; height: 1.5rem; }
   .view button::before { content: ""; position: absolute; top: -1px; left: 22%; right: 22%; height: 3px; border-radius: 0 0 3px 3px; }
   /* (The tabs lie along the window's edge, so their ring for keys is drawn inside them.) */
@@ -905,7 +915,7 @@
     <p><span class="t" data-l="uk" lang="uk">Можна вільно поширювати й адаптувати на умовах ліцензії:</span><span class="t" data-l="en" lang="en">Free to share and adapt under this license:</span></p>
     <p class="links" lang="en"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
     <p class="links"><a href="review.html"><span class="t" data-l="uk" lang="uk">Допоможіть перевірити переклади.</span><span class="t" data-l="en" lang="en">Help check the translations.</span></a></p>
-    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">1669.0990</span></p>
+    <p class="build"><span class="t" data-l="uk" lang="uk">Версія</span><span class="t" data-l="en" lang="en">Version</span> <span id="version">1487.1649</span></p>
   </div>
 </dialog>
 
@@ -1729,7 +1739,7 @@
   // front whether what is published is still what it is, and if not it starts again as the new
   // one: that is the one moment a reader expects an app to open afresh, and nothing is playing.
   // It tries once for each version, so a network that still hands out the old page is not asked twice.
-  var version = '1669.0990';
+  var version = '1487.1649';
   function renew() {
     if (!/^https?:$/.test(location.protocol) || document.hidden) return;
     fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (now) {

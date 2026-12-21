@@ -65,6 +65,13 @@ async function open(browser, { w, h, dpr = 1, ls = {}, dark = false, nojs = fals
     style.textContent = 'body, button, select { letter-spacing: ' + by + ' !important; }';
     new MutationObserver((_, seen) => { if (document.head) { document.head.appendChild(style); seen.disconnect(); } }).observe(document, { childList: true, subtree: true });
   }, process.env.WIDE || '.1em');
+  // For rest(), below: is a step through the browser's history still on its way? (history.back() lands a moment later.)
+  await page.evaluateOnNewDocument(() => {
+    let steps = 0;
+    for (const name of ['back', 'forward', 'go']) { const real = history[name]; history[name] = function () { steps++; return real.apply(this, arguments); }; }
+    addEventListener('popstate', () => { steps = Math.max(0, steps - 1); }, true);
+    window.__landed = () => steps === 0;
+  });
   await page.evaluateOnNewDocument(saved => {
     if (sessionStorage.getItem('seeded')) return;
     for (const k in saved) localStorage.setItem(k, saved[k]);
@@ -100,6 +107,15 @@ function mixedLines() {
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Wait until the page is at rest: no step through the browser's history still on its way, and no
+// change of screen still being drawn (a view transition's picture lies over the page while it
+// runs). It waits for that and no longer, however busy the machine: a fixed wait is either too
+// short on a busy one or too long on every other.
+const rest = page => page.waitForFunction(() => {
+  let moving = false;
+  try { moving = document.documentElement.matches(':active-view-transition'); } catch (e) {}
+  return !moving && (!window.__landed || window.__landed());
+}, { polling: 'raf', timeout: 10000 }).catch(() => {}).then(() => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))));
 
 // A check's windows are independent of one another, so several are open at once: JOBS of them
 // (JOBS=1 opens one at a time). Each one's lines are held back and printed together, in the
@@ -120,4 +136,4 @@ async function each(items, task, jobs = JOBS) {
   await Promise.all(Array.from({ length: Math.min(jobs, items.length) }, worker));
 }
 
-module.exports = { ROOT, PAGE, kit, launch, open, mixedLines, sleep, each, JOBS };
+module.exports = { ROOT, PAGE, kit, launch, open, mixedLines, sleep, rest, each, JOBS };
